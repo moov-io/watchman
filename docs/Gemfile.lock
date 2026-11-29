@@ -90,7 +90,7 @@ GEM
       ffi (~> 1.0)
     rexml (3.4.4)
     rouge (4.7.0)
-    rubyzip (3.7.0)
+    rubyzip (3.7.1)
     safe_yaml (1.0.5)
     sass-embedded (1.107.1-aarch64-linux-gnu)
       google-protobuf (~> 4.31)
