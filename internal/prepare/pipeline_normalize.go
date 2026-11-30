@@ -36,6 +36,11 @@ func LowerAndRemovePunctuation(s string) string {
 		r := chars[i]
 		if isApostrophe(r) {
 			if isPossessiveS(chars, i) {
+				// Jones's already ends in s; drop the possessive 's entirely.
+				// GINO'S keeps the following s so it matches Ginos.
+				if i > 0 && chars[i-1] == 's' {
+					i++
+				}
 				continue
 			}
 			if !lastWasSpace {
@@ -83,7 +88,8 @@ func isApostrophe(r rune) bool {
 }
 
 func isPossessiveS(runes []rune, apostropheIdx int) bool {
-	// Elide only token-final 's so "GINO'S" matches "Ginos" while "O'Doyle" stays "o doyle".
+	// Token-final 's only: GINO'S matches Ginos, O'Doyle stays o doyle.
+	// The caller drops the following s when the token already ends in s (Jones's).
 	i := apostropheIdx + 1
 	if i >= len(runes) || runes[i] != 's' {
 		return false

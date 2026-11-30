@@ -90,6 +90,26 @@ func TestLowerAndRemovePunctuation(t *testing.T) {
 			expected: "s hertogenbosch",
 		},
 		{
+			name:     "possessive after s is dropped",
+			input:    "Jones's",
+			expected: "jones",
+		},
+		{
+			name:     "possessive after s before a word",
+			input:    "Jones's Auto",
+			expected: "jones auto",
+		},
+		{
+			name:     "James's possessive after s",
+			input:    "James's",
+			expected: "james",
+		},
+		{
+			name:     "curly possessive after s",
+			input:    "Jones’s Auto",
+			expected: "jones auto",
+		},
+		{
 			name:     "trailing plural apostrophe",
 			input:    "Brothers'",
 			expected: "brothers",

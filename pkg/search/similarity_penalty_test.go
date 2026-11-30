@@ -94,6 +94,27 @@ func TestSimilarity_PossessiveBusinessExactPhone(t *testing.T) {
 	require.InDelta(t, 1.0, name.Score, 0.0001)
 }
 
+func TestSimilarity_JonesPossessiveMatchesJones(t *testing.T) {
+	query := search.Entity[search.Value]{
+		Name: "Jones Auto",
+		Type: search.EntityBusiness,
+	}.Normalize()
+	index := search.Entity[search.Value]{
+		Name:     "Jones's Auto",
+		Type:     search.EntityBusiness,
+		Source:   "test-list",
+		SourceID: "TEST-4",
+	}.Normalize()
+
+	require.Equal(t, []string{"jones", "auto"}, query.PreparedFields.NameFields)
+	require.Equal(t, []string{"jones", "auto"}, index.PreparedFields.NameFields)
+
+	got, _ := debugScore(t, query, index)
+	name := pieceByType(t, got, "name")
+	require.True(t, name.Exact)
+	require.InDelta(t, 1.0, name.Score, 0.0001)
+}
+
 func TestSimilarity_ExactPhoneSkipsMinRequired(t *testing.T) {
 	query := search.Entity[search.Value]{
 		Name: "GINO'S AUTO MART INC",
