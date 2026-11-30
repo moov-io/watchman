@@ -38,8 +38,10 @@ func TestNameDebug_FromJSON(t *testing.T) {
 	require.Equal(t, []string{"mohamed", "salem"}, got.Name.Query.Tokens)
 	require.Equal(t, index.Name, got.Name.Index.Original)
 	require.Equal(t, "Mohamed SALEM", got.Name.Index.Compared)
+	require.Equal(t, "Mohamed SALEM", nameStageValue(got.Name.Index, "compared"))
 	require.Equal(t, "mohamed salem", nameStageValue(got.Name.Index, "normalize"))
 	require.NotContains(t, nameStageValue(got.Name.Index, "normalize"), "rahman")
+	require.Greater(t, stageIndex(got.Name.Index, "normalize"), stageIndex(got.Name.Index, "compared"))
 	require.NotEmpty(t, got.Name.Pairs)
 	require.NotEmpty(t, got.Name.Steps)
 	require.Equal(t, "token-pairs", got.Name.Steps[0].Stage)
@@ -57,6 +59,9 @@ func TestNameDebug_FromJSON(t *testing.T) {
 	require.Contains(t, text, "name-only")
 	require.Contains(t, text, "compared")
 	require.NotContains(t, text, "search.ScorePiece")
+	indexText := nameSideBlock(text, "index")
+	require.Greater(t, strings.Index(indexText, "compared"), -1)
+	require.Less(t, strings.Index(indexText, "compared"), strings.Index(indexText, "normalize"))
 
 	raw, err := json.Marshal(got)
 	require.NoError(t, err)
@@ -106,10 +111,15 @@ func TestNameDebug_HistoricalAndPrepareTrace(t *testing.T) {
 
 	require.Contains(t, nameStages(got.Name.Query), "former-names")
 	require.Contains(t, nameStages(got.Name.Query), "extracted")
+	require.Equal(t, "Cape Diamond", nameStageValue(got.Name.Query, "compared"))
 	require.Equal(t, "cape diamond", nameStageValue(got.Name.Query, "normalize"))
+	require.Less(t, stageIndex(got.Name.Query, "extracted"), stageIndex(got.Name.Query, "compared"))
+	require.Less(t, stageIndex(got.Name.Query, "compared"), stageIndex(got.Name.Query, "normalize"))
 	text := got.String()
 	require.Contains(t, text, "historical")
 	require.Contains(t, text, "Cape Diamond")
+	queryText := nameSideBlock(text, "query")
+	require.Less(t, strings.Index(queryText, "compared"), strings.Index(queryText, "normalize"))
 	t.Log("\n" + text)
 }
 
@@ -279,4 +289,28 @@ func nameStageValue(side search.NameSide, stage string) string {
 		}
 	}
 	return ""
+}
+
+func stageIndex(side search.NameSide, stage string) int {
+	for i, step := range side.Steps {
+		if step.Stage == stage {
+			return i
+		}
+	}
+	return -1
+}
+
+func nameSideBlock(text, label string) string {
+	marker := "  " + label + "  "
+	start := strings.Index(text, marker)
+	if start < 0 {
+		return ""
+	}
+	rest := text[start:]
+	for _, endMark := range []string{"\n  pairs", "\n  name steps", "\nscore steps"} {
+		if i := strings.Index(rest, endMark); i >= 0 {
+			return rest[:i]
+		}
+	}
+	return rest
 }

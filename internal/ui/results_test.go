@@ -81,6 +81,10 @@ func TestScoreBreakdownRendersNameDebug(t *testing.T) {
 					Compared: "Mohamed SALEM",
 					Prepared: "mohamed salem",
 					Tokens:   []string{"mohamed", "salem"},
+					Steps: []search.NameTransform{
+						{Stage: "compared", Value: "Mohamed SALEM"},
+						{Stage: "normalize", Value: "mohamed salem"},
+					},
 				},
 				Pairs: []search.TokenPair{
 					{Query: "mohamed", Index: "mohamed", Score: 1},
@@ -115,6 +119,8 @@ func TestScoreBreakdownRendersNameDebug(t *testing.T) {
 	require.Contains(t, joined, "name-only")
 	require.Contains(t, joined, "Query: Mohamed Salem")
 	require.Contains(t, joined, "compared: Mohamed SALEM")
+	require.Equal(t, 1, strings.Count(joined, "compared: Mohamed SALEM"))
+	require.Less(t, strings.Index(joined, "compared: Mohamed SALEM"), strings.Index(joined, "normalize: mohamed salem"))
 }
 
 func TestScoreBreakdownLabelsEmbeddingSimilarityDiagnostic(t *testing.T) {

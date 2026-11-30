@@ -17,7 +17,8 @@ type ScoreStep struct {
 	Reason string  `json:"reason,omitempty"`
 }
 
-// NameTransform is one Normalize() rewrite of a name when the value changed.
+// NameTransform is one name-side change: a Normalize() rewrite, or a switch
+// to the winning AKA / former name (stage "compared").
 // There is no API stability guarantee.
 type NameTransform struct {
 	Stage string `json:"stage"`
@@ -27,7 +28,8 @@ type NameTransform struct {
 // NameSide is one side of a name comparison.
 // Original is the entity display name. Compared is the winning name when it
 // differs from Original (an AKA or a former name). Prepared and Tokens are
-// what was actually scored.
+// what was actually scored. Steps are display-name prefix transforms, then
+// compared, then Normalize of the scored name.
 // There is no API stability guarantee.
 type NameSide struct {
 	Original string          `json:"original,omitempty"`
@@ -143,7 +145,7 @@ func writeNameSide(b *strings.Builder, label string, side NameSide) {
 			current = step.Value
 		}
 	}
-	if side.Compared != "" {
+	if side.Compared != "" && !hasNameStage(side.Steps, "compared") {
 		fmt.Fprintf(b, "         %-14s %s\n", "compared", side.Compared)
 		current = side.Compared
 	}
@@ -188,6 +190,15 @@ func writeSteps(b *strings.Builder, heading string, steps []ScoreStep) {
 		}
 		b.WriteByte('\n')
 	}
+}
+
+func hasNameStage(steps []NameTransform, stage string) bool {
+	for _, step := range steps {
+		if step.Stage == stage {
+			return true
+		}
+	}
+	return false
 }
 
 func nameSideFrom(entityOriginal, comparedOriginal, prepared string, tokens []string, typ EntityType) NameSide {
@@ -239,6 +250,9 @@ func namePrepareTrace(display, scored string, typ EntityType) []NameTransform {
 
 	rest := prefix(display)
 	if scored != "" && !strings.EqualFold(strings.TrimSpace(scored), strings.TrimSpace(display)) {
+		// Record the switch before Normalize of the scored name so the trail
+		// does not attribute the AKA's prepared form to the display name.
+		steps = append(steps, NameTransform{Stage: "compared", Value: scored})
 		current = scored
 		rest = prefix(scored)
 	}

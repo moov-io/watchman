@@ -1590,7 +1590,7 @@ components:
           description: Why this step fired
     NameTransform:
       type: object
-      description: One Normalize() rewrite of a name when the value changed
+      description: One name-side change (a Normalize rewrite, or compared when an AKA or former name won)
       properties:
         stage:
           type: string

@@ -91,7 +91,7 @@ Query IDs are `gov_<type>=COUNTRY:IDENTIFIER` (for example `gov_passport=IR:Y539
 
 `debug=true` (or `debug=0.80`) on `/v2/search` returns a typed breakdown on `details` and a human-readable trail on `debug`:
 
-- `details.name` is the name score, the query vs list names (original, prepared, tokens), greedy token pairs, and the name-score steps with deltas (token-pairs, historical, close-enough). Name `steps` on each side are the Normalize() rewrites that actually changed the value (party labels, former names, legal forms, stopwords). `compared` is set when an AKA or former name won over the display name.
+- `details.name` is the name score, the query vs list names (original, prepared, tokens), greedy token pairs, and the name-score steps with deltas (token-pairs, historical, close-enough). Name `steps` on each side start with display-name prefix transforms (party labels, former names). When an AKA or former name won, a `compared` step follows, then Normalize of that scored name. `compared` is also a field on the name side.
 - `details.steps` is the final-score trail (base, name-only, exact-override, ID conflict, numeral conflict).
 - `details.pieces` are the field-level scores (name, identifiers, dates, addresses).
 - `details.rankedBy` is `similarity` or `embeddings`. When embeddings ranked the hit, `debug` leads with the cosine ranking score and labels the rest as a similarity diagnostic.
@@ -105,9 +105,8 @@ name   0.9500  historical  query=historical index=primary
   query  Ocean Pioneer (ex-Cape Diamond)
          former-names   Ocean Pioneer
          extracted      Cape Diamond
-         normalize      cape diamond
          compared       Cape Diamond
-         prepared       cape diamond
+         normalize      cape diamond
          tokens         [cape diamond]
   index  Cape Diamond
          normalize      cape diamond

@@ -493,7 +493,7 @@ func nameSideLabel(kind string, side search.NameSide) *widget.Label {
 		}
 		text += "\n" + step.Stage + ": " + step.Value
 	}
-	if side.Compared != "" {
+	if side.Compared != "" && !nameSideHasStage(side, "compared") {
 		text += "\ncompared: " + side.Compared
 	}
 	if side.Prepared != "" && !strings.EqualFold(strings.TrimSpace(side.Original), side.Prepared) {
@@ -503,6 +503,15 @@ func nameSideLabel(kind string, side search.NameSide) *widget.Label {
 		text += "\ntokens: " + strings.Join(side.Tokens, " ")
 	}
 	return wordWrappingLabel(text)
+}
+
+func nameSideHasStage(side search.NameSide, stage string) bool {
+	for _, step := range side.Steps {
+		if step.Stage == stage {
+			return true
+		}
+	}
+	return false
 }
 
 func scoreStepsCard(title string, steps []search.ScoreStep) fyne.CanvasObject {
