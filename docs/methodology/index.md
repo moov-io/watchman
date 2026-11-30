@@ -27,14 +27,14 @@ After `Normalize()` (case, punctuation, stopwords, phones, addresses), `Similari
 | Exact identifiers | 50 | Type + country + identifier (passport, tax ID, IMO/MMSI, serial, SWIFT/BIC, …) |
 | Crypto addresses | 50 | Currency + address |
 | Government IDs (loose) | 50 | Identifier with optional country (0.7–1.0) |
-| Contact | 50 | Email, phone, fax |
+| Contact | 50 | Email, phone, fax, website, domain |
 | Name | 35 | Best pairwise token alignment, including alt and former names |
 | Titles | 35 | Person titles / positions |
 | Addresses | 25 | Structured address fields |
 | Dates | 15 | Birth, death, incorporation, dissolution |
 | Supporting | 15 | Sanctions programs, historical names |
 
-Empty query fields are not compared. The blended score is a coverage-aware weighted average (`FINAL_SCORE_*` multipliers). Name-only queries are down-ranked (`FINAL_SCORE_NAME_ONLY_MULTIPLIER`, default 0.95).
+Empty query fields are not compared. The blended score is a coverage-aware weighted average (`FINAL_SCORE_*` multipliers). Name-only queries are down-ranked (`FINAL_SCORE_NAME_ONLY_MULTIPLIER`, default 0.95). An exact contact match (email, phone, fax, website, or domain) counts as one required field when a name is also compared, so name+phone is not treated as a thin query under `FINAL_SCORE_MIN_REQUIRED_FIELDS_MULTIPLIER`. Contact without a name (for example a tax ID plus phone) does not fill the slot. Every contact type in both records must match; name+phone with a different email still takes the penalty. The name-only 0.95 still applies unless a unique ID or address also matches.
 
 ### When a match is 1.0
 

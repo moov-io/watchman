@@ -436,14 +436,22 @@ func calculateFinalScore[Q any, I any](w io.Writer, pieces []ScorePiece, exactOv
 
 func countFieldsByImportance(pieces []ScorePiece) entityFields {
 	var fields entityFields
+	var nameCompared, exactContact bool
 
 	for _, piece := range pieces {
 		if piece.Weight <= 0 || piece.FieldsCompared == 0 {
 			continue
 		}
 
+		if piece.PieceType == "name" {
+			nameCompared = true
+		}
+
 		if piece.Required {
 			fields.required += piece.FieldsCompared
+		} else if piece.Matched && piece.Exact && piece.PieceType == "contact-exact" {
+			// Exact contact is not Required; count the piece once, only with a name, so website+domain is not two slots.
+			exactContact = true
 		}
 		if piece.Matched {
 			if piece.PieceType == "name" {
@@ -459,6 +467,10 @@ func countFieldsByImportance(pieces []ScorePiece) entityFields {
 				fields.hasCritical = true
 			}
 		}
+	}
+
+	if exactContact && nameCompared {
+		fields.required++
 	}
 
 	return fields

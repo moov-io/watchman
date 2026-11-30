@@ -26,12 +26,29 @@ var (
 // See: https://withblue.ink/2019/03/11/why-you-need-to-normalize-unicode-strings.html
 func LowerAndRemovePunctuation(s string) string {
 	trimmed := strings.TrimSpace(strings.ToLower(punctuationReplacer.Replace(s)))
+	chars := []rune(trimmed)
 
 	// Remove all punctuation and normalize whitespace
 	var normalized strings.Builder
 	lastWasSpace := true // Start with true to trim leading spaces
 
-	for _, r := range trimmed {
+	for i := 0; i < len(chars); i++ {
+		r := chars[i]
+		if isApostrophe(r) {
+			if isPossessiveS(chars, i) {
+				// Jones's already ends in s; drop the possessive 's entirely.
+				// GINO'S keeps the following s so it matches Ginos.
+				if i > 0 && chars[i-1] == 's' {
+					i++
+				}
+				continue
+			}
+			if !lastWasSpace {
+				normalized.WriteRune(' ')
+				lastWasSpace = true
+			}
+			continue
+		}
 		if unicode.IsPunct(r) || unicode.IsSymbol(r) {
 			if !lastWasSpace {
 				normalized.WriteRune(' ')
@@ -60,6 +77,28 @@ func LowerAndRemovePunctuation(s string) string {
 
 	result, _, _ := transform.String(chain, strings.TrimSpace(normalized.String()))
 	return result
+}
+
+func isApostrophe(r rune) bool {
+	switch r {
+	case '\'', '\u2018', '\u2019', '\u02BC', '`':
+		return true
+	}
+	return false
+}
+
+func isPossessiveS(runes []rune, apostropheIdx int) bool {
+	// Token-final 's only: GINO'S matches Ginos, O'Doyle stays o doyle.
+	// The caller drops the following s when the token already ends in s (Jones's).
+	i := apostropheIdx + 1
+	if i >= len(runes) || runes[i] != 's' {
+		return false
+	}
+	if i+1 >= len(runes) {
+		return true
+	}
+	next := runes[i+1]
+	return !unicode.IsLetter(next) && !unicode.IsNumber(next)
 }
 
 var (
