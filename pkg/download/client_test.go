@@ -2,6 +2,7 @@ package download_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -155,4 +156,31 @@ func TestClient_GetFiles_LocalFilesDoNotMaskFailedDownload(t *testing.T) {
 	require.Contains(t, err.Error(), "sdn.csv")
 	require.Empty(t, files)
 	require.NoError(t, files.Close())
+}
+
+type closeRecorder struct {
+	n   int
+	err error
+}
+
+func (c *closeRecorder) Read([]byte) (int, error) { return 0, io.EOF }
+
+func (c *closeRecorder) Close() error {
+	c.n++
+	return c.err
+}
+
+func TestFiles_Close_ClosesAll(t *testing.T) {
+	a := &closeRecorder{err: errors.New("a")}
+	b := &closeRecorder{}
+	fs := download.Files{
+		"a.csv": a,
+		"b.csv": b,
+	}
+
+	err := fs.Close()
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "a.csv")
+	require.Equal(t, 1, a.n)
+	require.Equal(t, 1, b.n)
 }
