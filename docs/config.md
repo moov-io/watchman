@@ -309,7 +309,7 @@ Community feeds:
 | `LOG_FORMAT`                   | Format for logging lines to be written as.                                                                                           | Options: `json`, `plain` - Default: `plain` |
 | `INGEST_MAX_BODY_BYTES`        | Maximum `POST /v2/ingest/{fileType}` request body size in bytes. Oversized uploads return HTTP 413.                                  | `33554432` (32MiB)                          |
 
-A failed download of a requested list file always fails the refresh, including when `ERROR_ON_EMPTY_LIST` is false. After a successful startup the previous list data stays loaded.
+A failed download of a requested list file fails that list's load even when `ERROR_ON_EMPTY_LIST` is false, unless the list is in `IGNORED_DOWNLOAD_ERRORS`. After a successful startup the previous list data stays loaded.
 
 ### TF-IDF Configuration
 
