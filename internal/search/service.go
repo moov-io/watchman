@@ -401,16 +401,9 @@ func scoreEntities(
 
 		score := search.SimilarityWithOpts(query, indexEntity, simOpts)
 
-		// DebugSourceIDs may not make the top-K; score them in detail so logs
-		// still explain a miss. This is a handful of IDs, not the candidate set.
-		if isDebugEntity && opts.Debug {
-			scores := search.DebugSimilarityWithOpts(nil, query, indexEntity, simOpts)
-			logger.Debug().With(log.Fields{
-				"debug_source_id": log.String(indexEntity.SourceID),
-			}).Logf("scoring debug:\n%s", scores.String())
-		}
-
 		if isDebugEntity {
+			// Log only the numeric score. The query trail belongs on the HTTP
+			// debug/details payload so this is not a log-injection source (CWE-117).
 			logger.Debug().With(log.Fields{
 				"debug_source_id": log.String(indexEntity.SourceID),
 			}).Logf("final score: %.5f", score)
