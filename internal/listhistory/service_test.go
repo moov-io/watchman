@@ -104,6 +104,29 @@ func TestService_StoreAndDiff(t *testing.T) {
 	require.Len(t, page2.Removed, 1)
 }
 
+func TestService_DiffCountsCoverAllPages(t *testing.T) {
+	repo := NewMemoryRepository()
+	svc := NewService(log.NewTestLogger(), repo)
+	ctx := context.Background()
+
+	svc.StoreRefreshAsync(ctx, testStats("aaa", testTime(1), testPerson("1", "Alice"), testPerson("2", "Bob")))
+	require.NoError(t, svc.Wait(ctx))
+
+	svc.StoreRefreshAsync(ctx, testStats("bbb", testTime(2), testPerson("1", "Alice Ann"), testPerson("3", "Carol")))
+	require.NoError(t, svc.Wait(ctx))
+
+	// One change per page: the counts still describe the whole diff.
+	page, err := svc.Diff(ctx, "us_ofac", "aaa", "bbb", "", DetailSummary, 1)
+	require.NoError(t, err)
+	require.Len(t, page.Added, 1)
+	require.Empty(t, page.Removed)
+	require.Empty(t, page.Changed)
+
+	require.Equal(t, 1, page.Counts.Added)
+	require.Equal(t, 1, page.Counts.Removed)
+	require.Equal(t, 1, page.Counts.Changed)
+}
+
 func TestService_KnownHashSkip(t *testing.T) {
 	repo := NewMemoryRepository()
 	svc := NewService(log.NewTestLogger(), repo)

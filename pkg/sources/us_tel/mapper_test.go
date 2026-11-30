@@ -10,7 +10,6 @@ import (
 	"github.com/moov-io/watchman/pkg/search"
 )
 
-
 func TestTELRecord_ToEntity_LegalEntity(t *testing.T) {
 	r := TELRecord{
 		ID:      "NK-245arpDkLm74auKv2h9w3m",
@@ -20,8 +19,8 @@ func TestTELRecord_ToEntity_LegalEntity(t *testing.T) {
 			"us-dos-terr-9905ea8331b9d183638112392c6d35b1b4bafada",
 			"us-dos-fto-078566d5306ffe94820da46e73a2311ec39f495c",
 		},
-		Datasets: []string{"us_state_terrorist_exclusion"},
-		Origin:   []string{"inferred"},
+		Datasets:   []string{"us_state_terrorist_exclusion"},
+		Origin:     []string{"inferred"},
 		FirstSeen:  "2024-06-10T20:32:02",
 		LastSeen:   "2026-06-09T20:32:01",
 		LastChange: "2024-06-16T20:32:02",
@@ -134,6 +133,27 @@ func TestTELRecord_ToEntity_EmptyAliasesIgnored(t *testing.T) {
 	for i, v := range expAlts {
 		if ent.Business.AltNames[i] != v {
 			t.Errorf("alt name[%d] expected %q got %q", i, v, ent.Business.AltNames[i])
+		}
+	}
+}
+
+func TestTELRecord_ToEntity_PersonSchemaCase(t *testing.T) {
+	for _, schema := range []string{"Person", "person", "PERSON"} {
+		r := TELRecord{
+			ID:      "NK-test",
+			Caption: "John Doe",
+			Schema:  schema,
+			Properties: TELProperties{
+				Name: []string{"John Doe"},
+			},
+		}
+
+		entity := r.ToEntity()
+		if entity.Type != search.EntityPerson {
+			t.Errorf("schema %q: expected type %v, got %v", schema, search.EntityPerson, entity.Type)
+		}
+		if entity.Person == nil {
+			t.Errorf("schema %q: expected Person to be set", schema)
 		}
 	}
 }

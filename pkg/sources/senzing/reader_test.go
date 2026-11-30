@@ -155,6 +155,20 @@ func TestReadEntities_Dates(t *testing.T) {
 	require.Equal(t, expectedDeath, *entities[0].Person.DeathDate)
 }
 
+func TestReadEntities_USSlashDates(t *testing.T) {
+	input := `{"DATA_SOURCE":"TEST","RECORD_ID":"1001","RECORD_TYPE":"PERSON","NAME_FIRST":"John","NAME_LAST":"Doe","DATE_OF_BIRTH":"03/04/1980"}`
+
+	entities, err := ReadEntities(strings.NewReader(input), "test")
+	require.NoError(t, err)
+	require.Len(t, entities, 1)
+	require.NotNil(t, entities[0].Person)
+	require.NotNil(t, entities[0].Person.BirthDate)
+
+	// MM/DD/YYYY: 4 March 1980
+	expected := time.Date(1980, 3, 4, 0, 0, 0, 0, time.UTC)
+	require.Equal(t, expected, *entities[0].Person.BirthDate)
+}
+
 func TestReadEntities_Gender(t *testing.T) {
 	tests := []struct {
 		input    string

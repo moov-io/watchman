@@ -176,3 +176,13 @@ func TestDefaultConfig(t *testing.T) {
 	require.Equal(t, 24*time.Hour, conf.Cache.L1TTL)
 	require.True(t, conf.Cache.L2Enabled)
 }
+
+func TestService_AddressCacheKey_StreetLine(t *testing.T) {
+	svc := &Service{}
+
+	addr1 := search.Address{Line1: "123 Main St", City: "Anytown", PostalCode: "90210", State: "CA", Country: "US"}
+	addr2 := search.Address{Line1: "456 Oak Ave", City: "Anytown", PostalCode: "90210", State: "CA", Country: "US"}
+
+	require.NotEqual(t, svc.addressCacheKey(addr1), svc.addressCacheKey(addr2),
+		"different street lines in one city and postal code need their own cache keys")
+}

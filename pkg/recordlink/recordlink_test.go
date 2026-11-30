@@ -108,6 +108,26 @@ func TestPrefixes(t *testing.T) {
 	}, got)
 }
 
+func TestKeys_RawAndNormalizedEntityMatch(t *testing.T) {
+	raw := search.Entity[search.Value]{
+		Name: "AL-QAIDA TRADING CO., LTD.",
+		Type: search.EntityBusiness,
+		Business: &search.Business{
+			Name: "AL-QAIDA TRADING CO., LTD.",
+		},
+		Addresses: []search.Address{{
+			Line1:      "541 First St",
+			City:       "Anytown",
+			State:      "CA",
+			PostalCode: "90210",
+			Country:    "United States",
+		}},
+	}
+
+	// A list record is stored normalized; a query arrives raw. Both must block together.
+	require.Equal(t, Keys(raw.Normalize()), Keys(raw))
+}
+
 func govID(keys []string) string {
 	for _, k := range keys {
 		if strings.HasPrefix(k, KindGovID+":") {

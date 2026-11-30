@@ -518,12 +518,12 @@ func TestCorpus_ExactIdentifiers(t *testing.T) {
 		SwiftBICs: []string{"HNRBBY2X"},
 	})
 	otherBank := mustNorm(search.Entity[search.Value]{
-		Name:      "SME BANK",
-		Type:      search.EntityOrganization,
-		Source:    search.SourceUSOFAC,
-		SourceID:  "b2",
+		Name:         "SME BANK",
+		Type:         search.EntityOrganization,
+		Source:       search.SourceUSOFAC,
+		SourceID:     "b2",
 		Organization: &search.Organization{Name: "SME BANK"},
-		SwiftBICs: []string{"RUDVRUMM"},
+		SwiftBICs:    []string{"RUDVRUMM"},
 	})
 
 	idx := NewLists(nil)
@@ -807,6 +807,84 @@ func TestCorpus_PublicMailNotIndexedAsDomain(t *testing.T) {
 	cands, err := idx.SelectCandidates(ctx, query)
 	require.NoError(t, err)
 	require.Equal(t, 2, cands.Len(), "gmail.com is not indexed from consumer mail, so domain-only falls back to the partition")
+}
+
+func TestCorpus_AltNameCandidates(t *testing.T) {
+	person := func(id, name string, alts ...string) search.Entity[search.Value] {
+		return mustNorm(search.Entity[search.Value]{
+			Name:     name,
+			Type:     search.EntityPerson,
+			Source:   search.SourceUSOFAC,
+			SourceID: id,
+			Person:   &search.Person{Name: name, AltNames: alts},
+		})
+	}
+	entities := []search.Entity[search.Value]{
+		person("1", "John Smith", "Karim Zadran"),
+		person("2", "Karim Haddad"),
+		person("3", "Maria Lopez"),
+		person("4", "Peter Novak"),
+		person("5", "Anna Berg"),
+		person("6", "Lars Olsen"),
+	}
+
+	idx := NewLists(nil)
+	idx.Update(download.Stats{
+		Entities: entities,
+		Lists:    map[string]int{string(search.SourceUSOFAC): len(entities)},
+	})
+
+	query := mustNorm(search.Entity[search.Value]{
+		Name:   "Karim Zadran",
+		Type:   search.EntityPerson,
+		Source: search.SourceUSOFAC,
+	})
+	cands, err := idx.SelectCandidates(context.Background(), query)
+	require.NoError(t, err)
+
+	var ids []string
+	for i := 0; i < cands.Len(); i++ {
+		ids = append(ids, cands.At(i).SourceID)
+	}
+	require.Contains(t, ids, "1", "a search for a listed alias must select the entity")
+}
+
+func TestCorpus_IdentifierHitsRespectSource(t *testing.T) {
+	ofacBiz := mustNorm(search.Entity[search.Value]{
+		Name:     "Acme Shipping",
+		Type:     search.EntityBusiness,
+		Source:   search.SourceUSOFAC,
+		SourceID: "o1",
+		Business: &search.Business{Name: "Acme Shipping"},
+		Contact:  search.ContactInfo{EmailAddresses: []string{"info@acme-shipping.example"}},
+	})
+	euBiz := mustNorm(search.Entity[search.Value]{
+		Name:     "Acme Shipping Europe",
+		Type:     search.EntityBusiness,
+		Source:   search.SourceEUCSL,
+		SourceID: "e1",
+		Business: &search.Business{Name: "Acme Shipping Europe"},
+		Contact:  search.ContactInfo{EmailAddresses: []string{"info@acme-shipping.example"}},
+	})
+
+	idx := NewLists(nil)
+	idx.Update(download.Stats{
+		Entities: []search.Entity[search.Value]{ofacBiz, euBiz},
+		Lists: map[string]int{
+			string(search.SourceUSOFAC): 1,
+			string(search.SourceEUCSL):  1,
+		},
+	})
+
+	query := mustNorm(search.Entity[search.Value]{
+		Type:    search.EntityBusiness,
+		Source:  search.SourceUSOFAC,
+		Contact: search.ContactInfo{EmailAddresses: []string{"info@acme-shipping.example"}},
+	})
+	cands, err := idx.SelectCandidates(context.Background(), query)
+	require.NoError(t, err)
+	require.Equal(t, 1, cands.Len())
+	require.Equal(t, "o1", cands.At(0).SourceID)
 }
 
 func mustNorm(e search.Entity[search.Value]) search.Entity[search.Value] {
