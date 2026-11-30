@@ -27,10 +27,25 @@ func TestExplainBestPairCombinationMatchesScore(t *testing.T) {
 		query := strings.Fields(strings.ToLower(tc[0]))
 		index := strings.Fields(strings.ToLower(tc[1]))
 		want := stringscore.BestPairCombinationJaroWinklerWithConfig(query, index, cfg)
-		got, pairs := stringscore.ExplainBestPairCombinationJaroWinkler(query, index, cfg)
-		require.InDelta(t, want, got, 1e-12, "%q vs %q", tc[0], tc[1])
-		require.NotEmpty(t, pairs, "%q vs %q", tc[0], tc[1])
+		got := stringscore.ExplainBestPairCombinationJaroWinkler(query, index, cfg)
+		require.InDelta(t, want, got.Score, 1e-12, "%q vs %q", tc[0], tc[1])
+		require.NotEmpty(t, got.Pairs, "%q vs %q", tc[0], tc[1])
+		require.NotEmpty(t, got.SearchTokens, "%q vs %q", tc[0], tc[1])
+		require.NotEmpty(t, got.IndexedTokens, "%q vs %q", tc[0], tc[1])
 	}
+}
+
+func TestExplainBestPairCombinationReturnsWinningTokens(t *testing.T) {
+	t.Parallel()
+
+	cfg := stringscore.DefaultScoringConfig()
+	query := []string{"jsc", "argument"}
+	index := []string{"jscargument"}
+	got := stringscore.ExplainBestPairCombinationJaroWinkler(query, index, cfg)
+	require.InDelta(t, 1.0, got.Score, 1e-12)
+	require.Equal(t, []string{"jscargument"}, got.SearchTokens)
+	require.Equal(t, []string{"jscargument"}, got.IndexedTokens)
+	require.Equal(t, []stringscore.TokenPair{{Search: "jscargument", Index: "jscargument", Score: 1}}, got.Pairs)
 }
 
 func TestExplainBestPairCombinationIncludesUnmatchedTokens(t *testing.T) {
@@ -38,7 +53,7 @@ func TestExplainBestPairCombinationIncludesUnmatchedTokens(t *testing.T) {
 
 	query := []string{"john", "smith"}
 	index := []string{"john", "adams"}
-	_, pairs := stringscore.ExplainBestPairCombinationJaroWinkler(query, index, stringscore.DefaultScoringConfig())
+	pairs := stringscore.ExplainBestPairCombinationJaroWinkler(query, index, stringscore.DefaultScoringConfig()).Pairs
 
 	var unmatchedIndex string
 	for _, pair := range pairs {
@@ -56,13 +71,13 @@ func TestExplainBestPairCombinationZeroScoreKeepsUnmatchedPairs(t *testing.T) {
 	query := []string{}
 	index := []string{"smith"}
 	want := stringscore.BestPairCombinationJaroWinklerWithConfig(query, index, cfg)
-	got, pairs := stringscore.ExplainBestPairCombinationJaroWinkler(query, index, cfg)
-	require.InDelta(t, want, got, 1e-12)
-	require.InDelta(t, 0, got, 1e-12)
-	require.NotEmpty(t, pairs)
+	got := stringscore.ExplainBestPairCombinationJaroWinkler(query, index, cfg)
+	require.InDelta(t, want, got.Score, 1e-12)
+	require.InDelta(t, 0, got.Score, 1e-12)
+	require.NotEmpty(t, got.Pairs)
 
 	var unmatchedIndex string
-	for _, pair := range pairs {
+	for _, pair := range got.Pairs {
 		if pair.Search == "" {
 			unmatchedIndex = pair.Index
 		}
@@ -70,9 +85,9 @@ func TestExplainBestPairCombinationZeroScoreKeepsUnmatchedPairs(t *testing.T) {
 	require.Equal(t, "smith", unmatchedIndex)
 
 	wantW := stringscore.BestPairCombinationJaroWinklerWeightedWithConfig(query, index, nil, []float64{1}, cfg)
-	gotW, pairsW := stringscore.ExplainBestPairCombinationJaroWinklerWeighted(query, index, nil, []float64{1}, cfg)
-	require.InDelta(t, wantW, gotW, 1e-12)
-	require.NotEmpty(t, pairsW)
+	gotW := stringscore.ExplainBestPairCombinationJaroWinklerWeighted(query, index, nil, []float64{1}, cfg)
+	require.InDelta(t, wantW, gotW.Score, 1e-12)
+	require.NotEmpty(t, gotW.Pairs)
 }
 
 func TestBestPairCombinationIgnoresNaNScores(t *testing.T) {
@@ -86,11 +101,11 @@ func TestBestPairCombinationIgnoresNaNScores(t *testing.T) {
 	)
 	require.False(t, math.IsNaN(score))
 
-	got, _ := stringscore.ExplainBestPairCombinationJaroWinklerWeighted(
+	got := stringscore.ExplainBestPairCombinationJaroWinklerWeighted(
 		query, index, []float64{math.NaN(), 1}, []float64{1}, cfg,
 	)
-	require.False(t, math.IsNaN(got))
-	require.InDelta(t, score, got, 1e-12)
+	require.False(t, math.IsNaN(got.Score))
+	require.InDelta(t, score, got.Score, 1e-12)
 }
 
 func TestExplainBestPairCombinationWeightedMatchesScore(t *testing.T) {
@@ -103,7 +118,7 @@ func TestExplainBestPairCombinationWeightedMatchesScore(t *testing.T) {
 	iWeights := []float64{0.5, 0.5}
 
 	want := stringscore.BestPairCombinationJaroWinklerWeightedWithConfig(query, index, qWeights, iWeights, cfg)
-	got, pairs := stringscore.ExplainBestPairCombinationJaroWinklerWeighted(query, index, qWeights, iWeights, cfg)
-	require.InDelta(t, want, got, 1e-12)
-	require.NotEmpty(t, pairs)
+	got := stringscore.ExplainBestPairCombinationJaroWinklerWeighted(query, index, qWeights, iWeights, cfg)
+	require.InDelta(t, want, got.Score, 1e-12)
+	require.NotEmpty(t, got.Pairs)
 }

@@ -466,8 +466,7 @@ func BestPairCombinationJaroWinkler(searchTokens []string, indexedTokens []strin
 
 // BestPairCombinationJaroWinklerWithConfig is BestPairCombinationJaroWinkler with an explicit scoring config.
 func BestPairCombinationJaroWinklerWithConfig(searchTokens []string, indexedTokens []string, cfg ScoringConfig) float64 {
-	score, _ := bestPairCombinationJaroWinkler(searchTokens, indexedTokens, cfg, false)
-	return score
+	return bestPairCombinationJaroWinkler(searchTokens, indexedTokens, cfg, false).Score
 }
 
 // BestPairsJaroWinklerWeighted compares a search query to an indexed term using TF-IDF weights.
@@ -493,8 +492,7 @@ func BestPairCombinationJaroWinklerWeighted(searchTokens []string, indexedTokens
 
 // BestPairCombinationJaroWinklerWeightedWithConfig is BestPairCombinationJaroWinklerWeighted with an explicit scoring config.
 func BestPairCombinationJaroWinklerWeightedWithConfig(searchTokens []string, indexedTokens []string, searchWeights []float64, indexWeights []float64, cfg ScoringConfig) float64 {
-	score, _ := bestPairCombinationJaroWinklerWeighted(searchTokens, indexedTokens, searchWeights, indexWeights, cfg, false)
-	return score
+	return bestPairCombinationJaroWinklerWeighted(searchTokens, indexedTokens, searchWeights, indexWeights, cfg, false).Score
 }
 
 // generateWeightCombinations generates weight arrays corresponding to GenerateWordCombinations output.

@@ -71,6 +71,30 @@ func TestNameDebug_FromJSON(t *testing.T) {
 	t.Log("\n" + text)
 }
 
+func TestNameDebug_CombinedShortTokens(t *testing.T) {
+	query := search.Entity[search.Value]{Name: "JSC ARGUMENT", Type: search.EntityBusiness}.Normalize()
+	index := search.Entity[search.Value]{Name: "JSCARGUMENT", Type: search.EntityBusiness}.Normalize()
+
+	got := search.DebugSimilarityWithOpts(nil, query, index, search.SimilarityOpts{})
+	require.InDelta(t, search.Similarity(query, index), got.FinalScore, 0.0001)
+	require.NotNil(t, got.Name)
+	require.Equal(t, []string{"jsc", "argument"}, got.Name.Query.Tokens)
+	require.Equal(t, []string{"jscargument"}, got.Name.Index.Tokens)
+	require.Equal(t, []string{"jscargument"}, got.Name.Query.Combined)
+	require.Empty(t, got.Name.Index.Combined)
+	require.Equal(t, []search.TokenPair{{Query: "jscargument", Index: "jscargument", Score: 1}}, got.Name.Pairs)
+	require.Equal(t, "token-pairs", got.Name.Steps[0].Stage)
+	require.Contains(t, got.Name.Steps[0].Reason, "concatenated short tokens")
+
+	text := got.String()
+	queryText := nameSideBlock(text, "query")
+	require.Contains(t, queryText, "tokens         [jsc argument]")
+	require.Contains(t, queryText, "combined       [jscargument]")
+	require.Less(t, strings.Index(queryText, "tokens"), strings.Index(queryText, "combined"))
+	require.Contains(t, text, "jscargument      ↔ jscargument")
+	t.Log("\n" + text)
+}
+
 func TestNameDebug_ExactPrepared(t *testing.T) {
 	query := search.Entity[search.Value]{Name: "AEROCARIBBEAN AIRLINES", Type: search.EntityBusiness}.Normalize()
 	index := search.Entity[search.Value]{Name: "Aerocaribbean Airlines", Type: search.EntityBusiness}.Normalize()

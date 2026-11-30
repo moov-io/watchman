@@ -91,7 +91,7 @@ Query IDs are `gov_<type>=COUNTRY:IDENTIFIER` (for example `gov_passport=IR:Y539
 
 `debug=true` (or `debug=0.80`) on `/v2/search` returns a typed breakdown on `details` and a human-readable trail on `debug`:
 
-- `details.name` is the name score, the query vs list names (original, prepared, tokens), greedy token pairs, and the name-score steps with deltas (token-pairs, historical, close-enough). Name `steps` on each side start with display-name prefix transforms (party labels, former names). When an AKA or former name won, a `compared` step follows, then Normalize of that scored name. `compared` is also a field on the name side.
+- `details.name` is the name score, the query vs list names (original, prepared, tokens), greedy token pairs, and the name-score steps with deltas (token-pairs, historical, close-enough). Name `steps` on each side start with display-name prefix transforms (party labels, former names). When an AKA or former name won, a `compared` step follows, then Normalize of that scored name. `compared` is also a field on the name side. When short tokens are concatenated (for example JSC ARGUMENT vs JSCARGUMENT), `combined` lists the tokens the pairs actually align.
 - `details.steps` is the final-score trail (base, name-only, exact-override, ID conflict, numeral conflict).
 - `details.pieces` are the field-level scores (name, identifiers, dates, addresses).
 - `details.rankedBy` is `similarity` or `embeddings`. When embeddings ranked the hit, `debug` leads with the cosine ranking score and labels the rest as a similarity diagnostic.

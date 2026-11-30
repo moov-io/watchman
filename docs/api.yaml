@@ -1613,13 +1613,19 @@ components:
           type: array
           items:
             type: string
+          description: Normalized tokens from the scored name
+        combined:
+          type: array
+          items:
+            type: string
+          description: Winning concatenated-token variation used for pairing when short tokens were joined (for example JSC ARGUMENT → jscargument). Omitted when pairs already align tokens.
         steps:
           type: array
           items:
             $ref: '#/components/schemas/NameTransform'
     TokenPair:
       type: object
-      description: Greedy query-token to index-token alignment. An empty query or index means unmatched.
+      description: Greedy alignment of the tokens that were scored. When combined is set on a name side, pairs use those concatenated short tokens. An empty query or index means unmatched.
       properties:
         query:
           type: string

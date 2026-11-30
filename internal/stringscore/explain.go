@@ -17,42 +17,54 @@ type TokenPair struct {
 	Score  float64
 }
 
+// CombinationExplain is the winning BestPairCombination alignment.
+// SearchTokens and IndexedTokens are the GenerateWordCombinations variations that won.
+type CombinationExplain struct {
+	Score         float64
+	Pairs         []TokenPair
+	SearchTokens  []string
+	IndexedTokens []string
+}
+
 // ExplainBestPairsJaroWinkler is BestPairsJaroWinklerWithConfig plus the token pairing.
 func ExplainBestPairsJaroWinkler(searchTokens, indexedTokens []string, cfg ScoringConfig) (float64, []TokenPair) {
 	return bestPairsJaroWinkler(searchTokens, indexedTokens, cfg, true)
 }
 
 // ExplainBestPairCombinationJaroWinkler is BestPairCombinationJaroWinklerWithConfig plus the winning token pairing.
-func ExplainBestPairCombinationJaroWinkler(searchTokens, indexedTokens []string, cfg ScoringConfig) (float64, []TokenPair) {
+func ExplainBestPairCombinationJaroWinkler(searchTokens, indexedTokens []string, cfg ScoringConfig) CombinationExplain {
 	return bestPairCombinationJaroWinkler(searchTokens, indexedTokens, cfg, true)
 }
 
 // ExplainBestPairCombinationJaroWinklerWeighted is BestPairCombinationJaroWinklerWeightedWithConfig plus the winning token pairing.
-func ExplainBestPairCombinationJaroWinklerWeighted(searchTokens, indexedTokens []string, searchWeights, indexWeights []float64, cfg ScoringConfig) (float64, []TokenPair) {
+func ExplainBestPairCombinationJaroWinklerWeighted(searchTokens, indexedTokens []string, searchWeights, indexWeights []float64, cfg ScoringConfig) CombinationExplain {
 	return bestPairCombinationJaroWinklerWeighted(searchTokens, indexedTokens, searchWeights, indexWeights, cfg, true)
 }
 
-func bestPairCombinationJaroWinkler(searchTokens, indexedTokens []string, cfg ScoringConfig, collect bool) (float64, []TokenPair) {
+func bestPairCombinationJaroWinkler(searchTokens, indexedTokens []string, cfg ScoringConfig, collect bool) CombinationExplain {
 	searchCombinations := GenerateWordCombinations(searchTokens)
 	indexedCombinations := GenerateWordCombinations(indexedTokens)
 
-	var maxScore float64
-	var bestPairs []TokenPair
+	var best CombinationExplain
 	have := false
 	for _, searchVariation := range searchCombinations {
 		for _, indexedVariation := range indexedCombinations {
 			score, pairs := bestPairsJaroWinkler(searchVariation, indexedVariation, cfg, collect)
-			if keepCombinationScore(score, maxScore, have) {
-				maxScore = score
-				bestPairs = pairs
+			if keepCombinationScore(score, best.Score, have) {
+				best.Score = score
+				if collect {
+					best.Pairs = pairs
+					best.SearchTokens = searchVariation
+					best.IndexedTokens = indexedVariation
+				}
 				have = true
 			}
 		}
 	}
-	return maxScore, bestPairs
+	return best
 }
 
-func bestPairCombinationJaroWinklerWeighted(searchTokens, indexedTokens []string, searchWeights, indexWeights []float64, cfg ScoringConfig, collect bool) (float64, []TokenPair) {
+func bestPairCombinationJaroWinklerWeighted(searchTokens, indexedTokens []string, searchWeights, indexWeights []float64, cfg ScoringConfig, collect bool) CombinationExplain {
 	if len(searchWeights) != len(searchTokens) || len(indexWeights) != len(indexedTokens) {
 		return bestPairCombinationJaroWinkler(searchTokens, indexedTokens, cfg, collect)
 	}
@@ -62,21 +74,24 @@ func bestPairCombinationJaroWinklerWeighted(searchTokens, indexedTokens []string
 	searchWeightCombinations := generateWeightCombinations(searchTokens, searchWeights)
 	indexWeightCombinations := generateWeightCombinations(indexedTokens, indexWeights)
 
-	var maxScore float64
-	var bestPairs []TokenPair
+	var best CombinationExplain
 	have := false
 	for si, searchVariation := range searchCombinations {
 		for ii, indexedVariation := range indexedCombinations {
 			score, pairs := bestPairsJaroWinklerWeighted(searchVariation, indexedVariation,
 				searchWeightCombinations[si], indexWeightCombinations[ii], cfg, collect)
-			if keepCombinationScore(score, maxScore, have) {
-				maxScore = score
-				bestPairs = pairs
+			if keepCombinationScore(score, best.Score, have) {
+				best.Score = score
+				if collect {
+					best.Pairs = pairs
+					best.SearchTokens = searchVariation
+					best.IndexedTokens = indexedVariation
+				}
 				have = true
 			}
 		}
 	}
-	return maxScore, bestPairs
+	return best
 }
 
 func bestPairsJaroWinkler(searchTokens, indexedTokens []string, cfg ScoringConfig, collect bool) (float64, []TokenPair) {

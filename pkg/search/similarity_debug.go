@@ -28,18 +28,21 @@ type NameTransform struct {
 // NameSide is one side of a name comparison.
 // Original is the entity display name. Compared is the winning name when it
 // differs from Original (an AKA or a former name). Prepared and Tokens are
-// what was actually scored. Steps are display-name prefix transforms, then
-// compared, then Normalize of the scored name.
+// the Normalize() form. Combined is the GenerateWordCombinations variation
+// the pairs actually aligned, when it differs from Tokens. Steps are
+// display-name prefix transforms, then compared, then Normalize of the scored name.
 // There is no API stability guarantee.
 type NameSide struct {
 	Original string          `json:"original,omitempty"`
 	Compared string          `json:"compared,omitempty"`
 	Prepared string          `json:"prepared,omitempty"`
 	Tokens   []string        `json:"tokens,omitempty"`
+	Combined []string        `json:"combined,omitempty"`
 	Steps    []NameTransform `json:"steps,omitempty"`
 }
 
-// TokenPair is a greedy query-token to index-token alignment.
+// TokenPair is a greedy alignment of the tokens that were scored.
+// When Combined is set on a name side, pairs use those concatenated short tokens.
 // An empty Query or Index means that token was unmatched.
 // There is no API stability guarantee.
 type TokenPair struct {
@@ -154,6 +157,9 @@ func writeNameSide(b *strings.Builder, label string, side NameSide) {
 	}
 	if len(side.Tokens) > 0 {
 		fmt.Fprintf(b, "         %-14s [%s]\n", "tokens", strings.Join(side.Tokens, " "))
+	}
+	if len(side.Combined) > 0 {
+		fmt.Fprintf(b, "         %-14s [%s]\n", "combined", strings.Join(side.Combined, " "))
 	}
 }
 

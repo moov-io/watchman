@@ -5,6 +5,7 @@ import (
 	"io"
 	"math"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/moov-io/watchman/internal/prepare"
@@ -275,16 +276,26 @@ func explainName[Q any, I any](query Entity[Q], index Entity[I], match nameMatch
 		indexWeights = opts.TFIDF.GetWeights(match.indexTerms)
 		useWeighted = len(queryWeights) == len(match.queryTerms) && len(indexWeights) == len(match.indexTerms)
 	}
+	var expl stringscore.CombinationExplain
 	if useWeighted {
-		_, pairs := stringscore.ExplainBestPairCombinationJaroWinklerWeighted(match.queryTerms, match.indexTerms, queryWeights, indexWeights, cfg)
-		debug.Pairs = tokenPairsFromExplain(pairs)
+		expl = stringscore.ExplainBestPairCombinationJaroWinklerWeighted(match.queryTerms, match.indexTerms, queryWeights, indexWeights, cfg)
 	} else {
-		_, pairs := stringscore.ExplainBestPairCombinationJaroWinkler(match.queryTerms, match.indexTerms, cfg)
-		debug.Pairs = tokenPairsFromExplain(pairs)
+		expl = stringscore.ExplainBestPairCombinationJaroWinkler(match.queryTerms, match.indexTerms, cfg)
+	}
+	debug.Pairs = tokenPairsFromExplain(expl.Pairs)
+	if !slices.Equal(expl.SearchTokens, match.queryTerms) {
+		debug.Query.Combined = expl.SearchTokens
+	}
+	if !slices.Equal(expl.IndexedTokens, match.indexTerms) {
+		debug.Index.Combined = expl.IndexedTokens
 	}
 
 	prev := match.tokenScore
-	debug.Steps = appendNameStep(debug.Steps, "token-pairs", "", 0, match.tokenScore)
+	pairReason := ""
+	if len(debug.Query.Combined) > 0 || len(debug.Index.Combined) > 0 {
+		pairReason = "pairs align concatenated short tokens"
+	}
+	debug.Steps = appendNameStep(debug.Steps, "token-pairs", pairReason, 0, match.tokenScore)
 	if match.isHistorical {
 		debug.Steps = appendNameStep(debug.Steps, "historical", "former-name penalty 0.95", prev, match.afterHist)
 		prev = match.afterHist

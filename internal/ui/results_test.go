@@ -123,6 +123,54 @@ func TestScoreBreakdownRendersNameDebug(t *testing.T) {
 	require.Less(t, strings.Index(joined, "compared: Mohamed SALEM"), strings.Index(joined, "normalize: mohamed salem"))
 }
 
+func TestScoreBreakdownShowsCombinedTokens(t *testing.T) {
+	test.NewApp()
+
+	root := entityDetails(search.SearchedEntity[search.Value]{
+		Entity: search.Entity[search.Value]{
+			Name:     "JSCARGUMENT",
+			Type:     search.EntityBusiness,
+			Source:   search.SourceUSOFAC,
+			SourceID: "1",
+		},
+		Match: 0.85,
+		Details: search.SimilarityScore{
+			FinalScore: 0.85,
+			Name: &search.NameDebug{
+				Score: 1,
+				Query: search.NameSide{
+					Original: "JSC ARGUMENT",
+					Tokens:   []string{"jsc", "argument"},
+					Combined: []string{"jscargument"},
+				},
+				Index: search.NameSide{
+					Original: "JSCARGUMENT",
+					Tokens:   []string{"jscargument"},
+				},
+				Pairs: []search.TokenPair{
+					{Query: "jscargument", Index: "jscargument", Score: 1},
+				},
+				Steps: []search.ScoreStep{
+					{Stage: "token-pairs", Score: 1, Reason: "pairs align concatenated short tokens"},
+				},
+			},
+		},
+	})
+
+	var texts []string
+	walkObjects(root, func(object fyne.CanvasObject) {
+		label, ok := object.(*widget.Label)
+		if !ok || label.Text == "" {
+			return
+		}
+		texts = append(texts, label.Text)
+	})
+	joined := strings.Join(texts, "\n")
+	require.Contains(t, joined, "tokens: jsc argument")
+	require.Contains(t, joined, "combined: jscargument")
+	require.Less(t, strings.Index(joined, "tokens: jsc argument"), strings.Index(joined, "combined: jscargument"))
+}
+
 func TestScoreBreakdownLabelsEmbeddingSimilarityDiagnostic(t *testing.T) {
 	test.NewApp()
 

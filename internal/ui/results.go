@@ -502,6 +502,9 @@ func nameSideLabel(kind string, side search.NameSide) *widget.Label {
 	if len(side.Tokens) > 0 {
 		text += "\ntokens: " + strings.Join(side.Tokens, " ")
 	}
+	if len(side.Combined) > 0 {
+		text += "\ncombined: " + strings.Join(side.Combined, " ")
+	}
 	return wordWrappingLabel(text)
 }
 
