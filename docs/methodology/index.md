@@ -27,7 +27,7 @@ After `Normalize()` (case, punctuation, stopwords, phones, addresses), `Similari
 | Exact identifiers | 50 | Type + country + identifier (passport, tax ID, IMO/MMSI, serial, SWIFT/BIC, …) |
 | Crypto addresses | 50 | Currency + address |
 | Government IDs (loose) | 50 | Identifier with optional country (0.7–1.0) |
-| Contact | 50 | Email, phone, fax |
+| Contact | 50 | Email, phone, fax, website, domain |
 | Name | 35 | Best pairwise token alignment, including alt and former names |
 | Titles | 35 | Person titles / positions |
 | Addresses | 25 | Structured address fields |
