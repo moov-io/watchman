@@ -1,0 +1,31 @@
+# Overlay for moov/watchman:slim (no libpostal models).
+# Apply with APP_CONFIG=/configs/config.slim.yml (copied into the image).
+#
+# Address parsing defaults to usaddress. To use a remote deepparse sidecar
+# instead (keeps the ~3GB libpostal models out of this image), uncomment
+# Deepparse and point DEEPPARSE_URL at the sidecar.
+#
+# Other remote services (embeddings, geocoding) use the same keys as
+# configs/config.default.yml.
+
+Watchman:
+  PostalPool:
+    Enabled: false
+
+  # Optional remote address parser:
+  # Deepparse:
+  #   Enabled: true
+  #   BaseURL: "http://localhost:8000" # DEEPPARSE_URL overrides
+  #   Model: "bpemb-attention"         # bpemb, bpemb-attention; sidecar skips FastText and Model2Vec
+  #   Timeout: "10s"
+
+  # Optional remote embeddings:
+  # Search:
+  #   Embeddings:
+  #     Enabled: true
+  #     Provider:
+  #       Name: "ollama"
+  #       BaseURL: "http://ollama:11434/v1"
+  #       Model: "qwen3-embedding:0.6b"
+  #       Dimension: 1024
+  #     CrossScriptOnly: true

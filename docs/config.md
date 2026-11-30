@@ -202,9 +202,9 @@ Optional. Off by default. Fills `latitude` / `longitude` on **list** addresses a
 
 #### libpostal
 
-[libpostal](https://github.com/openvenues/libpostal) (with [Senzing’s data](https://github.com/Senzing/libpostal-data)) is how **Docker images and Linux/macOS GitHub release binaries** parse addresses. It loads about 3GB of models. Windows GitHub `.exe` files and `go run` without `-tags libpostal` use `usaddress` instead. `make dist` builds with libpostal by default (`DIST_GOTAGS=` to skip).
+[libpostal](https://github.com/openvenues/libpostal) (with [Senzing’s data](https://github.com/Senzing/libpostal-data)) is how **default Docker images and Linux/macOS GitHub release binaries** parse addresses. It loads about 3GB of models. The **slim** image (`moov/watchman:slim`) omits libpostal. Windows GitHub `.exe` files and `go run` without `-tags libpostal` use `usaddress` instead. `make dist` builds with libpostal by default (`DIST_GOTAGS=` to skip).
 
-Settings live under `Watchman.PostalPool` in the config file (or matching environment variables). `Enabled: false` is in-process libpostal in the Docker image. Set `Enabled: true` to run extra libpostal worker processes for concurrency:
+Settings live under `Watchman.PostalPool` in the config file (or matching environment variables). `Enabled: false` is in-process libpostal in the default Docker image. Set `Enabled: true` to run extra libpostal worker processes for concurrency:
 
 ```yaml
   PostalPool:
@@ -240,6 +240,8 @@ That runs `ghcr.io/graal-research/deepparse:1.0.0` on port `8000` (`docker compo
 ```
 
 If Deepparse is enabled, Watchman uses it instead of libpostal or usaddress.
+
+The slim image (`moov/watchman:slim`) omits libpostal models and ships this overlay at `/configs/config.slim.yml`. Uncomment the Deepparse block and point `DEEPPARSE_URL` at a sidecar to use a remote parser. See [Docker](/watchman/usage-docker/#slim-image).
 
 ### MCP
 

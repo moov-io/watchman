@@ -5,6 +5,8 @@
 package config
 
 import (
+	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -40,4 +42,22 @@ func TestLoadConfig_Pprof(t *testing.T) {
 	require.Equal(t, "test-pprof-secret", conf.Servers.Pprof.Secret)
 	require.True(t, conf.Servers.Pprof.Block)
 	require.True(t, conf.Servers.Pprof.Mutex)
+}
+
+func TestLoadConfig_Slim(t *testing.T) {
+	_, thisFile, _, ok := runtime.Caller(0)
+	require.True(t, ok)
+	overlay := filepath.Join(filepath.Dir(thisFile), "..", "..", "configs", "config.slim.yml")
+
+	t.Setenv("APP_CONFIG", overlay)
+
+	conf, err := LoadConfig(log.NewTestLogger())
+	require.NoError(t, err)
+	require.False(t, conf.Deepparse.Enabled, "slim overlay must not enable deepparse")
+	require.Equal(t, "http://localhost:8000", conf.Deepparse.BaseURL)
+	require.Equal(t, "bpemb-attention", conf.Deepparse.Model)
+	require.Equal(t, 10*time.Second, conf.Deepparse.Timeout)
+	require.False(t, conf.PostalPool.Enabled)
+	require.Equal(t, ":8084", conf.Servers.BindAddress, "slim overlay must keep default server bind")
+	require.Equal(t, 12*time.Hour, conf.Download.RefreshInterval)
 }

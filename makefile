@@ -139,6 +139,12 @@ setup:
 setup-deepparse:
 	docker compose --profile deepparse up -d deepparse
 
+# Slim Watchman without libpostal (usaddress). Optional remote deepparse
+# is make setup-deepparse plus Watchman.Deepparse.Enabled in config.
+.PHONY: setup-slim
+setup-slim:
+	docker compose --profile slim up -d --force-recreate --remove-orphans
+
 .PHONY: teardown
 teardown:
 	-docker compose down --remove-orphans
@@ -209,3 +215,23 @@ docker-static:
 
 docker-static-push:
 	docker push moov/watchman:v2-static.${ARCH}
+
+# Slim image: no libpostal / postal-server / ~3GB models. Address parsing
+# uses usaddress unless a remote deepparse sidecar is enabled. Set ARCH (amd64 or arm64).
+.PHONY: docker-slim docker-slim-push docker-slim-smoke docker-slim-manifest
+docker-slim:
+	docker build --pull ${DOCKER_BUILD_FLAGS} --build-arg VERSION=${VERSION} -t moov/watchman:${VERSION}-slim.${ARCH} -f ./build/Dockerfile.slim .
+
+docker-slim-push:
+	docker push moov/watchman:${VERSION}-slim.${ARCH}
+
+docker-slim-smoke:
+	docker run --rm --entrypoint sh moov/watchman:${VERSION}-slim.${ARCH} -c 'test ! -d /usr/local/share/libpostal && test ! -e /bin/postal-server && test -f /configs/config.slim.yml && test -x /bin/server'
+
+docker-slim-manifest:
+	@if docker manifest inspect moov/watchman:${VERSION}-slim >/dev/null 2>&1; then \
+		echo "error: docker tag already exists: moov/watchman:${VERSION}-slim" >&2; \
+		exit 1; \
+	fi
+	docker buildx imagetools create -t moov/watchman:${VERSION}-slim moov/watchman:${VERSION}-slim.arm64 moov/watchman:${VERSION}-slim.amd64
+	docker buildx imagetools create -t moov/watchman:slim moov/watchman:${VERSION}-slim.arm64 moov/watchman:${VERSION}-slim.amd64

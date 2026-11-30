@@ -202,3 +202,34 @@ jobs:
       run: make docker-openshift
       env:
         ARCH: ${{ matrix.arch }}
+
+  docker-slim:
+    name: Docker Slim (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            platform: linux/amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    steps:
+    - name: Check out code into the Go module directory
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Set up Go 1.x
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version: stable
+      id: go
+
+    - name: Docker Slim
+      run: |
+        make docker-slim
+        make docker-slim-smoke
+      env:
+        ARCH: ${{ matrix.arch }}

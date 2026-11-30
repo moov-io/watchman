@@ -43,7 +43,7 @@ On 472,477 labeled people, companies, and vessels ([OpenSanctions Pairs](https:/
 - **You set the cutoff** — `minMatch` is policy (0.80 screening, ~0.59 high recall)
 - **Explainable hits** — `debug=true` returns a typed name comparison, token pairs, and per-step score deltas
 - **Fast candidate search** — source/type partitions, name-token and ID indexes, parallel scoring ([Performance](https://moov-io.github.io/watchman/performance/), [Indexing](https://moov-io.github.io/watchman/indexing/))
-- **Optional** — TF-IDF, cross-script embeddings, geocoding, deepparse, Senzing request/response format, MCP. Docker images and Linux/macOS GitHub releases parse addresses with libpostal; Windows `.exe` and `go run` use usaddress; any build can enable deepparse.
+- **Optional** — TF-IDF, cross-script embeddings, geocoding, deepparse, Senzing request/response format, MCP. Default Docker images and Linux/macOS GitHub releases parse addresses with libpostal; `moov/watchman:slim` omits those models and uses usaddress (a remote deepparse sidecar is optional); Windows `.exe` and `go run` use usaddress; any build can enable deepparse.
 
 ## Included Lists
 
@@ -105,7 +105,7 @@ Add `debug=true` to see which fields produced the score. Full recipe: [Using Wat
 
 ### Docker
 
-Images: [`moov/watchman`](https://hub.docker.com/r/moov/watchman/) on Docker Hub, [`quay.io/moov/watchman`](https://quay.io/repository/moov/watchman?tab=tags) for OpenShift. `moov/watchman:v2-static` ships frozen 2019 files for fast local tests (not the live SDN). The WASM UI is at `/` on `:8084`.
+Images: [`moov/watchman`](https://hub.docker.com/r/moov/watchman/) on Docker Hub (libpostal, about 3GB of models), [`moov/watchman:slim`](https://hub.docker.com/r/moov/watchman/) without those models (usaddress by default; optional remote deepparse), [`quay.io/moov/watchman`](https://quay.io/repository/moov/watchman?tab=tags) for OpenShift. `moov/watchman:v2-static` ships frozen 2019 files for fast local tests (not the live SDN). The WASM UI is at `/` on `:8084`.
 
 That `docker run` publishes only the business API (`:8084`). Do not expose Watchman on the public internet. See [Network access](#network-access). Each result in `entities` is the list record with a `match` field (0 to 1) on the same object.
 
@@ -189,7 +189,7 @@ Building Watchman's source code follows standard Go commands. You can use `make 
 
 Run `make install` to setup [gopostal](https://github.com/moov-io/gopostal) / [libpostal](https://github.com/openvenues/libpostal) for Watchman.
 
-Run `make setup-deepparse` to start an optional [deepparse](https://github.com/GRAAL-Research/deepparse) HTTP sidecar (`ghcr.io/graal-research/deepparse:1.0.0`) as an alternative address parser. It is disabled by default.
+Run `make setup-deepparse` to start an optional [deepparse](https://github.com/GRAAL-Research/deepparse) HTTP sidecar (`ghcr.io/graal-research/deepparse:1.0.0`) as an alternative address parser. It is disabled by default. `make setup-slim` builds the slim image (no libpostal) and runs it with usaddress.
 
 ## Related projects
 

@@ -100,6 +100,7 @@ Watchman:
 
   # Optional alternative to libpostal / usaddress. Runs as an HTTP sidecar
   # (see docker compose --profile deepparse). Default parsers are unchanged.
+  # The slim image can use this sidecar so it does not ship libpostal models.
   Deepparse:
     Enabled: false
     BaseURL: "http://localhost:8000" # DEEPPARSE_URL overrides

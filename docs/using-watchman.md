@@ -161,7 +161,7 @@ Add internal lists with [ingest](/watchman/ingest/) (`POST /v2/ingest/{fileType}
 
 ## Addresses and geocoding
 
-**Docker images and Linux/macOS GitHub releases** use libpostal (~3GB RAM for models). **Any deployment** can switch to deepparse (`Watchman.Deepparse.Enabled`).
+**Default Docker images and Linux/macOS GitHub releases** use libpostal (~3GB RAM for models). **The slim image** (`moov/watchman:slim`) omits those models and uses `usaddress`. **Any deployment** can switch to deepparse (`Watchman.Deepparse.Enabled`) as a remote sidecar.
 
 **Otherwise** (Windows `.exe`, `go run` without `-tags libpostal`) Watchman uses `usaddress`. Optional **geocoding** (OpenCage, Nominatim, Google) fills lat/long. See [Addresses](/watchman/addresses/) and [Geocoding](/watchman/geocoding/).
 

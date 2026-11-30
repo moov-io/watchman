@@ -10,8 +10,9 @@ menubar: docs-menu
 
 Watchman parses free-text addresses on ingest and on `/v2/search`.
 
-- **Docker images, OpenShift images, and Linux/macOS GitHub release binaries** are built with [libpostal](https://github.com/openvenues/libpostal) (Senzing data). Address parse is in-process libpostal (~3GB RAM for models).
-- **Any build** can use [deepparse](https://github.com/GRAAL-Research/deepparse) instead: set `Watchman.Deepparse.Enabled: true` and run the HTTP sidecar.
+- **Default Docker images, OpenShift images, and Linux/macOS GitHub release binaries** are built with [libpostal](https://github.com/openvenues/libpostal) (Senzing data). Address parse is in-process libpostal (~3GB RAM for models).
+- **The slim Docker image** (`moov/watchman:slim`) is built without libpostal and parses addresses with `usaddress`. It can use [deepparse](https://github.com/GRAAL-Research/deepparse) as a remote sidecar so those models stay off the image.
+- **Any build** can use deepparse: set `Watchman.Deepparse.Enabled: true` and run the HTTP sidecar.
 - **Otherwise** (Windows GitHub `.exe`, `go build` / `go run` without `-tags libpostal`) Watchman uses the built-in US-oriented parser (`usaddress`).
 
 libpostal settings are under `Watchman.PostalPool` in the [config file](/watchman/config/#libpostal). Leave `Enabled: false` for in-process parse in Docker. Set `Enabled: true` if you need extra libpostal worker processes.

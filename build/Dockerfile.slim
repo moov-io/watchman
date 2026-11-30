@@ -1,0 +1,45 @@
+# Slim Watchman: no libpostal, no postal-server, no ~3GB address models.
+# Address parsing uses in-process usaddress. A remote deepparse sidecar
+# is optional (see configs/config.slim.yml).
+#
+# Tags: moov/watchman:<version>-slim and moov/watchman:slim
+
+# Backend build stage
+FROM golang:1.27-bookworm AS backend
+ARG VERSION
+WORKDIR /src
+
+COPY go.mod go.sum /src/
+RUN go mod download
+
+COPY . /src/
+WORKDIR /src
+
+# CGO off: this binary is not tagged libpostal.
+ENV CGO_ENABLED=0
+RUN VERSION=${VERSION} make build-server
+
+# Final stage
+FROM debian:13-slim
+LABEL maintainer="Moov <oss@moov.io>"
+LABEL org.opencontainers.image.title="watchman slim"
+LABEL org.opencontainers.image.description="Watchman without libpostal models. Parses addresses with usaddress; a remote deepparse sidecar is optional."
+
+RUN apt-get update && \
+    apt-get install -y ca-certificates curl tini libssl3 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=backend /src/bin/server /bin/server
+COPY --from=backend /src/configs/config.slim.yml /configs/config.slim.yml
+
+ENV HTTP_PORT=8084
+ENV HEALTH_PORT=9094
+
+EXPOSE ${HTTP_PORT}/tcp
+EXPOSE ${HEALTH_PORT}/tcp
+
+HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
+	CMD curl -f http://localhost:${HEALTH_PORT}/live || exit 1
+
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["/bin/server"]

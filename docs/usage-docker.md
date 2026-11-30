@@ -8,7 +8,7 @@ menubar: docs-menu
 
 # Quick Start with Docker
 
-Images: [`moov/watchman`](https://hub.docker.com/r/moov/watchman/) on Docker Hub, [`quay.io/moov/watchman`](https://quay.io/repository/moov/watchman?tab=tags) for OpenShift. `moov/watchman:v2-static` ships frozen 2019 files for fast local tests.
+Images: [`moov/watchman`](https://hub.docker.com/r/moov/watchman/) on Docker Hub (libpostal, about 3GB of models), [`moov/watchman:slim`](https://hub.docker.com/r/moov/watchman/) without those models, [`quay.io/moov/watchman`](https://quay.io/repository/moov/watchman?tab=tags) for OpenShift. `moov/watchman:v2-static` ships frozen 2019 files for fast local tests.
 
 Business API on **:8084**. Admin/metrics on **:9094**. Do not expose Watchman on the public internet. See [Network access](/watchman/network/).
 
@@ -48,3 +48,36 @@ curl -s "http://localhost:8084/v2/search?type=person&name=Dmitry+Khoroshev&birth
 ```
 
 Each result is the list record with `match` on the same object.
+
+## Slim image
+
+`moov/watchman:slim` (and `moov/watchman:<version>-slim`) is the same Watchman server without [libpostal](https://github.com/openvenues/libpostal), `postal-server`, or the ~3GB address models. Address parsing defaults to `usaddress`.
+
+The image copies [`configs/config.slim.yml`](https://github.com/moov-io/watchman/blob/master/configs/config.slim.yml) to `/configs/config.slim.yml`. That overlay leaves PostalPool off and includes a commented [deepparse](/watchman/config/#deepparse) block.
+
+Local slim image:
+
+```
+make setup-slim
+```
+
+That builds the slim image and runs Watchman with `APP_CONFIG=/configs/config.slim.yml`.
+
+A remote deepparse sidecar keeps those models off the Watchman image. Enable it in an overlay and point `DEEPPARSE_URL` at the sidecar (`make setup-deepparse` or another host):
+
+```yaml
+Watchman:
+  Deepparse:
+    Enabled: true
+```
+
+```
+docker run -p 8084:8084 \
+  -e INCLUDED_LISTS=us_ofac \
+  -v ./deepparse.yml:/configs/deepparse.yml \
+  -e APP_CONFIG=/configs/deepparse.yml \
+  -e DEEPPARSE_URL=http://host.docker.internal:8000 \
+  moov/watchman:slim
+```
+
+Point embeddings at a remote provider with the same `Search.Embeddings` keys as the default config (`EMBEDDINGS_ENABLED`, `EMBEDDINGS_BASE_URL`, `EMBEDDINGS_MODEL`). See [Configuration](/watchman/config/#deepparse).

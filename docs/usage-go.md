@@ -22,7 +22,7 @@ cd watchman
 INCLUDED_LISTS=us_ofac go run ./cmd/server
 ```
 
-`go run` uses [usaddress](https://github.com/moov-io/watchman/tree/master/pkg/usaddress) for address parsing rather than [libpostal](https://github.com/openvenues/libpostal) (which Docker and Linux/macOS release binaries use), so scores can differ from Docker.
+`go run` uses [usaddress](https://github.com/moov-io/watchman/tree/master/pkg/usaddress) for address parsing rather than [libpostal](https://github.com/openvenues/libpostal) (which the default Docker image and Linux/macOS release binaries use), so scores can differ from that image. The slim image also uses usaddress unless deepparse is enabled.
 
 Then run this example code (e.g. `go run ./examples/search.go`).
 

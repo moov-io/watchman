@@ -23,7 +23,7 @@ Knobs: [Configuration](/watchman/config/). How the index is built: [Indexing](/w
 
 On startup Watchman downloads and prepares lists (OFAC people are reordered, `MADURO MOROS, Nicolas` → `Nicolas MADURO MOROS`). Search then uses those prepared fields. Scores are 0 to 1; `minMatch=0.80` is the usual screening line.
 
-**Docker images and Linux/macOS GitHub releases** parse addresses with [libpostal](https://github.com/openvenues/libpostal) (Senzing data), about **3GB of models**. Size the host for that plus the list corpus. [deepparse](/watchman/config/#deepparse) can parse query addresses over HTTP instead; the sidecar still needs CPU and a model cache on first start.
+**Default Docker images and Linux/macOS GitHub releases** parse addresses with [libpostal](https://github.com/openvenues/libpostal) (Senzing data), about **3GB of models**. Size the host for that plus the list corpus. The **slim** image (`moov/watchman:slim`) omits those models and parses with `usaddress`. You can enable [deepparse](/watchman/config/#deepparse) (and optional embeddings) as remote services so that weight stays off the image. The sidecar still needs CPU and a model cache on first start.
 
 ## How a search is executed
 
