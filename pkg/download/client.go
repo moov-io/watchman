@@ -103,12 +103,16 @@ func (fs Files) Close() error {
 		return nil
 	}
 
+	var errs []error
 	for filename, rc := range fs {
+		if rc == nil {
+			continue
+		}
 		if err := rc.Close(); err != nil {
-			return fmt.Errorf("closing %s failed: %w", filename, err)
+			errs = append(errs, fmt.Errorf("closing %s failed: %w", filename, err))
 		}
 	}
-	return nil
+	return errors.Join(errs...)
 }
 
 // GetFiles downloads each requested file, or opens it from dir when a matching
