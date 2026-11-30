@@ -247,6 +247,27 @@ func TestEntity_Normalize(t *testing.T) {
 			},
 		},
 		{
+			name: "leading EX- prefix stays on the primary name",
+			input: Entity[Value]{
+				Name: "EX-CLE SOLUCIONES BIOMETRICAS C.A.",
+				Type: EntityBusiness,
+				Business: &Business{
+					Name: "EX-CLE SOLUCIONES BIOMETRICAS C.A.",
+				},
+			},
+			expected: Entity[Value]{
+				Name: "EX-CLE SOLUCIONES BIOMETRICAS C.A.",
+				Type: "business",
+				Business: &Business{
+					Name: "EX-CLE SOLUCIONES BIOMETRICAS C.A.",
+				},
+				PreparedFields: PreparedFields{
+					Name:       "ex cle soluciones biometricas c a",
+					NameFields: []string{"cle", "soluciones", "biometricas", "c"},
+				},
+			},
+		},
+		{
 			name: "swift bic prepared from 8 and 11 character forms",
 			input: Entity[Value]{
 				Name: "ONERBANK ZAO",

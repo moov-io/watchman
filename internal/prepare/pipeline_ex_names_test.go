@@ -46,6 +46,9 @@ func TestSplitExNames(t *testing.T) {
 		{"Qamar Al Khaleej ex-Rimal Star", "Qamar Al Khaleej", []string{"Rimal Star"}},
 		{"Export Trading Ltd", "Export Trading Ltd", nil},
 		{"Example Holdings", "Example Holdings", nil},
+		{"EX-CLE SOLUCIONES BIOMETRICAS C.A.", "EX-CLE SOLUCIONES BIOMETRICAS C.A.", nil},
+		{"EX-35011", "EX-35011", nil},
+		{"EX 35011", "EX 35011", nil},
 	}
 	for _, tc := range cases {
 		t.Run(tc.in, func(t *testing.T) {

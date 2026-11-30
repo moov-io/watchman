@@ -22,6 +22,29 @@ func TestSimilarity_EmptyQuery(t *testing.T) {
 	require.InDelta(t, 0.0, got, 0.001)
 }
 
+func TestSimilarity_LeadingExPrefix(t *testing.T) {
+	// Exact listed names that start with "EX-" used to score 0 because SplitExNames
+	// treated the prefix as a former-name marker and emptied PreparedFields.Name.
+	cases := []struct {
+		name string
+		typ  search.EntityType
+	}{
+		{"EX-CLE SOLUCIONES BIOMETRICAS C.A.", search.EntityBusiness},
+		{"EX CLE SOLUCIONES BIOMETRICAS", search.EntityBusiness},
+		{"EX-35011", search.EntityAircraft},
+		{"EX 35011", search.EntityAircraft},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			index := search.Entity[search.Value]{Name: tc.name, Type: tc.typ}.Normalize()
+			query := search.Entity[search.Value]{Name: tc.name, Type: tc.typ}.Normalize()
+			require.NotEmpty(t, query.PreparedFields.Name)
+			require.Equal(t, query.PreparedFields.Name, index.PreparedFields.Name)
+			require.InDelta(t, 0.855, search.Similarity(query, index), 0.001)
+		})
+	}
+}
+
 func TestSimilarityDebug_FromJSON(t *testing.T) {
 	query := readEntity(t, "1-query.json").Normalize()
 	index := readEntity(t, "1-index.json").Normalize()

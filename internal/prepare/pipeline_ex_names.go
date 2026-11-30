@@ -37,6 +37,8 @@ var (
 //     ("Kalliopi Dawn ex Orion Tanager", "EX PALOMERA")
 //
 // "Ocean Pioneer (example)" is not a former name: "ex" needs a separator.
+// A marker with nothing before it ("EX-35011", "EX-CLE SOLUCIONES ...") is
+// part of the name, not a former-name marker.
 func SplitExNames(s string) (cleaned string, former []string) {
 	s = strings.TrimSpace(s)
 	if s == "" {
@@ -113,6 +115,11 @@ func splitInlineFormer(s string) (string, []string) {
 	current := strings.TrimSpace(s[:start])
 	current = strings.TrimRight(current, ",;")
 	current = strings.TrimSpace(current)
+	if current == "" {
+		// A marker at the start ("EX-35011", "EX-CLE SOLUCIONES ...") has no
+		// current name before it, so it is part of the name.
+		return s, nil
+	}
 	rest := formerLeadSep.ReplaceAllString(s[end:], "")
 	rest = strings.TrimSpace(rest)
 	if rest == "" {
