@@ -1634,6 +1634,7 @@ components:
         score:
           type: number
           format: float
+          description: Raw token similarity. The token-pairs step is a length-weighted (or TF-IDF-weighted) aggregate of these pairs, then reduced for unmatched index tokens.
     NameDebug:
       type: object
       description: Name-comparison breakdown. There is no API stability guarantee.

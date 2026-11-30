@@ -474,9 +474,10 @@ func nameDebugCard(name search.NameDebug) fyne.CanvasObject {
 	box.Add(nameSideLabel("Index", name.Index))
 
 	for _, pair := range name.Pairs {
-		line := fmt.Sprintf("%s  ↔  %s  %s", emptyName(pair.Query), emptyName(pair.Index), formatMatch(pair.Score))
-		label := wordWrappingLabel(line)
-		label.Importance = matchImportance(pair.Score)
+		label := wordWrappingLabel(pairLine(pair))
+		if pair.Query != "" && pair.Index != "" {
+			label.Importance = matchImportance(pair.Score)
+		}
 		box.Add(label)
 	}
 	for _, step := range name.Steps {
@@ -506,6 +507,17 @@ func nameSideLabel(kind string, side search.NameSide) *widget.Label {
 		text += "\ncombined: " + strings.Join(side.Combined, " ")
 	}
 	return wordWrappingLabel(text)
+}
+
+func pairLine(pair search.TokenPair) string {
+	switch {
+	case pair.Query == "":
+		return "unmatched index  " + pair.Index
+	case pair.Index == "":
+		return "unmatched query  " + pair.Query
+	default:
+		return fmt.Sprintf("%s  ↔  %s  %s", pair.Query, pair.Index, formatMatch(pair.Score))
+	}
 }
 
 func nameSideHasStage(side search.NameSide, stage string) bool {

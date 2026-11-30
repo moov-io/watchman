@@ -151,7 +151,7 @@ func TestScoreBreakdownShowsCombinedTokens(t *testing.T) {
 					{Query: "jscargument", Index: "jscargument", Score: 1},
 				},
 				Steps: []search.ScoreStep{
-					{Stage: "token-pairs", Score: 1, Reason: "pairs align concatenated short tokens"},
+					{Stage: "token-pairs", Score: 1, Reason: "length-weighted average of pair scores; unmatched index tokens lower the aggregate; pairs align concatenated short tokens"},
 				},
 			},
 		},
@@ -169,6 +169,50 @@ func TestScoreBreakdownShowsCombinedTokens(t *testing.T) {
 	require.Contains(t, joined, "tokens: jsc argument")
 	require.Contains(t, joined, "combined: jscargument")
 	require.Less(t, strings.Index(joined, "tokens: jsc argument"), strings.Index(joined, "combined: jscargument"))
+}
+
+func TestScoreBreakdownShowsUnmatchedPairs(t *testing.T) {
+	test.NewApp()
+
+	root := entityDetails(search.SearchedEntity[search.Value]{
+		Entity: search.Entity[search.Value]{
+			Name:     "John Adams",
+			Type:     search.EntityPerson,
+			Source:   search.SourceUSOFAC,
+			SourceID: "1",
+		},
+		Match: 0.5,
+		Details: search.SimilarityScore{
+			FinalScore: 0.5,
+			Name: &search.NameDebug{
+				Score: 0.5,
+				Query: search.NameSide{Original: "John Smith", Tokens: []string{"john", "smith"}},
+				Index: search.NameSide{Original: "John Adams", Tokens: []string{"john", "adams"}},
+				Pairs: []search.TokenPair{
+					{Query: "john", Index: "john", Score: 1},
+					{Query: "smith", Score: 0},
+					{Index: "adams", Score: 0},
+				},
+				Steps: []search.ScoreStep{
+					{Stage: "token-pairs", Score: 0.5, Reason: "length-weighted average of pair scores; unmatched index tokens lower the aggregate"},
+				},
+			},
+		},
+	})
+
+	var texts []string
+	walkObjects(root, func(object fyne.CanvasObject) {
+		label, ok := object.(*widget.Label)
+		if !ok || label.Text == "" {
+			return
+		}
+		texts = append(texts, label.Text)
+	})
+	joined := strings.Join(texts, "\n")
+	require.Contains(t, joined, "john  ↔  john")
+	require.Contains(t, joined, "unmatched query  smith")
+	require.Contains(t, joined, "unmatched index  adams")
+	require.NotContains(t, joined, "—  ↔")
 }
 
 func TestScoreBreakdownLabelsEmbeddingSimilarityDiagnostic(t *testing.T) {

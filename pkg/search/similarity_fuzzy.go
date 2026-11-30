@@ -291,11 +291,8 @@ func explainName[Q any, I any](query Entity[Q], index Entity[I], match nameMatch
 	}
 
 	prev := match.tokenScore
-	pairReason := ""
-	if len(debug.Query.Combined) > 0 || len(debug.Index.Combined) > 0 {
-		pairReason = "pairs align concatenated short tokens"
-	}
-	debug.Steps = appendNameStep(debug.Steps, "token-pairs", pairReason, 0, match.tokenScore)
+	combined := len(debug.Query.Combined) > 0 || len(debug.Index.Combined) > 0
+	debug.Steps = appendNameStep(debug.Steps, "token-pairs", tokenPairsReason(combined, useWeighted), 0, match.tokenScore)
 	if match.isHistorical {
 		debug.Steps = appendNameStep(debug.Steps, "historical", "former-name penalty 0.95", prev, match.afterHist)
 		prev = match.afterHist
@@ -310,6 +307,18 @@ func explainName[Q any, I any](query Entity[Q], index Entity[I], match nameMatch
 		debug.Steps = appendNameStep(debug.Steps, "close-enough", fmt.Sprintf("primary name term counts %d vs %d", qCount, iCount), prev, match.score)
 	}
 	return debug
+}
+
+func tokenPairsReason(combined, tfidfWeighted bool) string {
+	weight := "length-weighted"
+	if tfidfWeighted {
+		weight = "TF-IDF-weighted"
+	}
+	reason := weight + " average of pair scores; unmatched index tokens lower the aggregate"
+	if combined {
+		reason += "; pairs align concatenated short tokens"
+	}
+	return reason
 }
 
 func matchQueryWeights[Q any](query Entity[Q], match nameMatch) []float64 {

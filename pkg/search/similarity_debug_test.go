@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/moov-io/watchman/internal/stringscore"
 	"github.com/moov-io/watchman/pkg/search"
 
 	"github.com/stretchr/testify/require"
@@ -44,7 +45,7 @@ func TestNameDebug_FromJSON(t *testing.T) {
 	require.Greater(t, stageIndex(got.Name.Index, "normalize"), stageIndex(got.Name.Index, "compared"))
 	require.NotEmpty(t, got.Name.Pairs)
 	require.NotEmpty(t, got.Name.Steps)
-	require.Equal(t, "token-pairs", got.Name.Steps[0].Stage)
+	requireTokenPairsMatchExplain(t, got)
 	require.Greater(t, got.Name.Score, 0.0)
 	require.InDelta(t, got.Name.Score, got.Name.Steps[len(got.Name.Steps)-1].Score, 0.0001)
 
@@ -83,7 +84,7 @@ func TestNameDebug_CombinedShortTokens(t *testing.T) {
 	require.Equal(t, []string{"jscargument"}, got.Name.Query.Combined)
 	require.Empty(t, got.Name.Index.Combined)
 	require.Equal(t, []search.TokenPair{{Query: "jscargument", Index: "jscargument", Score: 1}}, got.Name.Pairs)
-	require.Equal(t, "token-pairs", got.Name.Steps[0].Stage)
+	requireTokenPairsMatchExplain(t, got)
 	require.Contains(t, got.Name.Steps[0].Reason, "concatenated short tokens")
 
 	text := got.String()
@@ -139,6 +140,7 @@ func TestNameDebug_HistoricalAndPrepareTrace(t *testing.T) {
 	require.Equal(t, "cape diamond", nameStageValue(got.Name.Query, "normalize"))
 	require.Less(t, stageIndex(got.Name.Query, "extracted"), stageIndex(got.Name.Query, "compared"))
 	require.Less(t, stageIndex(got.Name.Query, "compared"), stageIndex(got.Name.Query, "normalize"))
+	requireTokenPairsMatchExplain(t, got)
 	text := got.String()
 	require.Contains(t, text, "historical")
 	require.Contains(t, text, "Cape Diamond")
@@ -165,6 +167,7 @@ func TestNameDebug_PartyLabelPrepareTrace(t *testing.T) {
 
 	require.Contains(t, nameStages(got.Name.Query), "party-labels")
 	require.Contains(t, nameStages(got.Name.Index), "legal-forms")
+	requireTokenPairsMatchExplain(t, got)
 	text := got.String()
 	require.Contains(t, text, "party-labels")
 	require.Contains(t, text, "legal-forms")
@@ -196,6 +199,8 @@ func TestNameDebug_UnmatchedTokens(t *testing.T) {
 	}
 	require.Equal(t, "smith", unmatchedQuery)
 	require.Equal(t, "adams", unmatchedIndex)
+	requireTokenPairsMatchExplain(t, got)
+	require.Less(t, got.Name.Steps[0].Score, 1.0)
 
 	text := got.String()
 	require.Contains(t, text, "unmatched query  smith")
@@ -218,6 +223,7 @@ func TestNameDebug_SkipsEmptyExtractedFormerName(t *testing.T) {
 	require.Equal(t, "Cape Diamond", got.Name.Query.Compared)
 	require.Equal(t, "Cape Diamond", nameStageValue(got.Name.Query, "extracted"))
 	require.NotContains(t, nameStageValue(got.Name.Query, "extracted"), "!")
+	requireTokenPairsMatchExplain(t, got)
 }
 
 func TestNameDebug_RecastPreservesOriginalPrepareType(t *testing.T) {
@@ -245,6 +251,7 @@ func TestNameDebug_RecastPreservesOriginalPrepareType(t *testing.T) {
 	require.Equal(t, query.PreparedFields.Name, got.Name.Query.Prepared)
 	require.NotContains(t, nameStages(got.Name.Query), "legal-forms")
 	require.Contains(t, nameStages(got.Name.Index), "legal-forms")
+	requireTokenPairsMatchExplain(t, got)
 }
 
 func TestNameDebug_FewMatchingTermsReasonIsAggregate(t *testing.T) {
@@ -272,6 +279,7 @@ func TestNameDebug_FewMatchingTermsReasonIsAggregate(t *testing.T) {
 	require.Contains(t, few.Reason, "aggregate token-pair score")
 	require.NotContains(t, few.Reason, "term-match threshold")
 	require.Contains(t, got.String(), "few-matching-terms")
+	requireTokenPairsMatchExplain(t, got)
 }
 
 func TestNameDebug_IdentifierOnly(t *testing.T) {
@@ -296,6 +304,20 @@ func TestNameDebug_IdentifierOnly(t *testing.T) {
 	require.NotEmpty(t, got.Steps)
 	require.Equal(t, "exact-override", got.Steps[len(got.Steps)-1].Stage)
 	require.NotContains(t, got.String(), "search.ScorePiece")
+}
+
+func requireTokenPairsMatchExplain(t *testing.T, got search.SimilarityScore) {
+	t.Helper()
+	require.NotNil(t, got.Name)
+	require.NotEmpty(t, got.Name.Steps)
+	if got.Name.Steps[0].Stage == "exact-prepared" {
+		return
+	}
+	require.Equal(t, "token-pairs", got.Name.Steps[0].Stage)
+	require.Contains(t, got.Name.Steps[0].Reason, "weighted average of pair scores")
+	require.Contains(t, got.Name.Steps[0].Reason, "unmatched index tokens")
+	expl := stringscore.ExplainBestPairCombinationJaroWinkler(got.Name.Query.Tokens, got.Name.Index.Tokens, stringscore.DefaultScoringConfig())
+	require.InDelta(t, expl.Score, got.Name.Steps[0].Score, 1e-12)
 }
 
 func nameStages(side search.NameSide) string {
