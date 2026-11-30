@@ -450,8 +450,7 @@ func countFieldsByImportance(pieces []ScorePiece) entityFields {
 		if piece.Required {
 			fields.required += piece.FieldsCompared
 		} else if piece.Matched && piece.Exact && piece.PieceType == "contact-exact" {
-			// Exact contact is not Required. Count it once, and only with a name,
-			// so name+phone is not thin and a tax ID plus phone does not score 1.0.
+			// Exact contact is not Required; count the piece once, only with a name, so website+domain is not two slots.
 			exactContact = true
 		}
 		if piece.Matched {
