@@ -96,6 +96,6 @@ func TestUSTelDownload_badURL(t *testing.T) {
 	publicUSTelDownloadUrl = "file:///nonexistent/path"
 
 	files, err := DownloadUsTel(context.Background(), log.NewNopLogger(), "")
-	require.NoError(t, err)
+	require.Error(t, err)
 	require.Empty(t, files)
 }
