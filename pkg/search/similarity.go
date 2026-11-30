@@ -436,22 +436,23 @@ func calculateFinalScore[Q any, I any](w io.Writer, pieces []ScorePiece, exactOv
 
 func countFieldsByImportance(pieces []ScorePiece) entityFields {
 	var fields entityFields
+	var nameCompared, exactContact bool
 
 	for _, piece := range pieces {
 		if piece.Weight <= 0 || piece.FieldsCompared == 0 {
 			continue
 		}
 
+		if piece.PieceType == "name" {
+			nameCompared = true
+		}
+
 		if piece.Required {
 			fields.required += piece.FieldsCompared
 		} else if piece.Matched && piece.Exact && piece.PieceType == "contact-exact" {
-			// An exact contact match (email, phone, fax, website or domain) fills one
-			// required slot so name+phone is not a thin query. Count the piece once:
-			// a website plus its extracted domain is one contact match, not two.
-			// Every compared contact type must match, so a partial match gets no slot.
-			// Government IDs and crypto addresses are not counted here because the
-			// "identifiers" piece already counts them as required.
-			fields.required++
+			// Exact contact is not Required. Count it once, and only with a name,
+			// so name+phone is not thin and a tax ID plus phone does not score 1.0.
+			exactContact = true
 		}
 		if piece.Matched {
 			if piece.PieceType == "name" {
@@ -467,6 +468,10 @@ func countFieldsByImportance(pieces []ScorePiece) entityFields {
 				fields.hasCritical = true
 			}
 		}
+	}
+
+	if exactContact && nameCompared {
+		fields.required++
 	}
 
 	return fields

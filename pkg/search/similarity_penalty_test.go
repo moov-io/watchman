@@ -242,3 +242,36 @@ func TestSimilarity_GovIDOnlyCountsOnce(t *testing.T) {
 	require.InDelta(t, 0.900, got.FinalScore, 0.001)
 	require.Less(t, got.FinalScore, 1.0)
 }
+
+func TestSimilarity_GovIDAndPhoneNoNameKeepsPenalty(t *testing.T) {
+	// A tax ID is already one required field. Exact contact must not fill a
+	// second slot unless a name was compared, or a nameless tax+phone query
+	// blends to 1.0.
+	query := search.Entity[search.Value]{
+		Type: search.EntityBusiness,
+		Business: &search.Business{
+			GovernmentIDs: []search.GovernmentID{
+				{Type: search.GovernmentIDTax, Country: "United States", Identifier: "119998877"},
+			},
+		},
+		Contact: search.ContactInfo{PhoneNumbers: []string{"3125550100"}},
+	}.Normalize()
+	index := search.Entity[search.Value]{
+		Name:     "Acme Holdings Ltd",
+		Type:     search.EntityBusiness,
+		Source:   "test-list",
+		SourceID: "TEST-3",
+		Business: &search.Business{
+			Name: "Acme Holdings Ltd",
+			GovernmentIDs: []search.GovernmentID{
+				{Type: search.GovernmentIDTax, Country: "United States", Identifier: "119998877"},
+			},
+		},
+		Contact: search.ContactInfo{PhoneNumbers: []string{"3125550100"}},
+	}.Normalize()
+
+	got, debug := debugScore(t, query, index)
+	require.Contains(t, debug, "fields.required < 2")
+	require.InDelta(t, 0.900, got.FinalScore, 0.001)
+	require.Less(t, got.FinalScore, 1.0)
+}
