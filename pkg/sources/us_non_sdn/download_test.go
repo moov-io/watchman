@@ -6,6 +6,7 @@ package us_non_sdn
 
 import (
 	"context"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -37,35 +38,24 @@ func TestDownloader(t *testing.T) {
 }
 
 func TestDownloader__initialDir(t *testing.T) {
-	dir, err := os.MkdirTemp("", "iniital-dir")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer os.RemoveAll(dir)
+	dir := t.TempDir()
 
-	mk := func(t *testing.T, name string, body string) {
-		path := filepath.Join(dir, name)
-		if err := os.WriteFile(path, []byte(body), 0600); err != nil {
-			t.Fatalf("writing %s: %v", path, err)
-		}
+	mk := func(name, body string) {
+		t.Helper()
+		require.NoError(t, os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600))
 	}
 
-	// create each file
-	mk(t, "CONS_PRIM.CSV", "file=CONS_PRIM.CSV")
-	mk(t, "dpl.txt", "file=dpl.txt")
+	mk("CONS_PRIM.CSV", "file=CONS_PRIM.CSV")
+	mk("CONS_ADD.CSV", "file=CONS_ADD.CSV")
+	mk("CONS_ALT.CSV", "file=CONS_ALT.CSV")
+	mk("CONS_COMMENTS.CSV", "file=CONS_COMMENTS.CSV")
 
 	files, err := Download(context.Background(), log.NewNopLogger(), dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for fn := range files {
-		switch filepath.Base(fn) {
-		case "cons_prim.csv":
-			bs, err := os.ReadFile(fn)
-			if err != nil {
-				t.Fatal(err)
-			}
-			require.Equal(t, "file=CONS_PRIM.CSV", string(bs))
-		}
-	}
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, files.Close()) })
+	require.Len(t, files, 4)
+
+	body, err := io.ReadAll(files["CONS_PRIM.CSV"])
+	require.NoError(t, err)
+	require.Equal(t, "file=CONS_PRIM.CSV", string(body))
 }

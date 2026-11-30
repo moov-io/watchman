@@ -2,9 +2,11 @@ package download_test
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -81,4 +83,76 @@ func TestClient_WithAdditionalHeaders(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "ok", string(body))
 	require.Equal(t, "Token abc123", gotAuth)
+}
+
+func TestClient_ErrorStatusIsNotAFile(t *testing.T) {
+	for _, status := range []int{http.StatusForbidden, http.StatusNotFound} {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(status)
+				w.Write([]byte("<html><body><h1>error page</h1></body></html>"))
+			}))
+			t.Cleanup(server.Close)
+
+			dl := download.New(log.NewTestLogger(), server.Client())
+
+			files, err := dl.GetFiles(context.Background(), "", map[string]string{
+				"sdn.csv": server.URL + "/sdn.csv",
+			})
+			require.Error(t, err)
+			require.Contains(t, err.Error(), "sdn.csv")
+			require.Contains(t, err.Error(), fmt.Sprintf("HTTP status %d", status))
+			require.Empty(t, files, "a %d response must not be returned as the list file", status)
+			require.NoError(t, files.Close())
+		})
+	}
+}
+
+func TestClient_GetFiles_PartialDownloadFails(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/sdn.csv" {
+			w.WriteHeader(http.StatusNotFound)
+			w.Write([]byte("not found"))
+			return
+		}
+		w.Write([]byte("ok"))
+	}))
+	t.Cleanup(server.Close)
+
+	dl := download.New(log.NewTestLogger(), server.Client())
+	files, err := dl.GetFiles(context.Background(), "", map[string]string{
+		"sdn.csv":          server.URL + "/sdn.csv",
+		"add.csv":          server.URL + "/add.csv",
+		"alt.csv":          server.URL + "/alt.csv",
+		"sdn_comments.csv": server.URL + "/sdn_comments.csv",
+	})
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "sdn.csv")
+	require.Empty(t, files)
+	require.NoError(t, files.Close())
+}
+
+func TestClient_GetFiles_LocalFilesDoNotMaskFailedDownload(t *testing.T) {
+	dir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "add.csv"), []byte("add"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "alt.csv"), []byte("alt"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "sdn_comments.csv"), []byte("comments"), 0o600))
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+		w.Write([]byte("not found"))
+	}))
+	t.Cleanup(server.Close)
+
+	dl := download.New(log.NewTestLogger(), server.Client())
+	files, err := dl.GetFiles(context.Background(), dir, map[string]string{
+		"sdn.csv":          server.URL + "/sdn.csv",
+		"add.csv":          server.URL + "/add.csv",
+		"alt.csv":          server.URL + "/alt.csv",
+		"sdn_comments.csv": server.URL + "/sdn_comments.csv",
+	})
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "sdn.csv")
+	require.Empty(t, files)
+	require.NoError(t, files.Close())
 }

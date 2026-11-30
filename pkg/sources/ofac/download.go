@@ -21,20 +21,23 @@ var (
 		"sdn_comments.csv", // Specially Designated National Comments
 	}
 
-	ofacURLTemplate = func() string {
-		if v := os.Getenv("OFAC_DOWNLOAD_TEMPLATE"); v != "" {
-			return v
-		}
-		return "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/%s"
-	}()
+	ofacDownloadURL = "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/%s"
 )
+
+func ofacURLTemplate() string {
+	if v := os.Getenv("OFAC_DOWNLOAD_TEMPLATE"); v != "" {
+		return v
+	}
+	return ofacDownloadURL
+}
 
 func Download(ctx context.Context, logger log.Logger, initialDir string) (download.Files, error) {
 	dl := download.New(logger, nil)
 
 	addrs := make(map[string]string)
+	template := ofacURLTemplate()
 	for i := range ofacFilenames {
-		addrs[ofacFilenames[i]] = fmt.Sprintf(ofacURLTemplate, ofacFilenames[i])
+		addrs[ofacFilenames[i]] = fmt.Sprintf(template, ofacFilenames[i])
 	}
 
 	return dl.GetFiles(ctx, initialDir, addrs)

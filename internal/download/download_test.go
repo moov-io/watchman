@@ -2,8 +2,11 @@ package download_test
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/moov-io/base/log"
@@ -37,6 +40,35 @@ func TestDownloader_RefreshAll_InitialDir(t *testing.T) {
 	name := string(search.SourceUSOFAC)
 	require.Greater(t, stats.Lists[name], 100)
 	require.NotEmpty(t, stats.ListHashes[name])
+}
+
+func TestDownloader_RefreshAll_PartialOFACDownloadFails(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "sdn.csv") {
+			w.WriteHeader(http.StatusNotFound)
+			w.Write([]byte("not found"))
+			return
+		}
+		w.Write([]byte("ok"))
+	}))
+	t.Cleanup(server.Close)
+
+	t.Setenv("OFAC_DOWNLOAD_TEMPLATE", server.URL+"/%s")
+
+	logger := log.NewTestLogger()
+	conf := download.Config{
+		IncludedLists: []search.SourceList{
+			search.SourceUSOFAC,
+		},
+	}
+
+	dl, err := download.NewDownloader(logger, conf, nil)
+	require.NoError(t, err)
+
+	stats, err := dl.RefreshAll(context.Background())
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "sdn.csv")
+	require.Zero(t, stats.Lists[string(search.SourceUSOFAC)])
 }
 
 func TestDownloader_Geocode(t *testing.T) {

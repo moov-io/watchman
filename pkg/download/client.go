@@ -111,11 +111,16 @@ func (fs Files) Close() error {
 	return nil
 }
 
-// GetFiles will initiate download of all provided files, return an io.ReadCloser to their content
+// GetFiles downloads each requested file, or opens it from dir when a matching
+// name is already on disk.
 //
-// initialDir is an optional filepath to look for files in before attempting to download.
+// dir is an optional filepath to look for files in before attempting to download.
+// A missing directory is not an error.
 //
-// Callers are expected to call the io.Closer interface method when they are done with the file
+// GetFiles returns an error if any requested file cannot be obtained. On error
+// the returned Files map is nil and any successfully opened files have been closed.
+//
+// Callers must Close the returned Files when they are done with them.
 func (dl *Downloader) GetFiles(ctx context.Context, dir string, namesAndSources map[string]string) (Files, error) {
 	if dl == nil {
 		return nil, errors.New("nil Downloader")
@@ -133,6 +138,7 @@ func (dl *Downloader) GetFiles(ctx context.Context, dir string, namesAndSources 
 
 	var mu sync.Mutex
 	out := make(Files)
+	var errs []error
 	var wg sync.WaitGroup
 	wg.Add(len(namesAndSources))
 
@@ -172,6 +178,9 @@ findfiles:
 
 			if err != nil {
 				logger.Error().LogErrorf("FAILURE after %v to download: %v", dur, err)
+				mu.Lock()
+				errs = append(errs, fmt.Errorf("%s: %w", filename, err))
+				mu.Unlock()
 				return
 			}
 
@@ -183,6 +192,16 @@ findfiles:
 		}(&wg, name, source)
 	}
 	wg.Wait()
+
+	if len(errs) > 0 || len(out) != len(namesAndSources) {
+		if closeErr := out.Close(); closeErr != nil {
+			errs = append(errs, closeErr)
+		}
+		if len(errs) == 0 {
+			return nil, fmt.Errorf("incomplete download: got %d of %d files", len(out), len(namesAndSources))
+		}
+		return nil, fmt.Errorf("downloading files: %w", errors.Join(errs...))
+	}
 
 	return out, nil
 }
@@ -207,6 +226,7 @@ func (dl *Downloader) retryDownload(ctx context.Context, downloadURL string) (io
 	}
 
 	// Allow a couple retries for various sources (some are flakey)
+	var lastErr error
 	for i := 0; i < 3; i++ {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, downloadURL, nil)
 		if err != nil {
@@ -227,15 +247,20 @@ func (dl *Downloader) retryDownload(ctx context.Context, downloadURL string) (io
 		resp, err := dl.HTTP.Do(req)
 
 		if err != nil {
+			lastErr = err
 			dl.Logger.Error().LogErrorf("err while doing client request: %v", err)
 			time.Sleep(100 * time.Millisecond)
 			continue
 		}
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+			lastErr = fmt.Errorf("unexpected HTTP status %d", resp.StatusCode)
 			resp.Body.Close()
 			continue
 		}
 		return resp.Body, nil
+	}
+	if lastErr != nil {
+		return nil, fmt.Errorf("error max retries reached while trying to obtain file: %w", lastErr)
 	}
 	return nil, errors.New("error max retries reached while trying to obtain file")
 }
