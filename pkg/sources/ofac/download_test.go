@@ -6,6 +6,9 @@ package ofac
 
 import (
 	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -36,37 +39,45 @@ func TestDownloader(t *testing.T) {
 }
 
 func TestDownloader__initialDir(t *testing.T) {
-	dir, err := os.MkdirTemp("", "iniital-dir")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer os.RemoveAll(dir)
+	dir := t.TempDir()
 
-	mk := func(t *testing.T, name string, body string) {
+	mk := func(name, body string) {
+		t.Helper()
 		path := filepath.Join(dir, name)
-		if err := os.WriteFile(path, []byte(body), 0600); err != nil {
-			t.Fatalf("writing %s: %v", path, err)
-		}
+		require.NoError(t, os.WriteFile(path, []byte(body), 0o600))
 	}
 
-	// create each file
-	mk(t, "sdn.csv", "file=sdn.csv")
-	mk(t, "dpl.txt", "file=dpl.txt")
+	mk("add.csv", "file=add.csv")
+	mk("alt.csv", "file=alt.csv")
+	mk("sdn.csv", "file=sdn.csv")
+	mk("sdn_comments.csv", "file=sdn_comments.csv")
 
 	files, err := Download(context.Background(), log.NewNopLogger(), dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for fn := range files {
-		switch filepath.Base(fn) {
-		case "sdn.txt":
-			bs, err := os.ReadFile(fn)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if v := string(bs); v != "file=sdn.csv" {
-				t.Errorf("sdn.csv: %v", v)
-			}
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, files.Close()) })
+	require.Len(t, files, 4)
+
+	body, err := io.ReadAll(files["sdn.csv"])
+	require.NoError(t, err)
+	require.Equal(t, "file=sdn.csv", string(body))
+}
+
+func TestDownload_MissingSDNFile(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "sdn.csv") {
+			w.WriteHeader(http.StatusNotFound)
+			w.Write([]byte("not found"))
+			return
 		}
-	}
+		w.Write([]byte("ok"))
+	}))
+	t.Cleanup(server.Close)
+
+	t.Setenv("OFAC_DOWNLOAD_TEMPLATE", server.URL+"/%s")
+
+	files, err := Download(context.Background(), log.NewNopLogger(), "")
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "sdn.csv")
+	require.Empty(t, files)
+	require.NoError(t, files.Close())
 }

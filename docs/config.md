@@ -303,11 +303,13 @@ Community feeds:
 | `SENZING_CONCURRENT_DOWNLOADS` | Maximum concurrent downloads for Senzing-formatted lists (OpenSanctions, custom). 0 or less = unlimited.                             | `5`                                         |
 | `DATA_REFRESH_INTERVAL`        | Interval for data redownload and reparse. `off` disables this refreshing.                                                            | 12h                                         |
 | `INITIAL_DATA_DIRECTORY`       | Directory filepath with initial files to use instead of downloading. Periodic downloads will replace the initial files.              | Empty                                       |
-| `ERROR_ON_EMPTY_LIST`          | If true, an empty list after download/parse causes a startup/refresh error (detects data problems).                                  | false                                       |
+| `ERROR_ON_EMPTY_LIST`          | If true, an empty list after a successful download and parse fails startup or refresh.                                               | false                                       |
 | `HTTPS_CERT_FILE`              | Filepath containing a certificate (or intermediate chain) to be served by the HTTP server. Requires all traffic be over secure HTTP. | Empty                                       |
 | `HTTPS_KEY_FILE`               | Filepath of a private key matching the leaf certificate from `HTTPS_CERT_FILE`.                                                      | Empty                                       |
 | `LOG_FORMAT`                   | Format for logging lines to be written as.                                                                                           | Options: `json`, `plain` - Default: `plain` |
 | `INGEST_MAX_BODY_BYTES`        | Maximum `POST /v2/ingest/{fileType}` request body size in bytes. Oversized uploads return HTTP 413.                                  | `33554432` (32MiB)                          |
+
+A failed download of a requested list file always fails the refresh, including when `ERROR_ON_EMPTY_LIST` is false. After a successful startup the previous list data stays loaded.
 
 ### TF-IDF Configuration
 
