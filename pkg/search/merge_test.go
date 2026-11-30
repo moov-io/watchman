@@ -212,3 +212,37 @@ func TestMerge__Identity(t *testing.T) {
 		entitytest.Equal(t, entity, got[0])
 	})
 }
+
+func TestMerge__GovernmentIDsFromDifferentCountries(t *testing.T) {
+	first := search.Entity[search.Value]{
+		Name:     "John Doe",
+		Type:     search.EntityPerson,
+		Source:   search.SourceUSOFAC,
+		SourceID: "12345",
+		Person: &search.Person{
+			Name: "John Doe",
+			GovernmentIDs: []search.GovernmentID{
+				{Type: search.GovernmentIDPassport, Country: "US", Identifier: "A1234567"},
+			},
+		},
+	}
+	second := search.Entity[search.Value]{
+		Name:     "John Doe",
+		Type:     search.EntityPerson,
+		Source:   search.SourceUSOFAC,
+		SourceID: "12345",
+		Person: &search.Person{
+			Name: "John Doe",
+			GovernmentIDs: []search.GovernmentID{
+				{Type: search.GovernmentIDPassport, Country: "CA", Identifier: "A1234567"},
+			},
+		},
+	}
+
+	merged := search.Merge([]search.Entity[search.Value]{first, second})
+	require.Len(t, merged, 1)
+	require.NotNil(t, merged[0].Person)
+
+	// same passport number, issued by two countries: both are kept
+	require.Len(t, merged[0].Person.GovernmentIDs, 2)
+}

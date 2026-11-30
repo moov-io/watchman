@@ -25,10 +25,20 @@ func TestStripVesselNamePrefixes(t *testing.T) {
 		{"msv sahil e sindh", "sahil e sindh"},
 		{"n m bahia trader", "bahia trader"},
 		{"t b chao le 8", "chao le 8"},
+		{"msc gayane", "msc gayane"},
+		{"mstar express", "mstar express"},
+		{"ms gayane", "gayane"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.in, func(t *testing.T) {
 			require.Equal(t, tc.want, StripVesselNamePrefixes(tc.in))
 		})
 	}
+}
+
+func TestStripVesselNamePrefixes_WordStartingWithPrefix(t *testing.T) {
+	// "ms" is only a prefix when it stands alone
+	require.Equal(t, "msc gayane", StripVesselNamePrefixes("msc gayane"))
+	require.Equal(t, "mstar express", StripVesselNamePrefixes("mstar express"))
+	require.Equal(t, "gayane", StripVesselNamePrefixes("ms gayane"))
 }

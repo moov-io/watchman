@@ -21,6 +21,14 @@ func TestFingerprint(t *testing.T) {
 	require.Empty(t, Fingerprint(nil))
 }
 
+func TestFingerprint_ContentChange(t *testing.T) {
+	before := []SourceChecksum{{Source: "fincen-person", EntityCount: 2, Checksum: "aa"}}
+	after := []SourceChecksum{{Source: "fincen-person", EntityCount: 2, Checksum: "bb"}}
+
+	// same row count, corrected content: a new fingerprint
+	require.NotEqual(t, Fingerprint(before), Fingerprint(after))
+}
+
 func TestChecksumEntities_Stable(t *testing.T) {
 	e1 := search.Entity[search.Value]{Name: "Ann", SourceID: "2", Type: search.EntityPerson}
 	e2 := search.Entity[search.Value]{Name: "Bob", SourceID: "1", Type: search.EntityPerson}

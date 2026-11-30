@@ -3,6 +3,7 @@ package search
 import (
 	"context"
 	"encoding/base64"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -228,6 +229,37 @@ func testService(tb testing.TB) Service {
 	})
 
 	return svc
+}
+
+func TestService_Search_ParallelScoresEveryCandidate(t *testing.T) {
+	t.Setenv("SEARCH_GOROUTINE_COUNT", "4")
+
+	var entities []search.Entity[search.Value]
+	for i, suffix := range []string{"Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India", "Juliett"} {
+		name := "Acme Trading " + suffix
+		entities = append(entities, search.Entity[search.Value]{
+			Name:     name,
+			Type:     search.EntityBusiness,
+			Source:   search.SourceUSOFAC,
+			SourceID: fmt.Sprintf("%d", 1000+i),
+			Business: &search.Business{Name: name},
+		}.Normalize())
+	}
+
+	indexedLists := index.NewLists(nil)
+	svc, err := NewService(log.NewTestLogger(), DefaultConfig(), nil, indexedLists)
+	require.NoError(t, err)
+	indexedLists.Update(download.Stats{Entities: entities})
+
+	query := search.Entity[search.Value]{
+		Name: "Acme Trading",
+		Type: search.EntityBusiness,
+	}.Normalize()
+
+	// 10 candidates over 4 workers: every candidate is scored, including the remainder.
+	results, err := svc.Search(context.Background(), query, SearchOpts{Limit: 20, MinMatch: 0.01})
+	require.NoError(t, err)
+	require.Len(t, results, len(entities))
 }
 
 func testInputs(tb testing.TB, paths ...string) map[string]io.ReadCloser {

@@ -316,3 +316,25 @@ func TestDownloader_RefreshAll_IgnoredDownloadError_CustomListCasing(t *testing.
 	ofacName := string(search.SourceUSOFAC)
 	require.Greater(t, stats.Lists[ofacName], 100, "OFAC entities should be present")
 }
+
+func TestDownloader_RefreshAll_USNonSDNSource(t *testing.T) {
+	logger := log.NewTestLogger()
+	conf := download.Config{
+		InitialDataDirectory: filepath.Join("..", "..", "test", "testdata"),
+		ErrorOnEmptyList:     true,
+		IncludedLists: []search.SourceList{
+			search.SourceUSNonSDN,
+		},
+	}
+
+	dl, err := download.NewDownloader(logger, conf, nil)
+	require.NoError(t, err)
+
+	stats, err := dl.RefreshAll(context.Background())
+	require.NoError(t, err)
+	require.NotEmpty(t, stats.Entities)
+
+	for _, entity := range stats.Entities {
+		require.Equal(t, search.SourceUSNonSDN, entity.Source, "entity %s", entity.SourceID)
+	}
+}

@@ -6,6 +6,7 @@ package csl_uk
 
 import (
 	"testing"
+	"time"
 
 	"github.com/moov-io/watchman/pkg/search"
 
@@ -208,6 +209,14 @@ func TestParseUKDate(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestParseUKDate_DayFirst(t *testing.T) {
+	result := parseUKDate("05/03/1970")
+	require.NotNil(t, result)
+
+	// DD/MM/YYYY: 5 March 1970
+	require.Equal(t, time.Date(1970, time.March, 5, 0, 0, 0, 0, time.UTC), *result)
 }
 
 func TestExtractCountryFromDetails(t *testing.T) {

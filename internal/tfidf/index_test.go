@@ -359,6 +359,26 @@ func BenchmarkGetIDF(b *testing.B) {
 	}
 }
 
+func TestGetWeights_UnknownTermGetsMaxIDF(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Enabled = true
+	idx := NewIndex(cfg)
+
+	idx.Build([][]string{
+		{"acme", "trading", "company"},
+		{"global", "trading", "ltd"},
+	})
+
+	weights := idx.GetWeights([]string{"zarqawi"})
+	if len(weights) != 1 {
+		t.Fatalf("expected 1 weight, got %d", len(weights))
+	}
+	// a term never seen in the corpus is as distinctive as it gets
+	if weights[0] != cfg.MaxIDF {
+		t.Errorf("expected unknown term weight %v (MaxIDF), got %v", cfg.MaxIDF, weights[0])
+	}
+}
+
 func BenchmarkGetWeights(b *testing.B) {
 	cfg := DefaultConfig()
 	idx := NewIndex(cfg)

@@ -143,3 +143,30 @@ func TestReader_Read_malformed(t *testing.T) {
 		t.Fatal("expected error for malformed xml")
 	}
 }
+
+func TestReader_Read_IndividualAliases(t *testing.T) {
+	xml := `<?xml version="1.0"?>
+<CONSOLIDATED_LIST>
+  <INDIVIDUALS>
+    <INDIVIDUAL>
+      <DATAID>id1</DATAID>
+      <FIRST_NAME>Jane</FIRST_NAME>
+      <SECOND_NAME>Doe</SECOND_NAME>
+      <INDIVIDUAL_ALIAS>
+        <QUALITY>Good</QUALITY>
+        <ALIAS_NAME>Janet Roe</ALIAS_NAME>
+      </INDIVIDUAL_ALIAS>
+    </INDIVIDUAL>
+  </INDIVIDUALS>
+</CONSOLIDATED_LIST>`
+
+	var inds []UNIndividual
+	err := NewReader(strings.NewReader(xml)).Read(
+		func(p UNIndividual) { inds = append(inds, p) },
+		func(e UNEntity) {},
+	)
+	require.NoError(t, err)
+	require.Len(t, inds, 1)
+	require.Len(t, inds[0].Aliases, 1)
+	require.Equal(t, "Janet Roe", inds[0].Aliases[0].Name)
+}

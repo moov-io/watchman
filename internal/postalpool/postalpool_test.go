@@ -3,6 +3,8 @@ package postalpool
 import (
 	"context"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"sync/atomic"
@@ -10,7 +12,9 @@ import (
 	"time"
 
 	"github.com/moov-io/base/log"
+	"github.com/moov-io/watchman/internal/postalpool/coder"
 	"github.com/moov-io/watchman/pkg/address"
+	"github.com/moov-io/watchman/pkg/search"
 
 	"github.com/stretchr/testify/require"
 )
@@ -156,4 +160,30 @@ func setupPostalPool(tb testing.TB) *Service {
 	})
 
 	return svc
+}
+
+func TestClient_RoundRobinIncludesCGOSelf(t *testing.T) {
+	var remote atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		remote.Add(1)
+		enc := coder.GetEncoder()
+		enc.Reset(w)
+		defer coder.SaveEncoder(enc)
+		if err := enc.Encode(search.Address{Line1: "123 first st"}); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+		}
+	}))
+	t.Cleanup(server.Close)
+
+	client := NewClient(Config{CGOSelfInstances: 1}, []string{server.URL})
+
+	ctx := context.Background()
+	for i := 0; i < 4; i++ {
+		require.NotPanics(t, func() {
+			_, err := client.ParseAddress(ctx, "123 First St Anytown, CA 90210")
+			require.NoError(t, err)
+		})
+	}
+	// two slots (one endpoint, one local), so half the calls go to the endpoint
+	require.Equal(t, int32(2), remote.Load())
 }
