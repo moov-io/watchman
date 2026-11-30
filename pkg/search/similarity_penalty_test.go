@@ -87,7 +87,7 @@ func TestSimilarity_PossessiveBusinessExactPhone(t *testing.T) {
 
 	got, debug := debugScore(t, query, index)
 	require.GreaterOrEqual(t, got.FinalScore, 0.85, "name + exact phone should clear the screening line with room to spare")
-	require.NotContains(t, debug, "fields.required < 2")
+	require.NotContains(t, debug, "fewer than 2 required fields compared")
 
 	name := pieceByType(t, got, "name")
 	require.True(t, name.Exact)
@@ -127,10 +127,10 @@ func TestSimilarity_ExactPhoneSkipsMinRequired(t *testing.T) {
 
 	got, debug := debugScore(t, query, index)
 	require.GreaterOrEqual(t, got.FinalScore, 0.85)
-	require.NotContains(t, debug, "fields.required < 2")
+	require.NotContains(t, debug, "fewer than 2 required fields compared")
 	// Phone is evidence, not a unique identity key, so name-only still applies
 	// when the query has no address.
-	require.Contains(t, debug, "reduced name-only match penalty")
+	require.Contains(t, debug, "no matched unique ID or address")
 }
 
 func TestSimilarity_NameOnlyStillPenalized(t *testing.T) {
@@ -151,8 +151,8 @@ func TestSimilarity_NameOnlyStillPenalized(t *testing.T) {
 	require.Less(t, got.FinalScore, 0.85)
 	require.Greater(t, got.FinalScore, 0.70)
 	require.Greater(t, phone, got.FinalScore)
-	require.Contains(t, debug, "fields.required < 2")
-	require.Contains(t, debug, "reduced name-only match penalty")
+	require.Contains(t, debug, "fewer than 2 required fields compared")
+	require.Contains(t, debug, "no matched unique ID or address")
 }
 
 func listedWebsite() search.Entity[search.Value] {
@@ -183,7 +183,7 @@ func TestSimilarity_WebsiteOnlyCountsOnce(t *testing.T) {
 	contact := pieceByType(t, got, "contact-exact")
 	require.GreaterOrEqual(t, contact.FieldsCompared, 2)
 	require.True(t, contact.Exact)
-	require.Contains(t, debug, "fields.required < 2")
+	require.Contains(t, debug, "fewer than 2 required fields compared")
 	require.Less(t, got.FinalScore, 1.0)
 }
 
@@ -200,7 +200,7 @@ func TestSimilarity_NameAndWebsiteSkipsMinRequired(t *testing.T) {
 	got, debug := debugScore(t, query, index)
 	require.GreaterOrEqual(t, got.FinalScore, 0.85)
 	require.Less(t, got.FinalScore, 1.0)
-	require.NotContains(t, debug, "fields.required < 2")
+	require.NotContains(t, debug, "fewer than 2 required fields compared")
 }
 
 func TestSimilarity_PartialContactNoRequiredSlot(t *testing.T) {
@@ -222,7 +222,7 @@ func TestSimilarity_PartialContactNoRequiredSlot(t *testing.T) {
 	contact := pieceByType(t, got, "contact-exact")
 	require.True(t, contact.Matched)
 	require.False(t, contact.Exact)
-	require.Contains(t, debug, "fields.required < 2")
+	require.Contains(t, debug, "fewer than 2 required fields compared")
 
 	phoneOnly := search.Similarity(search.Entity[search.Value]{
 		Name:    query.Name,
@@ -259,7 +259,7 @@ func TestSimilarity_GovIDOnlyCountsOnce(t *testing.T) {
 	}.Normalize()
 
 	got, debug := debugScore(t, query, index)
-	require.Contains(t, debug, "fields.required < 2")
+	require.Contains(t, debug, "fewer than 2 required fields compared")
 	require.InDelta(t, 0.900, got.FinalScore, 0.001)
 	require.Less(t, got.FinalScore, 1.0)
 }
@@ -292,7 +292,7 @@ func TestSimilarity_GovIDAndPhoneNoNameKeepsPenalty(t *testing.T) {
 	}.Normalize()
 
 	got, debug := debugScore(t, query, index)
-	require.Contains(t, debug, "fields.required < 2")
+	require.Contains(t, debug, "fewer than 2 required fields compared")
 	require.InDelta(t, 0.900, got.FinalScore, 0.001)
 	require.Less(t, got.FinalScore, 1.0)
 }
