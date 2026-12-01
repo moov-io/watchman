@@ -349,27 +349,21 @@ func unmarshalSanctionsListRecord(record []string, ukSLRecord *SanctionsListReco
 	}
 	if v := getField(UKSL_AddressLine6Idx); v != "" {
 		addressParts = append(addressParts, v)
-		if !arrayContains(ukSLRecord.StateLocalities, v) {
-			ukSLRecord.StateLocalities = append(ukSLRecord.StateLocalities, v)
-		}
 	}
 
-	// Postal code
-	postalCode := getField(UKSL_PostalCodeIdx)
-	if postalCode != "" && !arrayContains(ukSLRecord.AddressPostalCodes, postalCode) {
-		ukSLRecord.AddressPostalCodes = append(ukSLRecord.AddressPostalCodes, postalCode)
-	}
-
-	// Address country
-	addrCountry := getField(UKSL_AddressCountryIdx)
-	if addrCountry != "" && !arrayContains(ukSLRecord.AddressCountries, addrCountry) {
-		ukSLRecord.AddressCountries = append(ukSLRecord.AddressCountries, addrCountry)
-	}
-
-	// Full address string
+	// Addresses, StateLocalities, AddressPostalCodes and AddressCountries are
+	// parallel (mapAddresses reads index i of each as one address), so record
+	// them together, empty values included, once per distinct address. Rows
+	// with only a postal code or country keep an empty Addresses entry.
 	address := strings.Join(addressParts, ", ")
-	if address != "" && !arrayContains(ukSLRecord.Addresses, address) {
+	state := getField(UKSL_AddressLine6Idx)
+	postalCode := getField(UKSL_PostalCodeIdx)
+	addrCountry := getField(UKSL_AddressCountryIdx)
+	if address+postalCode+addrCountry != "" && !hasAddress(ukSLRecord, address, state, postalCode, addrCountry) {
 		ukSLRecord.Addresses = append(ukSLRecord.Addresses, address)
+		ukSLRecord.StateLocalities = append(ukSLRecord.StateLocalities, state)
+		ukSLRecord.AddressPostalCodes = append(ukSLRecord.AddressPostalCodes, postalCode)
+		ukSLRecord.AddressCountries = append(ukSLRecord.AddressCountries, addrCountry)
 	}
 
 	// Birth information
@@ -436,6 +430,17 @@ func unmarshalSanctionsListRecord(record []string, ukSLRecord *SanctionsListReco
 	if ukSLRecord.BusinessRegNumber == "" {
 		ukSLRecord.BusinessRegNumber = getField(UKSL_BusinessRegNumberIdx)
 	}
+}
+
+// hasAddress reports whether r already holds an address with exactly these fields.
+func hasAddress(r *SanctionsListRecord, address, state, postalCode, country string) bool {
+	for i := range r.Addresses {
+		if r.Addresses[i] == address && r.StateLocalities[i] == state &&
+			r.AddressPostalCodes[i] == postalCode && r.AddressCountries[i] == country {
+			return true
+		}
+	}
+	return false
 }
 
 func arrayContains(checkArray []string, nameToCheck string) bool {
