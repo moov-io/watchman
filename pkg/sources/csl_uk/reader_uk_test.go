@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestReadCSL(t *testing.T) {
@@ -167,4 +168,45 @@ Last Updated,Unique ID,OFSI Group ID,UN Reference Number,Name 6,Name 1,Name 2,Na
 	assert.Equal(t, "Female", record.Gender)
 	assert.Equal(t, "SW1A 1AA", record.AddressPostalCodes[0])
 	assert.Equal(t, "Test Regime", record.Regime)
+}
+
+func TestReadUKSanctionsList_AddressFieldsStayWithTheirAddress(t *testing.T) {
+	// Rows from the UK Sanctions List (long text columns blanked). Each address
+	// is repeated once per name, and the rows carry a country-only address.
+	csvData := `Report Date: 26-Nov-2026
+Last Updated,Unique ID,OFSI Group ID,UN Reference Number,Name 6,Name 1,Name 2,Name 3,Name 4,Name 5,Name type,Alias strength,Title,Name non-latin script,Non-latin script type,Non-latin script language,Regime Name,Designation Type,Designation source,Sanctions Imposed,Other Information,UK Statement of Reasons,Address Line 1,Address Line 2,Address Line 3,Address Line 4,Address Line 5,Address Line 6,Address Postal Code,Address Country,Phone number,Website,Email address,Date Designated,D.O.B,Nationality(/ies),National Identifier number,National Identifier additional information,Passport number,Passport additional information,Position,Gender,Town of birth,Country of birth,Type of entity,Subsidiaries,Parent company,Business registration number (s),IMO number,Current owner/operator (s),Previous owner/operator (s),Current believed flag of ship,Previous flags,Type of ship,Tonnage of ship,Length of ship,Year Built,Hull identification number (HIN)
+04/04/2022,AQD0373,14153,QDi.430,Ali,Emraan,,,,,Primary Name,,,,,,Isil (Da'esh) and Al-Qaeda (United Nations Sanctions) (EU Exit) Regulations 2019,Individual,UN,Asset freeze|Arms embargo|Travel Ban,,,,,,,,,,United States,,,,23/11/2021,,,,,,,,,,,,,,,,,,,,,,,,
+04/04/2022,AQD0373,14153,QDi.430,Ali,Emraan,,,,,Primary Name,,,,,,Isil (Da'esh) and Al-Qaeda (United Nations Sanctions) (EU Exit) Regulations 2019,Individual,UN,Asset freeze|Arms embargo|Travel Ban,,,12 Rio Claro Mayaro Road,,,,,Rio Claro,,Trinidad and Tobago,,,,23/11/2021,,,,,,,,,,,,,,,,,,,,,,,,
+04/04/2022,AQD0373,14153,QDi.430,Ali,Emraan,,,,,Primary Name,,,,,,Isil (Da'esh) and Al-Qaeda (United Nations Sanctions) (EU Exit) Regulations 2019,Individual,UN,Asset freeze|Arms embargo|Travel Ban,,,Federal Detention Centre,,,,,Miami,,United States,,,,23/11/2021,,,,,,,,,,,,,,,,,,,,,,,,
+04/04/2022,AQD0373,14153,QDi.430,Ali,Emraan,,,,,Primary Name,,,,,,Isil (Da'esh) and Al-Qaeda (United Nations Sanctions) (EU Exit) Regulations 2019,Individual,UN,Asset freeze|Arms embargo|Travel Ban,,,Guayaguayare Road,,,,,Rio Claro,,Trinidad and Tobago,,,,23/11/2021,,,,,,,,,,,,,,,,,,,,,,,,
+04/04/2022,AQD0373,14153,QDi.430,TNT,Abu,Jihad,,,,Alias,,,,,,Isil (Da'esh) and Al-Qaeda (United Nations Sanctions) (EU Exit) Regulations 2019,Individual,UN,Asset freeze|Arms embargo|Travel Ban,,,Federal Detention Centre,,,,,Miami,,United States,,,,23/11/2021,,,,,,,,,,,,,,,,,,,,,,,,
+09/04/2025,BEL0065,14039,,LLC Synesis,,,,,,Primary name,,,,,,The Republic of Belarus (Sanctions) (EU Exit) Regulations 2019,Entity,UK,Asset freeze|Director Disqualification Sanction,,,20B Platonova street,,,,,Minsk,,Belarus,,,,31/12/2020,,,,,,,,,,,,,,,,,,,,,,,,
+09/04/2025,BEL0065,14039,,LLC Synesis,,,,,,Primary name,,,,,,The Republic of Belarus (Sanctions) (EU Exit) Regulations 2019,Entity,UK,Asset freeze|Director Disqualification Sanction,,,Mantulinskaya 24,,,,,Moscow,123100,Russia,,,,31/12/2020,,,,,,,,,,,,,,,,,,,,,,,,
+`
+
+	_, report, err := ReadSanctionsListFile(nopCloser{strings.NewReader(csvData)})
+	require.NoError(t, err)
+
+	type addr struct{ line1, state, postalCode, country string }
+	addresses := func(uniqueID string) []addr {
+		t.Helper()
+		record, ok := report[uniqueID]
+		require.True(t, ok, uniqueID)
+		var out []addr
+		for _, a := range ToEntity(*record).Addresses {
+			out = append(out, addr{a.Line1, a.State, a.PostalCode, a.Country})
+		}
+		return out
+	}
+
+	require.Equal(t, []addr{
+		{"12 Rio Claro Mayaro Road, Rio Claro", "Rio Claro", "", "Trinidad and Tobago"},
+		{"Federal Detention Centre, Miami", "Miami", "", "United States"},
+		{"Guayaguayare Road, Rio Claro", "Rio Claro", "", "Trinidad and Tobago"},
+	}, addresses("AQD0373"))
+
+	require.Equal(t, []addr{
+		{"20B Platonova street, Minsk", "Minsk", "", "Belarus"},
+		{"Mantulinskaya 24, Moscow", "Moscow", "123100", "Russia"},
+	}, addresses("BEL0065"))
 }
