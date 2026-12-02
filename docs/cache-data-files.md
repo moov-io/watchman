@@ -19,20 +19,21 @@ Use watchman-cache in production. Use `INITIAL_DATA_DIRECTORY` for air-gapped st
 
 [moov-io/watchman-cache](https://github.com/moov-io/watchman-cache) sits in front of Watchman’s downloads. It follows 302 redirects internally, caches complete list files on a Docker volume (48 hours fresh, stale serving for days if the origin is down), and only allows the filenames Watchman actually requests.
 
-Point Watchman at the cache (on the Compose network the service is `cache` or `watchman-cache` on port 8080; from the host, `localhost:3000`):
+Point Watchman at the cache (on the Compose network the service is `cache` or `watchman-cache` on port 8080; from the host, `localhost:3000`). The examples use `cache`, the service name in the watchman-cache `docker-compose.yml`:
 
 ```
-OFAC_DOWNLOAD_TEMPLATE=http://watchman-cache:8080/%s
-US_CSL_DOWNLOAD_TEMPLATE=http://watchman-cache:8080/%s
-US_NON_SDN_DOWNLOAD_TEMPLATE=http://watchman-cache:8080/%s
-EU_CSL_DOWNLOAD_URL=http://watchman-cache:8080/eu_csl.csv
-UK_SANCTIONS_LIST_URL=http://watchman-cache:8080/UK_Sanctions_List.csv
-UN_CONSOLIDATED_LIST_URL=http://watchman-cache:8080/un_consolidated.xml
-FINCEN_311_DOWNLOAD_URL=http://watchman-cache:8080/fincen_311.html
+OFAC_DOWNLOAD_TEMPLATE=http://cache:8080/%s
+US_CSL_DOWNLOAD_TEMPLATE=http://cache:8080/%s
+US_NON_SDN_DOWNLOAD_TEMPLATE=http://cache:8080/%s
+EU_CSL_DOWNLOAD_URL=http://cache:8080/eu_csl.csv
+UK_SANCTIONS_LIST_URL=http://cache:8080/UK_Sanctions_List.csv
+UN_CONSOLIDATED_LIST_URL=http://cache:8080/un_consolidated.xml
+FINCEN_311_DOWNLOAD_URL=http://cache:8080/fincen_311.html
+US_TEL_URL=http://cache:8080/us_tel.json
 DOWNLOAD_TIMEOUT=180s
 ```
 
-Origin-shaped paths (for example `http://watchman-cache:8080/api/PublicationPreview/exports/%s`) also work; the cache rewrites them to the same files. Set `DOWNLOAD_TIMEOUT=180s` so Watchman waits for a cold fetch. Keep the cache volume across deploys (`docker compose down` without `-v`).
+Origin-shaped paths (for example `http://cache:8080/api/PublicationPreview/exports/%s`) also work; the cache rewrites them to the same files. Set `DOWNLOAD_TIMEOUT=180s` so Watchman waits for a cold fetch. Keep the cache volume across deploys (`docker compose down` without `-v`).
 
 Quick start and list table: [watchman-cache README](https://github.com/moov-io/watchman-cache). Env vars: [Download reliability](/watchman/config/#download-reliability).
 
@@ -54,6 +55,12 @@ Download the files from [Data Center - SDN List](https://sanctionslist.ofac.trea
 - `consolidated.csv` - US Consolidated Screening List
 
 Download the [US Consolidated Screening List](https://www.trade.gov/consolidated-screening-list)
+
+**US State Terrorist Exclusion List (TEL)**
+
+- `us_tel.json` - US State Terrorist Exclusion List (OpenSanctions JSON)
+
+Download from [OpenSanctions](https://data.opensanctions.org/datasets/latest/us_state_terrorist_exclusion/targets.nested.json), or set `US_TEL_URL` to another location.
 
 **EU Consolidated Screening List**
 
