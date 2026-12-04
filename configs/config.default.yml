@@ -110,10 +110,11 @@ Watchman:
   Geocoding:
     Enabled: false
     Provider:
-      Name: "opencage"    # opencage, google, or nominatim
+      Name: "opencage"    # opencage, google, nominatim, or census
       APIKey: ""          # Can be set via GEOCODING_API_KEY env var
       BaseURL: ""         # Optional: override for self-hosted Nominatim
       Timeout: "10s"
+      Benchmark: ""       # census only; default Public_AR_Current
     RateLimit:
       RequestsPerSecond: 1  # Free tier: 1/sec, Paid: up to 40/sec
       Burst: 5
