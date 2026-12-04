@@ -200,20 +200,20 @@ func hash(input []byte) string {
 // checkL1Cache returns cached coordinates if present and not expired.
 func (s *Service) checkL1Cache(key string) *Coordinates {
 	s.mu.RLock()
+	entry, ok := s.l1Cache.Get(key)
+	s.mu.RUnlock()
 
-	if entry, ok := s.l1Cache.Get(key); ok {
-		if time.Since(entry.timestamp) < s.l1TTL {
-			s.mu.RUnlock()
-
-			return entry.coords
-		}
-		// TTL expired, remove from cache
-		s.mu.RUnlock()
-
-		s.mu.Lock()
-		s.l1Cache.Remove(key)
-		s.mu.Unlock()
+	if !ok {
+		return nil
 	}
+	if time.Since(entry.timestamp) < s.l1TTL {
+		return entry.coords
+	}
+
+	// TTL expired, remove from cache
+	s.mu.Lock()
+	s.l1Cache.Remove(key)
+	s.mu.Unlock()
 
 	return nil
 }
