@@ -196,11 +196,12 @@ Optional. Off by default. Fills `latitude` / `longitude` on **list** addresses a
   Geocoding:
     Enabled: false
     Provider:
-      # Specify the provider name, which can be one of "opencage", "google", or "nominatim"
+      # Specify the provider name, which can be one of "opencage", "google", "nominatim", or "census"
       Name: ""
       ApiKey: ""  # Can also set GEOCODING_API_KEY
       BaseURL: "" # Useful for self-hosted Nominatim instances.
       Timeout: "10s"
+      Benchmark: "" # census only. MAF/TIGER snapshot; default "Public_AR_Current".
     RateLimit:
       RequestsPerSecond: 1.5 # req/s
       Burst: 5
