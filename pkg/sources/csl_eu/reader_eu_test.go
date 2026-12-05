@@ -76,6 +76,38 @@ func TestReadEU(t *testing.T) {
 	assert.Equal(t, expectedBirthCountryDescription, euCSLMap[testLogicalID].BirthCountries[0])
 }
 
+func TestReadEU_AddressFieldsStayWithTheirAddress(t *testing.T) {
+	fd, err := os.Open(filepath.Join("..", "..", "..", "test", "testdata", "eu_csl.csv"))
+	require.NoError(t, err)
+	_, euCSLMap, err := ParseEU(fd)
+	require.NoError(t, err)
+
+	type addr struct{ line1, city, state, country string }
+	addresses := func(logicalID int) []addr {
+		t.Helper()
+		record := euCSLMap[logicalID]
+		require.NotNil(t, record, logicalID)
+		var out []addr
+		for _, a := range ToEntity(*record).Addresses {
+			out = append(out, addr{a.Line1, a.City, a.State, a.Country})
+		}
+		return out
+	}
+
+	// Each address is its own row: a country-only one in Syria, then a
+	// street address in Russia.
+	require.Equal(t, []addr{
+		{"", "", "", "Syria"},
+		{"Moscovskiy Microrayon 6, App. 96", "Ust-Dzheguta", "Republic of Karachayevo-Cherkessia", "Russia"},
+	}, addresses(106773))
+
+	// Two addresses in the same country, only the second with a street.
+	require.Equal(t, []addr{
+		{"", "Chilgol, Pyongyang", "", "North Korea"},
+		{"Sengujadong 11-2/(or Kwangbok-dong), Mangyongdae District", "Pyongyang", "", "North Korea"},
+	}, addresses(5502))
+}
+
 func TestParseEU_EmptyFile(t *testing.T) {
 	// Test with empty reader - should return error
 	_, _, err := ParseEU(nil)

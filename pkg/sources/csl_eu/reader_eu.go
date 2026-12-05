@@ -212,24 +212,29 @@ func unmarshalNameAlias(csvRecord []string, recordLen int, r *CSLRecord) {
 }
 
 func unmarshalAddress(csvRecord []string, recordLen int, r *CSLRecord) {
-	if recordLen > AddressCityIdx && csvRecord[AddressCityIdx] != "" {
-		appendUnique(&r.AddressCities, csvRecord[AddressCityIdx])
+	field := func(idx int) string {
+		if recordLen > idx {
+			return csvRecord[idx]
+		}
+		return ""
 	}
-	if recordLen > AddressStreetIdx && csvRecord[AddressStreetIdx] != "" {
-		appendUnique(&r.AddressStreets, csvRecord[AddressStreetIdx])
+
+	// Each address is on its own row. mapAddresses reads index i of the city,
+	// street, PO box, zip, region, place and country slices as one address, so
+	// append them together (empty values included) once per distinct address
+	// instead of de-duplicating each column on its own.
+	city, street, poBox, zip := field(AddressCityIdx), field(AddressStreetIdx), field(AddressPoBoxIdx), field(AddressZipCodeIdx)
+	region, place, country := field(AddressRegionIdx), field(AddressPlaceIdx), field(AddressCountryDescIdx)
+	if city+street+poBox+zip+region+place+country != "" && !hasAddress(r, city, street, poBox, zip, region, place, country) {
+		r.AddressCities = append(r.AddressCities, city)
+		r.AddressStreets = append(r.AddressStreets, street)
+		r.AddressPoBoxes = append(r.AddressPoBoxes, poBox)
+		r.AddressZipCodes = append(r.AddressZipCodes, zip)
+		r.AddressRegions = append(r.AddressRegions, region)
+		r.AddressPlaces = append(r.AddressPlaces, place)
+		r.AddressCountryDescriptions = append(r.AddressCountryDescriptions, country)
 	}
-	if recordLen > AddressPoBoxIdx && csvRecord[AddressPoBoxIdx] != "" {
-		appendUnique(&r.AddressPoBoxes, csvRecord[AddressPoBoxIdx])
-	}
-	if recordLen > AddressZipCodeIdx && csvRecord[AddressZipCodeIdx] != "" {
-		appendUnique(&r.AddressZipCodes, csvRecord[AddressZipCodeIdx])
-	}
-	if recordLen > AddressRegionIdx && csvRecord[AddressRegionIdx] != "" {
-		appendUnique(&r.AddressRegions, csvRecord[AddressRegionIdx])
-	}
-	if recordLen > AddressPlaceIdx && csvRecord[AddressPlaceIdx] != "" {
-		appendUnique(&r.AddressPlaces, csvRecord[AddressPlaceIdx])
-	}
+
 	if recordLen > AddressAsAtListingTimeIdx && csvRecord[AddressAsAtListingTimeIdx] != "" {
 		appendUnique(&r.AddressAsAtListingTimes, csvRecord[AddressAsAtListingTimeIdx])
 	}
@@ -238,9 +243,6 @@ func unmarshalAddress(csvRecord []string, recordLen int, r *CSLRecord) {
 	}
 	if recordLen > AddressCountryISOIdx && csvRecord[AddressCountryISOIdx] != "" {
 		appendUnique(&r.AddressCountryISOs, csvRecord[AddressCountryISOIdx])
-	}
-	if recordLen > AddressCountryDescIdx && csvRecord[AddressCountryDescIdx] != "" {
-		appendUnique(&r.AddressCountryDescriptions, csvRecord[AddressCountryDescIdx])
 	}
 	if recordLen > AddressLogicalIDIdx && csvRecord[AddressLogicalIDIdx] != "" {
 		if id, err := strconv.Atoi(csvRecord[AddressLogicalIDIdx]); err == nil {
@@ -493,6 +495,19 @@ func unmarshalCitizenship(csvRecord []string, recordLen int, r *CSLRecord) {
 	if recordLen > CitizenshipRegPubURLIdx && csvRecord[CitizenshipRegPubURLIdx] != "" {
 		appendUnique(&r.CitizenshipRegPubURLs, csvRecord[CitizenshipRegPubURLIdx])
 	}
+}
+
+// hasAddress reports whether r already holds an address with exactly these fields.
+func hasAddress(r *CSLRecord, city, street, poBox, zip, region, place, country string) bool {
+	for i := range r.AddressCities {
+		if r.AddressCities[i] == city && r.AddressStreets[i] == street &&
+			r.AddressPoBoxes[i] == poBox && r.AddressZipCodes[i] == zip &&
+			r.AddressRegions[i] == region && r.AddressPlaces[i] == place &&
+			r.AddressCountryDescriptions[i] == country {
+			return true
+		}
+	}
+	return false
 }
 
 // appendUnique appends value to slice if not already present
