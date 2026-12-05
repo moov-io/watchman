@@ -114,6 +114,11 @@ func (s *Service) GeocodeAddress(ctx context.Context, addr search.Address) (*Coo
 	))
 	defer span.End()
 
+	if !s.eligible(addr) {
+		span.SetAttributes(attribute.String("geocoder.cache", "ineligible"))
+		return nil, nil
+	}
+
 	cacheKey := s.addressCacheKey(addr)
 
 	// Check L1 cache
@@ -185,10 +190,27 @@ func (s *Service) GeocodeAddresses(ctx context.Context, addresses []search.Addre
 	return result
 }
 
+// eligible reports whether the provider should be asked about addr.
+func (s *Service) eligible(addr search.Address) bool {
+	if checker, ok := s.geocoder.(eligibilityChecker); ok {
+		return checker.Eligible(addr)
+	}
+	return addr.Format() != ""
+}
+
 // addressCacheKey generates a normalized cache key for an address.
+// The provider name (and benchmark, where the provider has one) is part of the
+// key, so switching providers never reuses another provider's coordinates.
 func (s *Service) addressCacheKey(addr search.Address) string {
-	return hash(fmt.Appendf(nil, "%s|%s|%s|%s|%s|%s",
-		addr.Line1, addr.Line2, addr.City,
+	var scope string
+	if s.geocoder != nil {
+		scope = s.geocoder.Name()
+		if b, ok := s.geocoder.(benchmarker); ok {
+			scope += "|" + b.Benchmark()
+		}
+	}
+	return hash(fmt.Appendf(nil, "%s|%s|%s|%s|%s|%s|%s",
+		scope, addr.Line1, addr.Line2, addr.City,
 		addr.PostalCode, addr.State, addr.Country))
 }
 
@@ -200,20 +222,20 @@ func hash(input []byte) string {
 // checkL1Cache returns cached coordinates if present and not expired.
 func (s *Service) checkL1Cache(key string) *Coordinates {
 	s.mu.RLock()
+	entry, ok := s.l1Cache.Get(key)
+	s.mu.RUnlock()
 
-	if entry, ok := s.l1Cache.Get(key); ok {
-		if time.Since(entry.timestamp) < s.l1TTL {
-			s.mu.RUnlock()
-
-			return entry.coords
-		}
-		// TTL expired, remove from cache
-		s.mu.RUnlock()
-
-		s.mu.Lock()
-		s.l1Cache.Remove(key)
-		s.mu.Unlock()
+	if !ok {
+		return nil
 	}
+	if time.Since(entry.timestamp) < s.l1TTL {
+		return entry.coords
+	}
+
+	// TTL expired, remove from cache
+	s.mu.Lock()
+	s.l1Cache.Remove(key)
+	s.mu.Unlock()
 
 	return nil
 }
@@ -238,6 +260,8 @@ func createGeocoder(conf ProviderConfig) (Geocoder, error) {
 		return NewGoogleGeocoder(conf)
 	case "nominatim":
 		return NewNominatimGeocoder(conf)
+	case "census":
+		return NewCensusGeocoder(conf)
 	case "":
 		return nil, fmt.Errorf("geocoding provider name is required")
 	default:

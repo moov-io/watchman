@@ -25,6 +25,20 @@ type Geocoder interface {
 	Name() string
 }
 
+// eligibilityChecker is implemented by providers that cover only some
+// addresses. The Service skips an ineligible address before the rate limiter
+// and caches, so it costs no request and writes no cache entry. Providers that
+// do not implement it are asked about any address with a non-empty Format().
+type eligibilityChecker interface {
+	Eligible(address search.Address) bool
+}
+
+// benchmarker is implemented by providers whose results depend on a data
+// snapshot (the Census benchmark). The snapshot name is part of the cache key.
+type benchmarker interface {
+	Benchmark() string
+}
+
 // NoOpGeocoder is a geocoder that does nothing, used when geocoding is disabled.
 type NoOpGeocoder struct{}
 
