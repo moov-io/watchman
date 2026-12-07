@@ -77,6 +77,8 @@ github.com/OpenRouterTeam/go-sdk v0.9.179 h1:hEQC/yW0h6GNE5Qw7DhV/0Ri5feiu5yg4CY
 github.com/OpenRouterTeam/go-sdk v0.9.179/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
 github.com/OpenRouterTeam/go-sdk v0.9.180 h1:6G3XqEiZdSkkRpX7zw1RsOtOaEkZa8ydfgecjrIWPvI=
 github.com/OpenRouterTeam/go-sdk v0.9.180/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
+github.com/OpenRouterTeam/go-sdk v0.9.183 h1:0016v1qZ20y7K2S1f5eFKdGor8f/ZJWo34UWT9RqwIg=
+github.com/OpenRouterTeam/go-sdk v0.9.183/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
 github.com/PhonoGrams/beider_morse v0.1.0 h1:hpTo1AsJepnBTQtsOrT+uOmzZgjs2XPDoqhMjWx/Hus=
 github.com/PhonoGrams/beider_morse v0.1.0/go.mod h1:BF/40oMl7N6USDv52u+agu2fCCi2WwlzQzStCvnQt1Y=
 github.com/PhonoGrams/double_metaphone v0.1.0 h1:Wcw771laul2qJ1EW/4a+9NHKvkEXsZUEgKINX+YpOP4=
@@ -318,6 +320,8 @@ github.com/moby/term v0.5.2 h1:6qk3FJAFDs6i/q3W/pQ97SX192qKfZgGjCQqfCJkgzQ=
 github.com/moby/term v0.5.2/go.mod h1:d3djjFCrjnB+fl8NJux+EJzu0msscUP+f8it8hPkFLc=
 github.com/modelcontextprotocol/go-sdk v1.9.0 h1:XVjBrIMg82x7ff2bqwSPgRThLp4TC1lGTX74Ofaie1g=
 github.com/modelcontextprotocol/go-sdk v1.9.0/go.mod h1:dL7u98E/zjJTGzEq+j30jQ8K2k1mb6LeAH4inEcSGts=
+github.com/modelcontextprotocol/go-sdk v1.9.1 h1:rNIV7/c0NLIZpknHmxmdQsl8APoJOUpH/L+vf0NChvI=
+github.com/modelcontextprotocol/go-sdk v1.9.1/go.mod h1:dL7u98E/zjJTGzEq+j30jQ8K2k1mb6LeAH4inEcSGts=
 github.com/moov-io/base v0.68.4 h1:kZ9pIgS/RWsBIE9rOQiROHa4rDOkN5pBlfs++2cdPr4=
 github.com/moov-io/base v0.68.4/go.mod h1:fXZMVDBOvNVPmWOxotr5ToRS5DzG1LB7wDjrOGT49u0=
 github.com/moov-io/gopostal v0.1.2 h1:7GlXeIKVuW83kSU/Pqpk5xgUQzaC15VUWdJDGchzE6A=

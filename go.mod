@@ -6,7 +6,7 @@ toolchain go1.27.4
 
 require (
 	fyne.io/fyne/v2 v2.8.4
-	github.com/OpenRouterTeam/go-sdk v0.9.180
+	github.com/OpenRouterTeam/go-sdk v0.9.183
 	github.com/PhonoGrams/beider_morse v0.1.0
 	github.com/PhonoGrams/double_metaphone v0.1.0
 	github.com/PhonoGrams/editex v0.1.0
@@ -25,7 +25,7 @@ require (
 	github.com/hashicorp/go-retryablehttp v0.7.8
 	github.com/hashicorp/golang-lru/v2 v2.0.7
 	github.com/jmoiron/sqlx v1.4.0
-	github.com/modelcontextprotocol/go-sdk v1.9.0
+	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/moov-io/base v0.68.4
 	github.com/moov-io/gopostal v0.1.2
 	github.com/moov-io/iso3166 v0.6.0
