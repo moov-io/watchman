@@ -106,9 +106,9 @@ You can use the scoring code without a running Watchman server. This is useful f
 | `search.DebugSimilarity(w, query, index)` | Writes a text trail of the score to `w` and returns the score. The text can change between releases. |
 | `search.DetailedSimilarity(w, query, index)` | Returns a `search.SimilarityScore` with `FinalScore`, `Pieces`, `Name`, and `Steps`. `w` can be `nil`. |
 
-`query` and `index` are each a `search.Entity[search.Value]`. Call `Normalize()` on every entity that you create yourself. Entities from the `pkg/sources` readers are already normalized. Each function also has a `...WithOpts` form that takes a `search.SimilarityOpts` to choose the name `Algorithm` or to add a TF-IDF index. The fields of `SimilarityScore` and `ScorePiece` can change between releases.
+`query` and `index` are each a `search.Entity[search.Value]`. Call `Normalize()` on every entity that you create yourself. Entities from the `pkg/sources` readers are already normalized. Each function also has a `...WithOpts` form that takes a `search.SimilarityOpts` to choose the name `Algorithm`. `DebugSimilarityWithOpts` returns the `SimilarityScore`, not only the score. The fields of `SimilarityScore` and `ScorePiece` can change between releases.
 
-[`pkg/download`](https://pkg.go.dev/github.com/moov-io/watchman/pkg/download) downloads the list files. `download.New` returns a `Downloader`, and `GetFiles` returns the files. Each source package in `pkg/sources` has a function that uses it, for example `ofac.Download`. Pass a directory as the last argument to use files that are already on disk. `ofac.Read` parses the files, and `ofac.GroupIntoEntities` makes the entities. Close the files when you are done.
+[`pkg/download`](https://pkg.go.dev/github.com/moov-io/watchman/pkg/download) downloads the list files. `download.New` returns a `Downloader`, and `GetFiles` returns the files. The list sources in `pkg/sources` that download files have a function that uses it, for example `ofac.Download` and `csl_us.Download`. Pass a directory as the last argument to use files that are already on disk. `ofac.Read` parses the files, and `ofac.GroupIntoEntities` makes the entities. Close the files when you are done.
 
 This program downloads the OFAC lists, finds the best match for one person, and prints the score details. The code is in `examples/inprocess/main.go`.
 
@@ -121,7 +121,6 @@ This program downloads the OFAC lists, finds the best match for one person, and 
 package main
 
 import (
-	"bytes"
 	"context"
 	"fmt"
 	"time"
@@ -174,19 +173,25 @@ func main() {
 			best, bestScore = candidate, score
 		}
 	}
+	if bestScore == 0 {
+		fmt.Println("no match")
+		return
+	}
 	fmt.Printf("best match=%.4f %s (%s)\n\n", bestScore, best.Name, best.Source)
 
-	// DetailedSimilarity returns the typed breakdown. A non-nil writer also gets a readable trail.
-	var trail bytes.Buffer
-	details := search.DetailedSimilarity(&trail, query, best)
-	fmt.Printf("final score %.4f from %d pieces\n%s", details.FinalScore, len(details.Pieces), trail.String())
+	// DetailedSimilarity returns the typed breakdown of the score. The writer can be nil.
+	details := search.DetailedSimilarity(nil, query, best)
+	fmt.Printf("final score %.4f\n", details.FinalScore)
+	for _, piece := range details.Pieces {
+		fmt.Printf("  %-16s score=%.2f weight=%.0f matched=%v\n", piece.PieceType, piece.Score, piece.Weight, piece.Matched)
+	}
 }
 ```
 {% endraw %}
 
 ### Unit tests
 
-`search.NewMockClient()` returns a `*search.MockClient` that implements `search.Client`. Use it in place of the HTTP client in your tests. Put entities in `Index`, then call `Normalize()` so the scores match the real server. `SearchByEntity` scores every entity in `Index` with `search.Similarity`, sorts the results with the highest match first, and cuts the list to `Limit`. It ignores `MinMatch`, so filter on `Match` in your code. `Searches` holds each query that the mock scored. A call that fails because of `Err` or `SearchErr` is not recorded. Set `Err`, or a field such as `SearchErr`, to make a call fail. Set a field such as `ListInfoResponse` to choose what a call returns.
+`search.NewMockClient()` returns a `*search.MockClient` that implements `search.Client`. Use it in place of the HTTP client in your tests. Put entities in `Index`, then call `Normalize()` so the scores match the real server. `SearchByEntity` scores every entity in `Index` with `search.Similarity`, sorts the results with the highest match first, and cuts the list to `Limit`. A `Limit` of 0 returns no entities. It ignores `MinMatch`, so filter on `Match` in your code. `Searches` holds each query that the mock scored. A call that fails because of `Err` or `SearchErr` is not recorded. Set `Err`, or a field such as `SearchErr`, to make a call fail. Set a field such as `ListInfoResponse` to choose what a call returns.
 
 {% raw %}
 ```go
