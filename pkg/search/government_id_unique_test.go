@@ -1,3 +1,7 @@
+// Copyright The Moov Authors
+// Use of this source code is governed by an Apache License
+// license that can be found in the LICENSE file.
+
 package search
 
 import (
@@ -57,4 +61,32 @@ func TestExactIDs_PreferUniqueIDMatch(t *testing.T) {
 			require.True(t, got.UniqueIdentity)
 		}
 	})
+}
+
+// TestConflictingGovernmentIDs_LetterCase checks that a known government ID type
+// gives the same conflict result in any letter case. An index record can store
+// the type in upper case (for example "TAX-ID" from a Senzing file). Custom type
+// names keep case-sensitive matching.
+func TestConflictingGovernmentIDs_LetterCase(t *testing.T) {
+	id := func(typ GovernmentIDType, num string) GovernmentID {
+		return GovernmentID{Type: typ, Identifier: num}
+	}
+
+	for _, queryType := range []GovernmentIDType{"tax-id", "TAX-ID"} {
+		for _, indexType := range []GovernmentIDType{"tax-id", "TAX-ID"} {
+			require.True(t, conflictingGovernmentIDs([]GovernmentID{id(queryType, "1")}, []GovernmentID{id(indexType, "2")}),
+				"query %s, index %s: different numbers must conflict", queryType, indexType)
+			require.False(t, conflictingGovernmentIDs([]GovernmentID{id(queryType, "1")}, []GovernmentID{id(indexType, "1")}),
+				"query %s, index %s: the same number must not conflict", queryType, indexType)
+		}
+	}
+
+	// A query with two spellings of the same known type: one number matches.
+	require.False(t, conflictingGovernmentIDs([]GovernmentID{id("TAX-ID", "1"), id("tax-id", "2")}, []GovernmentID{id("tax-id", "2")}))
+	// The matching number has the other spelling than the index.
+	require.False(t, conflictingGovernmentIDs([]GovernmentID{id("tax-id", "2"), id("TAX-ID", "1")}, []GovernmentID{id("tax-id", "1")}))
+	require.True(t, conflictingGovernmentIDs([]GovernmentID{id("tax-id", "2"), id("TAX-ID", "3")}, []GovernmentID{id("tax-id", "1")}))
+
+	// Custom type names keep their letter case.
+	require.False(t, conflictingGovernmentIDs([]GovernmentID{id("Custom", "1")}, []GovernmentID{id("custom", "2")}))
 }

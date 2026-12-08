@@ -485,6 +485,25 @@ func governmentIDsOf[T any](e Entity[T]) []GovernmentID {
 	return nil
 }
 
+// governmentIDTypeKey returns the key that groups government IDs by type for
+// conflict detection. A known type gives the same key in any letter case, so
+// "TAX-ID" and "tax-id" are the same type. Other type names keep their letter
+// case.
+func governmentIDTypeKey(t GovernmentIDType) GovernmentIDType {
+	lower := GovernmentIDType(strings.ToLower(string(t)))
+	switch lower {
+	case GovernmentIDPassport, GovernmentIDDriversLicense, GovernmentIDNational,
+		GovernmentIDTax, GovernmentIDSSN, GovernmentIDCedula, GovernmentIDCURP,
+		GovernmentIDCUIT, GovernmentIDElectoral, GovernmentIDBusinessRegisration,
+		GovernmentIDCommercialRegistry, GovernmentIDBirthCert, GovernmentIDRefugee,
+		GovernmentIDDiplomaticPass, GovernmentIDPersonalID, GovernmentIDCitizenship,
+		GovernmentIDNationality:
+		return lower
+	default:
+		return t
+	}
+}
+
 func conflictingGovernmentIDs(queryIDs, indexIDs []GovernmentID) bool {
 	if len(queryIDs) == 0 || len(indexIDs) == 0 {
 		return false
@@ -494,22 +513,22 @@ func conflictingGovernmentIDs(queryIDs, indexIDs []GovernmentID) bool {
 		if id.Type == "" || id.Identifier == "" {
 			continue
 		}
-		indexByType[id.Type] = append(indexByType[id.Type], id)
+		indexByType[governmentIDTypeKey(id.Type)] = append(indexByType[governmentIDTypeKey(id.Type)], id)
 	}
 	seen := make(map[GovernmentIDType]struct{})
 	for _, qID := range queryIDs {
 		if qID.Type == "" || qID.Identifier == "" {
 			continue
 		}
-		if _, dup := seen[qID.Type]; dup {
+		if _, dup := seen[governmentIDTypeKey(qID.Type)]; dup {
 			continue
 		}
-		iIDs := indexByType[qID.Type]
+		iIDs := indexByType[governmentIDTypeKey(qID.Type)]
 		if len(iIDs) == 0 {
 			continue
 		}
-		seen[qID.Type] = struct{}{}
-		if !sameTypeIdentifierMatch(qID.Type, queryIDs, iIDs) {
+		seen[governmentIDTypeKey(qID.Type)] = struct{}{}
+		if !sameTypeIdentifierMatch(governmentIDTypeKey(qID.Type), queryIDs, iIDs) {
 			return true
 		}
 	}
@@ -518,7 +537,7 @@ func conflictingGovernmentIDs(queryIDs, indexIDs []GovernmentID) bool {
 
 func sameTypeIdentifierMatch(idType GovernmentIDType, queryIDs, indexIDs []GovernmentID) bool {
 	for _, qID := range queryIDs {
-		if qID.Type != idType {
+		if governmentIDTypeKey(qID.Type) != idType {
 			continue
 		}
 		for _, iID := range indexIDs {
