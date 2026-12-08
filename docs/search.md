@@ -100,7 +100,9 @@ Each entity type supports specific search parameters:
 - `birthDate`: Date of birth (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`)
 - `deathDate`: Date of death
 - `titles[]`: Professional titles
-- `gov_<type>`: Government IDs as `COUNTRY:IDENTIFIER` (e.g. `gov_passport=IR:Y53914915`, `gov_national=US:1234`, `gov_tax=RU:9709063550`)
+- `gov_<type>`: Government IDs as `COUNTRY:IDENTIFIER` (e.g. `gov_passport=IR:Y53914915`, `gov_national-id=US:1234`, `gov_tax-id=RU:9709063550`)
+
+The type is the full name of the ID kind: `passport`, `drivers-license`, `national-id`, `tax-id`, `ssn`, `cedula`, `curp`, `cuit`, `electoral`, `business-registration`, `commercial-registry`, `birth-certificate`, `refugee-id`, `diplomatic-passport`, `personal-id`, `citizenship`, or `nationality`. `gov_national` and `gov_tax` are aliases for `gov_national-id` and `gov_tax-id`. Watchman accepts any type name, but the ID counts as a match only when its type is the same as the type on the list entry. A type name that is not in this list does not match, and it lowers the score.
 
 #### Business/Organization Parameters
 - `name`: Entity name

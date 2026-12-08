@@ -365,6 +365,23 @@ func readStrings(inputs ...[]string) []string {
 	return out
 }
 
+// governmentIDTypeAliases maps short query names to the government ID types
+// that list entries use. Without an alias the type would not match, and a
+// tax ID would also lose the extra score that unique ID types get.
+var governmentIDTypeAliases = map[string]search.GovernmentIDType{
+	"national": search.GovernmentIDNational,
+	"tax":      search.GovernmentIDTax,
+}
+
+// normalizeGovernmentIDType returns the government ID type for the name in a
+// gov_<name> query parameter. Names without an alias pass through unchanged.
+func normalizeGovernmentIDType(name string) search.GovernmentIDType {
+	if t, ok := governmentIDTypeAliases[strings.ToLower(name)]; ok {
+		return t
+	}
+	return search.GovernmentIDType(name)
+}
+
 func readGovernmentIDs(q *api.QueryParams) []search.GovernmentID {
 	queryKeys := q.WithPrefix("gov_")
 
@@ -378,7 +395,7 @@ func readGovernmentIDs(q *api.QueryParams) []search.GovernmentID {
 			}
 
 			g := search.GovernmentID{
-				Type:       search.GovernmentIDType(strings.TrimPrefix(queryKeys[idx], "gov_")),
+				Type:       normalizeGovernmentIDType(strings.TrimPrefix(queryKeys[idx], "gov_")),
 				Country:    parts[0],
 				Identifier: parts[1],
 			}
