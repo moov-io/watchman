@@ -26,9 +26,9 @@ type Environment struct {
 func New(ctx context.Context, env Environment) fyne.App {
 	a := app.New()
 
-	// fyne package --app-version sets Metadata.Version. Use it when it is set.
-	// Otherwise use watchman.Version, from -ldflags or from the Go build info.
-	version := cmp.Or(a.Metadata().Version, watchman.Version)
+	// fyne package --app-version sets Metadata.Version. watchman.Version comes
+	// from -ldflags or the Go build info. Keep watchman.Version when it is set.
+	version := cmp.Or(watchman.Version, a.Metadata().Version)
 	app.SetMetadata(fyne.AppMetadata{
 		Name:    "Watchman",
 		Version: version,
