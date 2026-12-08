@@ -71,6 +71,26 @@ func TestVersionFromBuildInfo(t *testing.T) {
 			expected: "v1.4.1",
 		},
 		{
+			name: "dependency replaced with another version",
+			info: &debug.BuildInfo{
+				Main: debug.Module{Path: "example.com/app", Version: "(devel)"},
+				Deps: []*debug.Module{
+					{Path: modulePath, Version: "v1.4.1", Replace: &debug.Module{Path: modulePath, Version: "v1.4.2"}},
+				},
+			},
+			expected: "v1.4.2",
+		},
+		{
+			name: "dependency replaced with a local path",
+			info: &debug.BuildInfo{
+				Main: debug.Module{Path: "example.com/app", Version: "(devel)"},
+				Deps: []*debug.Module{
+					{Path: modulePath, Version: "v1.4.1", Replace: &debug.Module{Path: "../watchman"}},
+				},
+			},
+			expected: "",
+		},
+		{
 			name: "another module without watchman",
 			info: &debug.BuildInfo{
 				Main:     debug.Module{Path: "example.com/app", Version: "v1.0.0"},

@@ -39,6 +39,10 @@ func versionFromBuildInfo(info *debug.BuildInfo) string {
 
 	for _, dep := range info.Deps {
 		if dep.Path == modulePath {
+			// A replace directive changes the module that is built. A local path has no version.
+			if dep.Replace != nil {
+				return usableVersion(dep.Replace.Version)
+			}
 			return usableVersion(dep.Version)
 		}
 	}
