@@ -182,7 +182,8 @@ func TestCensusGeocoder_EligibleCountries(t *testing.T) {
 
 	for _, country := range []string{
 		"", "US", "us", "USA", "United States", "united states",
-		"PR", "Puerto Rico", "GU", "AS", "MP", "VI", "U.S. Virgin Islands",
+		"PR", "PRI", "Puerto Rico", "GU", "GUM", "AS", "ASM", "MP", "MNP",
+		"VI", "VIR", "U.S. Virgin Islands",
 	} {
 		addr := search.Address{Line1: "1 Main St", PostalCode: "00901", Country: country}
 		require.True(t, geocoder.Eligible(addr), "country %q", country)

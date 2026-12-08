@@ -29,10 +29,15 @@ var censusCoverage = map[string]bool{
 	"US":  true,
 	"USA": true,
 	"PR":  true,
+	"PRI": true,
 	"GU":  true,
+	"GUM": true,
 	"AS":  true,
+	"ASM": true,
 	"MP":  true,
+	"MNP": true,
 	"VI":  true,
+	"VIR": true,
 }
 
 // CensusGeocoder implements the Geocoder interface using the U.S. Census Bureau
