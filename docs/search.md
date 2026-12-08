@@ -86,6 +86,7 @@ Each list decides the type of its entries. The same kind of party can be a `busi
 | `eu_csl` | Enterprise rows | Other rows that are not a person, enterprise, or vessel |
 | `us_fincen_311` | Financial institutions | Jurisdictions and transaction classes |
 | `uk_csl`, `un_csl` | Entities | None |
+| `us_tel`, OpenSanctions, and `Senzing` lists | Entities that are not people | None. These lists have `person` and `business` entries. |
 
 A search with `type=organization` does not return `business` entries. If you do not know how a list types a party, send one request for each type.
 

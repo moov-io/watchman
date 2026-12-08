@@ -158,7 +158,7 @@ Watchman has no default list. Each list that loads comes from one of these place
 - The `INCLUDED_LISTS` environment variable.
 - Each list under `OpenSanctions.Lists` and `Senzing`.
 
-The environment variable adds to the config file. It does not replace it. For example, if the file has `IncludedLists: [us_ofac]` and the environment has `INCLUDED_LISTS=us_non_sdn`, Watchman loads both lists. Watchman lowercases the names, trims spaces at the start and end, and removes duplicate names. Give each list under `Senzing` a different `SourceList`. To load fewer lists, remove them from both places.
+The environment variable adds to the config file. It does not replace it. For example, if the file has `IncludedLists: [us_ofac]` and the environment has `INCLUDED_LISTS=us_non_sdn`, Watchman loads both lists. Watchman lowercases the names, trims spaces at the start and end, and removes duplicate names. Each list under `Senzing` and `OpenSanctions.Lists` needs a `SourceList` name that no other list uses, including the built-in names such as `us_ofac`. To load fewer lists, remove them from both places.
 
 If none of these places has a list, Watchman loads no downloaded lists and logs `no lists have been configured!`. Set at least one list, for example `INCLUDED_LISTS=us_ofac`.
 
