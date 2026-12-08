@@ -26,7 +26,7 @@ Start here: [Using Watchman](/watchman/using-watchman/) · [Docker](/watchman/us
 
 ## Included lists
 
-Use `INCLUDED_LISTS` or the [config file](/watchman/config/#included-lists) to choose what loads. If you set none, Watchman loads no downloaded lists.
+Use `INCLUDED_LISTS` or the [config file](/watchman/config/#included-lists) to choose what loads. If you set none, Watchman loads no built-in lists.
 
 | Source | List |
 |--------|------|

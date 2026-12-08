@@ -82,12 +82,12 @@ Each list decides the type of its entries. The same kind of party can be a `busi
 | List | `business` | `organization` |
 |------|------------|----------------|
 | `us_ofac`, `us_non_sdn` | Entries with no type, such as HAMAS | None. OFAC entries are `person`, `business`, `vessel`, or `aircraft`. |
-| `us_csl` | Entity rows, unless the source is military-industrial or the name has `bank`. Also rows with no type from Nonproliferation Sanctions, and Entity List rows with a company word in the name. | Entity rows from a military-industrial source, or with `bank` in the name (VTB BANK) |
+| `us_csl` | Entity rows, except the rows in the next column. Some rows with no entity type are `business` or `person`, by the words in the name. | Entity rows from a military-industrial source, or with `bank` in the name (VTB BANK) |
 | `eu_csl` | Enterprise rows | Other rows that are not a person or an enterprise, unless the remark has an IMO number (then `vessel`) |
 | `us_fincen_311` | Financial institutions | Jurisdictions and transaction classes |
 | `uk_csl`, `un_csl` | Entities | None |
 | `us_tel` | Entries that are not a person | None |
-| OpenSanctions and `Senzing` lists | Records of type ORGANIZATION, BUSINESS, or COMPANY, and other records with an organization name | None. Other records are `person`. |
+| OpenSanctions and `Senzing` lists | Records of type ORGANIZATION, BUSINESS, or COMPANY. Other records that are not PERSON or INDIVIDUAL, when `NAME_ORG` is set. | None. Other records are `person`. |
 
 A search with `type=organization` does not return `business` entries. If you do not know how a list types a party, send one request for each type.
 
