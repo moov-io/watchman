@@ -5,7 +5,6 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"fmt"
 	"time"
@@ -58,10 +57,16 @@ func main() {
 			best, bestScore = candidate, score
 		}
 	}
+	if bestScore == 0 {
+		fmt.Println("no match")
+		return
+	}
 	fmt.Printf("best match=%.4f %s (%s)\n\n", bestScore, best.Name, best.Source)
 
-	// DetailedSimilarity returns the typed breakdown. A non-nil writer also gets a readable trail.
-	var trail bytes.Buffer
-	details := search.DetailedSimilarity(&trail, query, best)
-	fmt.Printf("final score %.4f from %d pieces\n%s", details.FinalScore, len(details.Pieces), trail.String())
+	// DetailedSimilarity returns the typed breakdown of the score. The writer can be nil.
+	details := search.DetailedSimilarity(nil, query, best)
+	fmt.Printf("final score %.4f\n", details.FinalScore)
+	for _, piece := range details.Pieces {
+		fmt.Printf("  %-16s score=%.2f weight=%.0f matched=%v\n", piece.PieceType, piece.Score, piece.Weight, piece.Matched)
+	}
 }
