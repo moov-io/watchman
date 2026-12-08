@@ -312,14 +312,14 @@ func TestAPI_readSearchRequest(t *testing.T) {
 	})
 
 	t.Run("government id type without alias is kept", func(t *testing.T) {
-		req := httptest.NewRequest("GET", "/v2/search?type=person&gov_wikidata=US:Q1", nil)
+		req := httptest.NewRequest("GET", "/v2/search?type=person&gov_Wikidata=US:Q1", nil)
 		q := &api.QueryParams{Values: req.URL.Query()}
 
 		query, err := readSearchRequest(ctx, nil, q)
 		require.NoError(t, err)
 		require.NotNil(t, query.Person)
 		require.Len(t, query.Person.GovernmentIDs, 1)
-		require.Equal(t, search.GovernmentIDType("wikidata"), query.Person.GovernmentIDs[0].Type)
+		require.Equal(t, search.GovernmentIDType("Wikidata"), query.Person.GovernmentIDs[0].Type)
 	})
 
 	t.Run("government ids (two passports)", func(t *testing.T) {
