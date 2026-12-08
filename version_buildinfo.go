@@ -36,9 +36,6 @@ func versionFromBuildInfo(info *debug.BuildInfo) string {
 	}
 
 	if info.Main.Path == modulePath {
-		if info.Main.Replace != nil {
-			return usableVersion(info.Main.Replace.Version)
-		}
 		return usableVersion(info.Main.Version)
 	}
 
