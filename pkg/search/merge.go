@@ -175,11 +175,7 @@ func mergeStrings(ss ...[]string) []string {
 		func(s string) string {
 			return strings.ToLower(s)
 		},
-		func(acc *string, s string) {
-			if acc == nil {
-				*acc = s
-			}
-		},
+		nil,
 		ss...,
 	)
 

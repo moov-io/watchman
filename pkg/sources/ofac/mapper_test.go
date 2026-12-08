@@ -408,3 +408,23 @@ func TestParseCryptoAddresses(t *testing.T) {
 		})
 	}
 }
+
+func TestParseSerialNumber(t *testing.T) {
+	cases := []struct {
+		name     string
+		remarks  []string
+		expected string
+	}{
+		{name: "no remarks", remarks: nil, expected: ""},
+		{name: "no serial number", remarks: []string{"Aircraft Model IL76-TD"}, expected: ""},
+		{name: "plain value", remarks: []string{"Serial Number 1023409321"}, expected: "1023409321"},
+		{name: "parenthetical prefix removed", remarks: []string{"Aircraft Manufacturer's Serial Number (MSN) 1023409321"}, expected: "1023409321"},
+		{name: "parenthetical only kept", remarks: []string{"Serial Number (MSN)"}, expected: "(MSN)"},
+		{name: "first match wins", remarks: []string{"Serial Number 111", "Serial Number 222"}, expected: "111"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			require.Equal(t, tc.expected, parseSerialNumber(tc.remarks))
+		})
+	}
+}

@@ -265,7 +265,7 @@ func parseCityStateZip(line string, addr *Address) {
 
 	default:
 		// If we can find a valid iso3166 code treat maybeCountry as a country
-		if iso3166.LookupCode(maybeCountry) != "" {
+		if iso3166.Alpha2(maybeCountry) != "" {
 			addr.Country = maybeCountry
 			components = components[:len(components)-1]
 		}
@@ -457,13 +457,6 @@ func standardizeStreetSuffix(s string) string {
 func isSecondaryUnitDesignator(s string) bool {
 	_, exists := secondaryUnitDesignators[s]
 	return exists
-}
-
-func standardizeSecondaryUnitDesignator(s string) string {
-	if val, exists := secondaryUnitDesignators[s]; exists {
-		return val
-	}
-	return s
 }
 
 func standardizeState(s string) string {

@@ -236,3 +236,9 @@ func findRemarkValues(remarks []string, suffix string) []string {
 	}
 	return out
 }
+
+func TestSplitRemarks_TrailingPeriod(t *testing.T) {
+	require.Equal(t, []string{"POB Belize"}, splitRemarks("POB Belize."))
+	require.Equal(t, []string{"POB Belize"}, splitRemarks("POB Belize"))
+	require.Equal(t, []string{"POB St. Louis.."}, splitRemarks("POB St. Louis..."))
+}

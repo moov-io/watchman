@@ -41,7 +41,7 @@ func Country(input string) string {
 	}
 
 	// Try input as Name, find Code and return official Name
-	code := iso3166.LookupCode(input)
+	code := iso3166.Alpha2(input)
 	if code != "" {
 		over := countryCodeOverrides[code]
 		return cmp.Or(over, iso3166.GetName(code))

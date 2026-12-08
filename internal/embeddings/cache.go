@@ -35,6 +35,4 @@ func (c *noopCache) Get(ctx context.Context, text string) ([]float64, bool) {
 	return nil, false
 }
 
-func (c *noopCache) Put(ctx context.Context, text string, embedding []float64) {
-	return
-}
+func (c *noopCache) Put(ctx context.Context, text string, embedding []float64) {}

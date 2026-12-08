@@ -170,11 +170,6 @@ var (
 	}
 )
 
-var (
-	// Matches primary name, optional bracketed aliases, and optional subordinate entities
-	subUnitFinder = regexp.MustCompile(`^([^[;]+?)(?:\s*\[([^\]]*)\])?(?:\s*\(([^)]*)\))?(?:(?:\s*[;,.]\s*|\s+)(?:and\s+subordinate\s+entity|and\s+its\s+sub-units\s+and\s+successors|and\s+any\s+successor,\s*sub-unit,\s*or\s*subsidiary\s+thereof|Subordinate\s+Institution\s*-\s+|Affiliated\s+Entity\s*:\s+|including\s+)(.*))?$`)
-)
-
 // splitNameIntoAlts takes an input string and returns the primary name and a slice of alternate names.
 // It handles bracketed aliases (e.g., [aka ...]), parenthetical notes (e.g., (Hong Kong Entity)),
 // and various subordinate entity patterns (e.g., Subordinate Institution - ..., and any successor, sub-unit, or subsidiary thereof).
@@ -588,16 +583,6 @@ func mapGovernmentIDs(src SanctionsEntry) []search.GovernmentID {
 }
 
 // Helper functions
-
-func mapDate(dateStr string) *time.Time {
-	if dateStr == "" {
-		return nil
-	}
-	if t, err := time.Parse("2006-01-02", dateStr); err == nil {
-		return &t
-	}
-	return nil
-}
 
 func mapGender(value string) search.Gender {
 	switch strings.ToLower(value) {

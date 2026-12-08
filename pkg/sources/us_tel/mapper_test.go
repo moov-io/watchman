@@ -157,3 +157,34 @@ func TestTELRecord_ToEntity_PersonSchemaCase(t *testing.T) {
 		}
 	}
 }
+
+func TestAddToEntity_AltNames(t *testing.T) {
+	aliases := []string{"JD", "Johnny"}
+
+	person := search.Entity[search.Value]{Type: search.EntityPerson}
+	addPersonToEntity("John Doe", aliases, &person)
+	if person.Person == nil || person.Person.Name != "John Doe" {
+		t.Fatalf("unexpected person: %#v", person.Person)
+	}
+	if len(person.Person.AltNames) != 2 || person.Person.AltNames[0] != "JD" || person.Person.AltNames[1] != "Johnny" {
+		t.Errorf("unexpected person alt names: %v", person.Person.AltNames)
+	}
+
+	noAliases := search.Entity[search.Value]{Type: search.EntityPerson}
+	addPersonToEntity("John Doe", nil, &noAliases)
+	if len(noAliases.Person.AltNames) != 0 {
+		t.Errorf("expected no alt names, got %v", noAliases.Person.AltNames)
+	}
+
+	business := search.Entity[search.Value]{Type: search.EntityBusiness}
+	addBusinessToEntity("Acme", aliases, &business)
+	if len(business.Business.AltNames) != 2 || business.Business.AltNames[0] != "JD" {
+		t.Errorf("unexpected business alt names: %v", business.Business.AltNames)
+	}
+
+	wrongType := search.Entity[search.Value]{Type: search.EntityBusiness}
+	addPersonToEntity("John Doe", aliases, &wrongType)
+	if wrongType.Person != nil {
+		t.Errorf("expected Person to stay nil for business entity")
+	}
+}

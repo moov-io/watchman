@@ -1,9 +1,6 @@
 package concurrencychamp
 
 import (
-	"bytes"
-	"crypto/sha256"
-	"encoding/binary"
 	"math/rand"
 	"sync"
 	"testing"
@@ -175,27 +172,4 @@ func TestStressConcurrencyManager(t *testing.T) {
 	time.Sleep(duration)
 	close(done)
 	wg.Wait()
-}
-
-func dowork(data []byte, zeros int) ([]byte, int) {
-	if zeros > 32 {
-		return nil, 0
-	}
-
-	prefix := make([]byte, zeros)
-	nonce := 0
-	result := make([]byte, 32)
-
-	for {
-		h := sha256.New()
-		binary.LittleEndian.PutUint64(result, uint64(nonce))
-		h.Write(result[:8])
-		h.Write(data)
-		hash := h.Sum(nil)
-
-		if bytes.HasPrefix(hash, prefix) {
-			return hash, nonce
-		}
-		nonce++
-	}
 }

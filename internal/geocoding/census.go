@@ -126,7 +126,7 @@ func censusCovers(country string) bool {
 	}
 	code := strings.ToUpper(country)
 	if iso3166.GetName(code) == "" {
-		code = iso3166.LookupCode(country)
+		code = iso3166.Alpha2(country)
 	}
 	return censusCoverage[code]
 }

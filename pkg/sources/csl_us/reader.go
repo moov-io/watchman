@@ -12,7 +12,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"strings"
 
 	"github.com/moov-io/watchman/pkg/download"
@@ -145,33 +144,4 @@ func parseCSVContents(filename string, contents io.ReadCloser) (*ListData, error
 	}
 
 	return list, nil
-}
-
-// readCloserToReaderAt converts an io.ReadCloser to io.ReaderAt for compatibility
-func readCloserToReaderAt(rc io.ReadCloser) (io.ReaderAt, int64, error) {
-	defer rc.Close()
-
-	tempFile, err := os.CreateTemp("", "temp_csv")
-	if err != nil {
-		return nil, 0, fmt.Errorf("failed to create temp file: %w", err)
-	}
-
-	size, err := io.Copy(tempFile, rc)
-	if err != nil {
-		tempFile.Close()
-		os.Remove(tempFile.Name())
-		return nil, 0, fmt.Errorf("failed to write to temp file: %w", err)
-	}
-
-	if err := tempFile.Sync(); err != nil {
-		return nil, 0, fmt.Errorf("tempfile.sync failed: %w", err)
-	}
-
-	if _, err := tempFile.Seek(0, io.SeekStart); err != nil {
-		tempFile.Close()
-		os.Remove(tempFile.Name())
-		return nil, 0, fmt.Errorf("failed to seek temp file: %w", err)
-	}
-
-	return tempFile, size, nil
 }

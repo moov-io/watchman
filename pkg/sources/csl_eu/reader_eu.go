@@ -532,16 +532,3 @@ func appendUniqueInt(slice *[]int, value int) {
 	}
 	*slice = append(*slice, value)
 }
-
-// arrayContains checks if a string exists in a slice (kept for backwards compatibility)
-func arrayContains(checkArray []string, nameToCheck string) bool {
-	if nameToCheck == "" {
-		return true
-	}
-	for _, name := range checkArray {
-		if name == nameToCheck {
-			return true
-		}
-	}
-	return false
-}
