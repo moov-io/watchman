@@ -748,50 +748,6 @@ Done:
 	}
 }
 
-func compareExactSourceList[Q any, I any](w io.Writer, query Entity[Q], index Entity[I], weight float64) ScorePiece {
-	// Early return if query has no source
-	if query.Source == "" {
-		return ScorePiece{
-			Score:          0,
-			Weight:         weight,
-			Matched:        false,
-			Required:       false,
-			Exact:          false,
-			FieldsCompared: 0,
-			PieceType:      "source-list",
-		}
-	}
-
-	// Always count as field compared if query has a source
-	fieldsCompared := 1
-
-	// Handle case where index has no source
-	if index.Source == "" {
-		return ScorePiece{
-			Score:          0,
-			Weight:         weight,
-			Matched:        false,
-			Required:       false,
-			Exact:          false,
-			FieldsCompared: fieldsCompared,
-			PieceType:      "source-list",
-		}
-	}
-
-	// Compare normalized sources
-	hasMatch := strings.EqualFold(string(query.Source), string(index.Source))
-
-	return ScorePiece{
-		Score:          boolToScore(hasMatch),
-		Weight:         weight,
-		Matched:        hasMatch,
-		Required:       false,
-		Exact:          hasMatch, // If matched, it's exact by definition
-		FieldsCompared: fieldsCompared,
-		PieceType:      "source-list",
-	}
-}
-
 // contactFieldMatch handles matching logic for a single contact field type (email, phone, fax, website, domain)
 type contactFieldMatch struct {
 	matches    int

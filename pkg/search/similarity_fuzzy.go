@@ -19,7 +19,6 @@ const (
 
 	// Score thresholds for term matching
 	termMatchThreshold = 0.90 // Individual term match threshold
-	nameMatchThreshold = 0.85 // Overall name match threshold
 )
 
 // nameMatch tracks detailed matching information
@@ -353,17 +352,6 @@ func matchIndexWeights[I any](index Entity[I], match nameMatch) []float64 {
 	return index.PreparedFields.NameWeights
 }
 
-// compareNameFields performs detailed term-by-term comparison
-func compareNameTerms(queryTerms, indexTerms []string) nameMatch {
-	return compareNameTermsWeighted(queryTerms, indexTerms, nil, nil, nil, stringscore.DefaultScoringConfig())
-}
-
-// compareNameTermsWithTFIDF performs term-by-term comparison with optional TF-IDF weighting.
-// When tfidfIndex is nil or disabled, falls back to unweighted comparison.
-func compareNameTermsWithTFIDF(queryTerms, indexTerms []string, tfidfIndex *tfidf.Index) nameMatch {
-	return compareNameTermsWeighted(queryTerms, indexTerms, nil, nil, tfidfIndex, stringscore.DefaultScoringConfig())
-}
-
 // compareNameTermsWeighted prefers precomputed weights; falls back to tfidfIndex.GetWeights
 // only when weights are missing and the index is enabled.
 func compareNameTermsWeighted(queryTerms, indexTerms []string, queryWeights, indexWeights []float64, tfidfIndex *tfidf.Index, cfg stringscore.ScoringConfig) nameMatch {
@@ -411,12 +399,6 @@ func adjustScoreBasedOnQuality(match nameMatch, queryTermCount int) float64 {
 	}
 
 	return match.score
-}
-
-// isHighConfidenceMatch determines if the match quality is sufficient
-func isHighConfidenceMatch(match nameMatch, finalScore float64) bool {
-	// Must meet both term matching and score criteria
-	return match.matchingTerms >= minMatchingTerms && finalScore > nameMatchThreshold
 }
 
 func isNameCloseEnough(query, index PreparedFields) bool {

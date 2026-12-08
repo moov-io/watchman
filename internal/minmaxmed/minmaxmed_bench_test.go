@@ -30,7 +30,6 @@ func NewOptimized(size int) *OptimizedObservor {
 
 var (
 	windowSizes = []int{10, 100, 1000, 10000}
-	benchSizes  = []int{1000, 10000, 100000, 1000000}
 )
 
 func generateTestData(n int) []int64 {

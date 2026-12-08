@@ -414,9 +414,7 @@ func splitRemarks(input string) []string {
 	}
 
 	// Trim suffix once
-	if strings.HasSuffix(input, ".") {
-		input = input[:len(input)-1]
-	}
+	input = strings.TrimSuffix(input, ".")
 
 	// Pre-count separators to allocate exact size
 	count := 1

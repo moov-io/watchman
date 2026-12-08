@@ -8,6 +8,8 @@ import (
 	"testing"
 
 	"github.com/moov-io/watchman/pkg/search"
+
+	"github.com/stretchr/testify/require"
 )
 
 func TestTELRecord_ToEntity_LegalEntity(t *testing.T) {
@@ -156,4 +158,37 @@ func TestTELRecord_ToEntity_PersonSchemaCase(t *testing.T) {
 			t.Errorf("schema %q: expected Person to be set", schema)
 		}
 	}
+}
+
+func TestAddToEntity_AltNames(t *testing.T) {
+	aliases := []string{"JD", "Johnny"}
+
+	t.Run("person aliases", func(t *testing.T) {
+		person := search.Entity[search.Value]{Type: search.EntityPerson}
+		addPersonToEntity("John Doe", aliases, &person)
+		require.NotNil(t, person.Person)
+		require.Equal(t, "John Doe", person.Person.Name)
+		require.Equal(t, aliases, person.Person.AltNames)
+	})
+
+	t.Run("person nil aliases", func(t *testing.T) {
+		noAliases := search.Entity[search.Value]{Type: search.EntityPerson}
+		addPersonToEntity("John Doe", nil, &noAliases)
+		require.NotNil(t, noAliases.Person)
+		require.Empty(t, noAliases.Person.AltNames)
+	})
+
+	t.Run("business aliases", func(t *testing.T) {
+		business := search.Entity[search.Value]{Type: search.EntityBusiness}
+		addBusinessToEntity("Acme", aliases, &business)
+		require.NotNil(t, business.Business)
+		require.Equal(t, "Acme", business.Business.Name)
+		require.Equal(t, aliases, business.Business.AltNames)
+	})
+
+	t.Run("person helper ignores business entity", func(t *testing.T) {
+		wrongType := search.Entity[search.Value]{Type: search.EntityBusiness}
+		addPersonToEntity("John Doe", aliases, &wrongType)
+		require.Nil(t, wrongType.Person)
+	})
 }

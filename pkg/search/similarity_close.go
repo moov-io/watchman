@@ -7,15 +7,6 @@ import (
 	"time"
 )
 
-const (
-	// Date thresholds in days
-	exactMatch = 0
-	veryClose  = 2   // Within 2 days
-	close      = 7   // Within a week
-	moderate   = 30  // Within a month
-	distant    = 365 // Within a year
-)
-
 // compareEntityDates performs date comparisons based on entity type
 func compareEntityDates[Q any, I any](w io.Writer, query Entity[Q], index Entity[I], weight float64) ScorePiece {
 	var dateScore float64
@@ -164,10 +155,6 @@ func compareAssetDates[Q any, I any](entityType EntityType, query Entity[Q], ind
 	score := compareDates(builtDate1, builtDate2)
 	return score, score > 0.7, fieldsCompared
 }
-
-const (
-	yearInHours = 60.0 * 24.0 * 365.25
-)
 
 // compareDates calculates a similarity score between two dates, useful for detecting fudged dates
 // Returns a score between 0.0 (no similarity) and 1.0 (exact match).

@@ -362,7 +362,6 @@ const (
 // entityFields tracks required and available fields for an entity
 type entityFields struct {
 	required    int
-	available   int
 	hasName     bool
 	hasID       bool
 	hasCritical bool

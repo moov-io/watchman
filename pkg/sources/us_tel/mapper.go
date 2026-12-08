@@ -19,9 +19,7 @@ func addPersonToEntity(name string, aliases []string, entity *search.Entity[sear
 		Name: name,
 	}
 
-	for _, alias := range aliases {
-		entity.Person.AltNames = append(entity.Person.AltNames, alias)
-	}
+	entity.Person.AltNames = append(entity.Person.AltNames, aliases...)
 
 	// FIX: Removed "return entity" since this function has no return type specified
 }
@@ -35,9 +33,7 @@ func addBusinessToEntity(name string, aliases []string, entity *search.Entity[se
 		Name: name,
 	}
 
-	for _, alias := range aliases {
-		entity.Business.AltNames = append(entity.Business.AltNames, alias)
-	}
+	entity.Business.AltNames = append(entity.Business.AltNames, aliases...)
 
 	// FIX: Removed "return entity" since this function has no return type specified
 }

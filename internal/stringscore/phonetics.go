@@ -2,6 +2,7 @@ package stringscore
 
 import (
 	"unicode"
+	"unicode/utf8"
 )
 
 // Soundex first-letter grouping for the phonetic filter.
@@ -30,14 +31,12 @@ func getPhoneticClass(s string) rune {
 		return ' '
 	}
 	// Return the first rune mapped with partial soundex
-	for _, r := range s {
-		firstLetter := unicode.ToUpper(r)
-		if phonetic, ok := soundexMap[firstLetter]; ok {
-			return phonetic
-		}
-		return firstLetter
+	r, _ := utf8.DecodeRuneInString(s)
+	firstLetter := unicode.ToUpper(r)
+	if phonetic, ok := soundexMap[firstLetter]; ok {
+		return phonetic
 	}
-	return ' '
+	return firstLetter
 }
 
 func firstCharacterSoundexMatch(s1, s2 string) bool {

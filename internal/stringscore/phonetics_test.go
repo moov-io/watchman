@@ -37,3 +37,24 @@ func TestDisablePhoneticFiltering(t *testing.T) {
 	score = BestPairsJaroWinkler(search, indexed)
 	require.InDelta(t, 0.544, score, 0.01)
 }
+
+func TestGetPhoneticClass(t *testing.T) {
+	cases := []struct {
+		name     string
+		input    string
+		expected rune
+	}{
+		{name: "empty", input: "", expected: ' '},
+		{name: "vowel", input: "Eve", expected: 'A'},
+		{name: "lowercase mapped", input: "phone", expected: 'B'},
+		{name: "unmapped letter", input: "Lee", expected: 'L'},
+		{name: "leading digit", input: "7 Eleven", expected: '7'},
+		{name: "leading space", input: " Eve", expected: ' '},
+		{name: "multibyte first rune", input: "élan", expected: 'É'},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			require.Equal(t, tc.expected, getPhoneticClass(tc.input))
+		})
+	}
+}

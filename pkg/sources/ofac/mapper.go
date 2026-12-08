@@ -21,19 +21,12 @@ import (
 // Regular expressions for parsing various fields
 var (
 	akaRegex = regexp.MustCompile(`(?i)a\.k\.a\.\s+'([^']+)'`)
-	// Matches both "citizen Venezuela" and "nationality: Russia"
-	citizenshipRegex = regexp.MustCompile(`(?i)(citizen|nationality)[:\s]+([^;,]+)`)
-	// Matches both "POB Baghdad, Iraq" and "Alt. POB: Keren Eritrea"
-	pobRegex = regexp.MustCompile(`(?i)(?:Alt\.)?\s*POB:?\s+([^;]+)`)
 	// Contact information patterns
 	emailRegex = regexp.MustCompile(`(?i)(?:Email|EMAIL)[:\s](Address)?[:\s]+([^;]+)`)
 	phoneRegex = regexp.MustCompile(`(?i)(?:Telephone|Phone|PHONE)[:\s](No.?)?[:\s]+([^;]+)`)
 	faxRegex   = regexp.MustCompile(`(?i)Fax[:\s](No.?)?[:\s]+([^;]+)`)
 	// Website patterns
 	websiteRegex = regexp.MustCompile(`(?i)(?:Website|http)[:\s]+([^;\s]+)`)
-
-	// Identifier Regex
-	identifierRegex = regexp.MustCompile(`(?i)%s[\s.:]+([^\s](?:[^;()]*[^\s;()])?)(?:\s*\(([^)]+)\))?`)
 
 	// Country extraction pattern
 	countryParenRegex = regexp.MustCompile(`\(([\w\s]+)\)`)
@@ -484,15 +477,16 @@ func parseTonnage(value string) int {
 }
 
 func parseSerialNumber(remarks []string) string {
-	for _, r := range findMatchingRemarks(remarks, "Serial Number") {
-		// Remove parenthetical content and clean
-		idx := strings.Index(r.value, ")")
-		if idx > -1 && len(r.value) > idx+1 {
-			return strings.TrimSpace(r.value[idx+1:])
-		}
-		return strings.TrimSpace(r.value)
+	matches := findMatchingRemarks(remarks, "Serial Number")
+	if len(matches) == 0 {
+		return ""
 	}
-	return ""
+	value := matches[0].value
+	idx := strings.Index(value, ")")
+	if idx > -1 && len(value) > idx+1 {
+		return strings.TrimSpace(value[idx+1:])
+	}
+	return strings.TrimSpace(value)
 }
 
 var (

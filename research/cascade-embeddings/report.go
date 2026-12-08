@@ -16,13 +16,6 @@ type sliceStats struct {
 	tp80, fp80, tp59, fp59 int
 }
 
-func (s sliceStats) mean() float64 {
-	if s.n == 0 {
-		return 0
-	}
-	return s.sum / float64(s.n)
-}
-
 func (s sliceStats) meanPos() float64 {
 	if s.nPos == 0 {
 		return 0

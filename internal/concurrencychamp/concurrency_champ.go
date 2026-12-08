@@ -119,10 +119,6 @@ func (rs *rollingStats) add(d time.Duration) {
 	defer rs.mu.Unlock()
 
 	newVal := float64(d.Microseconds())
-	if math.IsNaN(newVal) || math.IsInf(newVal, 0) {
-		return // Skip invalid values
-	}
-
 	// If we're overwriting an old value, remove its contribution
 	old := rs.buffer[atomic.LoadInt32(&rs.index)]
 	if atomic.LoadInt32(&rs.count) >= rs.capacity {
