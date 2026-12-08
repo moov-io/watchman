@@ -21,7 +21,13 @@ func main() {
 
 	// Optional list history (requires a configured database). See docs/list-history.md.
 	// lists, err := client.Lists(ctx)
+	// if err != nil {
+	// 	panic(err)
+	// }
 	// diff, err := client.ListDiff(ctx, "us_ofac", search.ListDiffOpts{Detail: "summary"})
+	// if err != nil {
+	// 	panic(err)
+	// }
 
 	// Search using the unified entity query model (mirrors /v2/search)
 	birthDate := time.Date(1993, time.April, 17, 0, 0, 0, 0, time.UTC)

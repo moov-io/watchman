@@ -51,7 +51,13 @@ func main() {
 
 	// Optional list history (requires a configured database). See docs/list-history.md.
 	// lists, err := client.Lists(ctx)
+	// if err != nil {
+	// 	panic(err)
+	// }
 	// diff, err := client.ListDiff(ctx, "us_ofac", search.ListDiffOpts{Detail: "summary"})
+	// if err != nil {
+	// 	panic(err)
+	// }
 
 	// Search using the unified entity query model (mirrors /v2/search)
 	birthDate := time.Date(1993, time.April, 17, 0, 0, 0, 0, time.UTC)
@@ -108,6 +114,10 @@ This program downloads the OFAC lists, finds the best match for one person, and 
 
 {% raw %}
 ```go
+// Copyright 2026 The Moov Authors
+// Use of this source code is governed by an Apache License
+// license that can be found in the LICENSE file.
+
 package main
 
 import (
@@ -176,7 +186,7 @@ func main() {
 
 ### Unit tests
 
-`search.NewMockClient()` returns a `*search.MockClient` that implements `search.Client`. Use it in place of the HTTP client in your tests. Put entities in `Index`, then call `Normalize()` so the scores match the real server. `SearchByEntity` scores every entity in `Index` with `search.Similarity`, sorts the results with the highest match first, and cuts the list to `Limit`. It ignores `MinMatch`, so filter on `Match` in your code. `Searches` holds each query that your code sent. Set `Err`, or a field such as `SearchErr`, to make a call fail. Set a field such as `ListInfoResponse` to choose what a call returns.
+`search.NewMockClient()` returns a `*search.MockClient` that implements `search.Client`. Use it in place of the HTTP client in your tests. Put entities in `Index`, then call `Normalize()` so the scores match the real server. `SearchByEntity` scores every entity in `Index` with `search.Similarity`, sorts the results with the highest match first, and cuts the list to `Limit`. It ignores `MinMatch`, so filter on `Match` in your code. `Searches` holds each query that the mock scored. A call that fails because of `Err` or `SearchErr` is not recorded. Set `Err`, or a field such as `SearchErr`, to make a call fail. Set a field such as `ListInfoResponse` to choose what a call returns.
 
 {% raw %}
 ```go
@@ -214,7 +224,7 @@ func TestScreenCustomer(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, resp.Entities, 1)
 	require.Greater(t, resp.Entities[0].Match, 0.5)
-	require.Len(t, client.Searches, 1) // every query the code under test sent
+	require.Len(t, client.Searches, 1) // the query that the mock scored
 
 	// Force an error from the next call.
 	client.SearchErr = errors.New("watchman is down")
