@@ -498,8 +498,8 @@ func calculateCoverage[I any](w io.Writer, pieces []ScorePiece, index Entity[I])
 }
 
 type coverage struct {
-	ratio         float64 `json:"ratio"`
-	criticalRatio float64 `json:"criticalRatio"`
+	ratio         float64
+	criticalRatio float64
 }
 
 func applyPenaltiesAndBonuses(trail *scoreTrail, baseScore float64, cov coverage, fields entityFields) {
