@@ -289,6 +289,8 @@ func TestAPI_readSearchRequest(t *testing.T) {
 			{"gov_national", search.GovernmentIDNational},
 			{"gov_national-id", search.GovernmentIDNational},
 			{"gov_TAX", search.GovernmentIDTax},
+			{"gov_TAX-ID", search.GovernmentIDTax},
+			{"gov_Passport", search.GovernmentIDPassport},
 			{"gov_passport", search.GovernmentIDPassport},
 		}
 		for _, tc := range tests {
