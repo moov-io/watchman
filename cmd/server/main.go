@@ -216,9 +216,8 @@ func main() {
 		Addr:    conf.Servers.BindAddress,
 		Handler: router,
 		TLSConfig: &tls.Config{
-			InsecureSkipVerify:       false,
-			PreferServerCipherSuites: true,
-			MinVersion:               tls.VersionTLS12,
+			InsecureSkipVerify: false,
+			MinVersion:         tls.VersionTLS12,
 		},
 		ReadTimeout:       defaultTimeout,
 		ReadHeaderTimeout: defaultTimeout,
