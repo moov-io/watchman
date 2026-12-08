@@ -800,13 +800,13 @@ paths:
             type: string
         - name: gov_national-id
           in: query
-          description: National ID in `country:identifier` format
+          description: National ID in `country:identifier` format. `gov_national` is an alias
           required: false
           schema:
             type: string
         - name: gov_tax-id
           in: query
-          description: Tax ID in `country:identifier` format
+          description: Tax ID in `country:identifier` format. `gov_tax` is an alias
           required: false
           schema:
             type: string

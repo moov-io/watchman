@@ -279,6 +279,47 @@ func TestAPI_readSearchRequest(t *testing.T) {
 		require.Equal(t, expected, govIDs[0])
 	})
 
+	t.Run("government id type aliases", func(t *testing.T) {
+		tests := []struct {
+			param    string
+			expected search.GovernmentIDType
+		}{
+			{"gov_tax", search.GovernmentIDTax},
+			{"gov_tax-id", search.GovernmentIDTax},
+			{"gov_national", search.GovernmentIDNational},
+			{"gov_national-id", search.GovernmentIDNational},
+			{"gov_TAX", search.GovernmentIDTax},
+			{"gov_passport", search.GovernmentIDPassport},
+		}
+		for _, tc := range tests {
+			t.Run(tc.param, func(t *testing.T) {
+				req := httptest.NewRequest("GET", "/v2/search?type=business&"+tc.param+"=RU:7736663049", nil)
+				q := &api.QueryParams{Values: req.URL.Query()}
+
+				query, err := readSearchRequest(ctx, nil, q)
+				require.NoError(t, err)
+				require.NotNil(t, query.Business)
+
+				govIDs := query.Business.GovernmentIDs
+				require.Len(t, govIDs, 1)
+				require.Equal(t, tc.expected, govIDs[0].Type)
+				require.Equal(t, "RU", govIDs[0].Country)
+				require.Equal(t, "7736663049", govIDs[0].Identifier)
+			})
+		}
+	})
+
+	t.Run("government id type without alias is kept", func(t *testing.T) {
+		req := httptest.NewRequest("GET", "/v2/search?type=person&gov_wikidata=US:Q1", nil)
+		q := &api.QueryParams{Values: req.URL.Query()}
+
+		query, err := readSearchRequest(ctx, nil, q)
+		require.NoError(t, err)
+		require.NotNil(t, query.Person)
+		require.Len(t, query.Person.GovernmentIDs, 1)
+		require.Equal(t, search.GovernmentIDType("wikidata"), query.Person.GovernmentIDs[0].Type)
+	})
+
 	t.Run("government ids (two passports)", func(t *testing.T) {
 		req := httptest.NewRequest("GET", "/v2/search?type=person&gov_passport=US:123456789&gov_passport=GB:987654321", nil)
 		q := &api.QueryParams{Values: req.URL.Query()}
