@@ -82,7 +82,7 @@ Each list decides the type of its entries. The same kind of party can be a `busi
 | List | `business` | `organization` |
 |------|------------|----------------|
 | `us_ofac`, `us_non_sdn` | SDN entries with no type, such as HAMAS | None. OFAC entries are `person`, `business`, `vessel`, or `aircraft`. |
-| `us_csl` | Entity rows | Entity rows from a military-industrial source, or with `bank` in the name (VTB BANK) |
+| `us_csl` | Entity rows, and other rows that look like a business | Entity rows from a military-industrial source, or with `bank` in the name (VTB BANK) |
 | `eu_csl` | Enterprise rows | Other rows that are not a person, enterprise, or vessel |
 | `us_fincen_311` | Financial institutions | Jurisdictions and transaction classes |
 | `uk_csl`, `un_csl` | Entities | None |
