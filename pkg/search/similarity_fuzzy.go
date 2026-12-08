@@ -19,7 +19,6 @@ const (
 
 	// Score thresholds for term matching
 	termMatchThreshold = 0.90 // Individual term match threshold
-	nameMatchThreshold = 0.85 // Overall name match threshold
 )
 
 // nameMatch tracks detailed matching information
