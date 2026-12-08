@@ -61,7 +61,7 @@ gov_national-id=PK:35201114139885
 gov_tax-id=RU:9709063550
 ```
 
-Format is `gov_<type>=COUNTRY:IDENTIFIER`. Use the type names from the [API reference](/watchman/api/) (`gov_tax-id`, `gov_national-id`, `gov_passport`). `gov_tax` and `gov_national` are accepted as aliases. An ID with a type name that Watchman does not know lowers the score, because it does not match the type on the list entry. When a **passport, national ID, or IMO** matches on type, country, and number, or a **SWIFT/BIC** matches, the score is **1.0**. A matching **tax number, email, website, or domain** raises the score; it does not force 1.0, because those values are often shared.
+Format is `gov_<type>=COUNTRY:IDENTIFIER`. Use the type names from the [API reference](/watchman/api/) (`gov_tax-id`, `gov_national-id`, `gov_passport`). `gov_tax` and `gov_national` are accepted as aliases. A type name that is not in the list can give a lower score than the full type name, because the type decides how Watchman scores the ID. When a **passport, national ID, or IMO** matches on type, country, and number, or a **SWIFT/BIC** matches, the score is **1.0**. A matching **tax number, email, website, or domain** raises the score; it does not force 1.0, because those values are often shared.
 
 SWIFT/BIC uses `swift=` or `bic=` (aliases). Country is characters 5–6 of the code. Omit `type` for a BIC-only query so OFAC businesses and US CSL organizations are both searched:
 
