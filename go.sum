@@ -81,6 +81,8 @@ github.com/OpenRouterTeam/go-sdk v0.9.183 h1:0016v1qZ20y7K2S1f5eFKdGor8f/ZJWo34U
 github.com/OpenRouterTeam/go-sdk v0.9.183/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
 github.com/OpenRouterTeam/go-sdk v0.9.187 h1:YLmstdB5cT1ZRrkeeXqOgarTvFg0i8XKvWb5ZX+yk08=
 github.com/OpenRouterTeam/go-sdk v0.9.187/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
+github.com/OpenRouterTeam/go-sdk v0.9.189 h1:UEPtMM378vUuyx+stgP+Ixh6AWkqwluD3pd4pbp3o3c=
+github.com/OpenRouterTeam/go-sdk v0.9.189/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
 github.com/PhonoGrams/beider_morse v0.1.0 h1:hpTo1AsJepnBTQtsOrT+uOmzZgjs2XPDoqhMjWx/Hus=
 github.com/PhonoGrams/beider_morse v0.1.0/go.mod h1:BF/40oMl7N6USDv52u+agu2fCCi2WwlzQzStCvnQt1Y=
 github.com/PhonoGrams/double_metaphone v0.1.0 h1:Wcw771laul2qJ1EW/4a+9NHKvkEXsZUEgKINX+YpOP4=
@@ -113,6 +115,8 @@ github.com/beorn7/perks v1.0.1 h1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=
 github.com/beorn7/perks v1.0.1/go.mod h1:G2ZrVWU2WbWT9wwq4/hrbKbnv/1ERSJQ0ibhJ6rlkpw=
 github.com/ccoveille/go-safecast/v2 v2.1.1 h1:EZRK+2sgwm518wdJaszbSuNeP15eRXNiM53/BH4YJzQ=
 github.com/ccoveille/go-safecast/v2 v2.1.1/go.mod h1:JIYA4CAR33blIDuE6fSwCp2sz1oOBahXnvmdBhOAABs=
+github.com/ccoveille/go-safecast/v2 v2.1.2 h1:6g55PwPji4m9L2nKz6rUxXHuLrKUssmEyHKzfOT61kc=
+github.com/ccoveille/go-safecast/v2 v2.1.2/go.mod h1:JIYA4CAR33blIDuE6fSwCp2sz1oOBahXnvmdBhOAABs=
 github.com/cenkalti/backoff/v5 v5.0.3 h1:ZN+IMa753KfX5hd8vVaMixjnqRZ3y8CuJKRKj1xcsSM=
 github.com/cenkalti/backoff/v5 v5.0.3/go.mod h1:rkhZdG3JZukswDf7f0cwqPNk4K0sa+F97BxZthm/crw=
 github.com/census-instrumentation/opencensus-proto v0.2.1/go.mod h1:f6KPmirojxKA12rnyqOA5BBL4O983OfeGPqjHWSTneU=
