@@ -152,6 +152,16 @@ sum(rate(watchman_http_request_duration_seconds_count[5m])) by (route)
     # Use SENZING_CONCURRENT_DOWNLOADS env var (default 5) to limit parallel downloads of Senzing lists.
 ```
 
+Watchman has no default list. Each list that loads comes from one of these places:
+
+- `IncludedLists` in the config file.
+- The `INCLUDED_LISTS` environment variable.
+- Each list under `OpenSanctions.Lists` and `Senzing`.
+
+The environment variable adds to the config file. It does not replace it. For example, if the file has `IncludedLists: [us_ofac]` and the environment has `INCLUDED_LISTS=us_non_sdn`, Watchman loads both lists. Watchman lowercases the names, removes spaces, and removes duplicates. To load fewer lists, remove them from both places.
+
+If none of these places has a list, Watchman starts with 0 entities and logs `no lists have been configured!`. Set at least one list, for example `INCLUDED_LISTS=us_ofac`.
+
 `Location` and the `*_DOWNLOAD_TEMPLATE` / `*_DOWNLOAD_URL` environment variables are operator configuration, not API input. `file://` is supported for local Senzing files. Pointing templates at an internal HTTP cache (including `http://` on a private network) is expected. Watchman does not allowlist download hosts or jail `file://` paths. See [Network access](/watchman/network/).
 
 ### Search
@@ -300,7 +310,7 @@ Community feeds:
 
 | Environmental Variable         | Description                                                                                                                          | Default                                     |
 |--------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
-| `INCLUDED_LISTS`               | Comma separated list of lists to include.                                                                                            | Empty                                       |
+| `INCLUDED_LISTS`               | Comma separated list of lists to include. Adds to `IncludedLists` in the config file.                                                | Empty (no lists load)                       |
 | `IGNORED_DOWNLOAD_ERRORS`      | Comma separated list of source-list names for which download/parse errors are suppressed.                                            | Empty                                       |
 | `SENZING_CONCURRENT_DOWNLOADS` | Maximum concurrent downloads for Senzing-formatted lists (OpenSanctions, custom). 0 or less = unlimited.                             | `5`                                         |
 | `DATA_REFRESH_INTERVAL`        | Interval for data redownload and reparse. `off` disables this refreshing.                                                            | 12h                                         |
