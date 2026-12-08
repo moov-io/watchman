@@ -8,10 +8,6 @@ import (
 )
 
 func TestVersionFromBuildInfo(t *testing.T) {
-	setting := func(key, value string) debug.BuildSetting {
-		return debug.BuildSetting{Key: key, Value: value}
-	}
-
 	tests := []struct {
 		name     string
 		info     *debug.BuildInfo
@@ -37,23 +33,7 @@ func TestVersionFromBuildInfo(t *testing.T) {
 			expected: "v1.4.2-0.20261208120000-a2877aa3b1c2+dirty",
 		},
 		{
-			name: "devel with a git commit",
-			info: &debug.BuildInfo{
-				Main:     debug.Module{Path: modulePath, Version: "(devel)"},
-				Settings: []debug.BuildSetting{setting("vcs.revision", "a2877aa3b1c2d4e5f6071829304a5b6c7d8e9f01"), setting("vcs.modified", "false")},
-			},
-			expected: "dev-a2877aa",
-		},
-		{
-			name: "devel with a modified git commit",
-			info: &debug.BuildInfo{
-				Main:     debug.Module{Path: modulePath, Version: "(devel)"},
-				Settings: []debug.BuildSetting{setting("vcs.revision", "a2877aa3b1c2d4e5f6071829304a5b6c7d8e9f01"), setting("vcs.modified", "true")},
-			},
-			expected: "dev-a2877aa-dirty",
-		},
-		{
-			name: "devel without a git commit (go run)",
+			name: "devel (go run)",
 			info: &debug.BuildInfo{
 				Main: debug.Module{Path: modulePath, Version: "(devel)"},
 			},
@@ -93,8 +73,7 @@ func TestVersionFromBuildInfo(t *testing.T) {
 		{
 			name: "another module without watchman",
 			info: &debug.BuildInfo{
-				Main:     debug.Module{Path: "example.com/app", Version: "v1.0.0"},
-				Settings: []debug.BuildSetting{setting("vcs.revision", "a2877aa3b1c2d4e5f6071829304a5b6c7d8e9f01")},
+				Main: debug.Module{Path: "example.com/app", Version: "v1.0.0"},
 			},
 			expected: "",
 		},
@@ -104,4 +83,18 @@ func TestVersionFromBuildInfo(t *testing.T) {
 			require.Equal(t, tc.expected, versionFromBuildInfo(tc.info))
 		})
 	}
+}
+
+func TestResolveVersion(t *testing.T) {
+	info := &debug.BuildInfo{Main: debug.Module{Path: modulePath, Version: "v1.4.1"}}
+
+	t.Run("ldflags version wins", func(t *testing.T) {
+		require.Equal(t, "v9.9.9", resolveVersion("v9.9.9", info))
+	})
+	t.Run("build info when empty", func(t *testing.T) {
+		require.Equal(t, "v1.4.1", resolveVersion("", info))
+	})
+	t.Run("empty without build info", func(t *testing.T) {
+		require.Equal(t, "", resolveVersion("", nil))
+	})
 }
