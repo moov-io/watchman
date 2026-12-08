@@ -141,6 +141,8 @@ chmod +x ./watchman-linux-amd64
 INCLUDED_LISTS=us_ofac ./watchman-linux-amd64
 ```
 
+On an ARM machine, use `watchman-linux-arm64`.
+
 If you install libpostal in another directory, set `LD_LIBRARY_PATH` to its `lib` directory and `LIBPOSTAL_DATA_DIR` to the models directory. On macOS, run `make install` from a clone of this repository, or use Docker.
 
 If you do not want to install libpostal, run from source. `go run` and `go build` (without `-tags libpostal`) use [usaddress](https://github.com/moov-io/watchman/tree/master/pkg/usaddress) instead:
