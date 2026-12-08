@@ -120,9 +120,6 @@ func isEmptyIdentifier(id string) bool {
 	return strings.TrimSpace(normalizeIdentifier(id)) == ""
 }
 
-// nonEmptyGovernmentIDs returns the government IDs that have an identifier.
-// An ID with an empty identifier (for example "", "-", or " - ") has no value,
-// so the comparisons do not use it.
 // hasNonEmptyGovernmentID reports whether the list has a government ID with an
 // identifier. It does not allocate.
 func hasNonEmptyGovernmentID(ids []GovernmentID) bool {
@@ -134,6 +131,9 @@ func hasNonEmptyGovernmentID(ids []GovernmentID) bool {
 	return false
 }
 
+// nonEmptyGovernmentIDs returns the government IDs that have an identifier.
+// An ID with an empty identifier (for example "", "-", or " - ") has no value,
+// so the comparisons do not use it.
 func nonEmptyGovernmentIDs(ids []GovernmentID) []GovernmentID {
 	for i, id := range ids {
 		if isEmptyIdentifier(id.Identifier) {
