@@ -19,6 +19,16 @@ func main() {
 	}
 	fmt.Printf("loaded %d list(s): %v\n\n", len(info.Lists), info.Lists)
 
+	// Optional list history (requires a configured database). See docs/list-history.md.
+	// lists, err := client.Lists(ctx)
+	// if err != nil {
+	// 	panic(err)
+	// }
+	// diff, err := client.ListDiff(ctx, "us_ofac", search.ListDiffOpts{Detail: "summary"})
+	// if err != nil {
+	// 	panic(err)
+	// }
+
 	// Search using the unified entity query model (mirrors /v2/search)
 	birthDate := time.Date(1993, time.April, 17, 0, 0, 0, 0, time.UTC)
 	query := search.Entity[search.Value]{
@@ -34,9 +44,9 @@ func main() {
 		},
 	}
 	opts := search.SearchOpts{
-		Limit:    5,
-		MinMatch: 0.80,
-		Debug:    false,
+		Limit:         5,
+		MinMatch:      0.80,
+		DebugMinMatch: 0.80, // name pairs and score trail on hits at or above 0.80
 		// Algorithm: search.AlgorithmEditex, // optional; default is Jaro-Winkler.
 		// Also: AlgorithmSoundex, AlgorithmSoftBidist, AlgorithmSoftBisim,
 		// AlgorithmNSim, AlgorithmNSim3, AlgorithmDoubleMetaphone, AlgorithmBeiderMorse.
