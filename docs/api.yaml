@@ -804,9 +804,21 @@ paths:
           required: false
           schema:
             type: string
+        - name: gov_national
+          in: query
+          description: Alias for `gov_national-id`
+          required: false
+          schema:
+            type: string
         - name: gov_tax-id
           in: query
           description: Tax ID in `country:identifier` format. `gov_tax` is an alias
+          required: false
+          schema:
+            type: string
+        - name: gov_tax
+          in: query
+          description: Alias for `gov_tax-id`
           required: false
           schema:
             type: string
