@@ -134,15 +134,16 @@ func comparePersonExactIDs(w io.Writer, query *Person, index *Person, weight flo
 				if strings.EqualFold(string(qID.Type), string(iID.Type)) &&
 					countriesEqual(qID.Country, iID.Country) &&
 					strings.EqualFold(normalizeIdentifier(qID.Identifier), normalizeIdentifier(iID.Identifier)) {
-					score += 15.0
+					score = 15.0
 					hasMatch = true
-					uniqueIdentity = isUniqueIdentityType(qID.Type)
-					goto GovIDDone // Break both loops on first match
+					// Check every exact match. A unique ID type (for example passport)
+					// gives the unique-identity boost, also when a non-unique type
+					// (for example tax-id) comes first in the query.
+					uniqueIdentity = uniqueIdentity || isUniqueIdentityType(qID.Type)
 				}
 			}
 		}
 	}
-GovIDDone:
 
 	finalScore := 0.0
 	if totalWeight > 0 {
@@ -183,15 +184,15 @@ func compareBusinessExactIDs(w io.Writer, query *Business, index *Business, weig
 				if strings.EqualFold(string(qID.Type), string(iID.Type)) &&
 					countriesEqual(qID.Country, iID.Country) &&
 					strings.EqualFold(normalizeIdentifier(qID.Identifier), normalizeIdentifier(iID.Identifier)) {
-					score += 15.0
+					score = 15.0
 					hasMatch = true
-					uniqueIdentity = isUniqueIdentityType(qID.Type)
-					goto IdentifierDone
+					// Check every exact match. A unique ID type gives the
+					// unique-identity boost, also when a non-unique type comes first.
+					uniqueIdentity = uniqueIdentity || isUniqueIdentityType(qID.Type)
 				}
 			}
 		}
 	}
-IdentifierDone:
 
 	finalScore := 0.0
 	if totalWeight > 0 {
@@ -232,15 +233,15 @@ func compareOrgExactIDs(w io.Writer, query *Organization, index *Organization, w
 				if strings.EqualFold(string(qID.Type), string(iID.Type)) &&
 					countriesEqual(qID.Country, iID.Country) &&
 					strings.EqualFold(normalizeIdentifier(qID.Identifier), normalizeIdentifier(iID.Identifier)) {
-					score += 15.0
+					score = 15.0
 					hasMatch = true
-					uniqueIdentity = isUniqueIdentityType(qID.Type)
-					goto IdentifierDone
+					// Check every exact match. A unique ID type gives the
+					// unique-identity boost, also when a non-unique type comes first.
+					uniqueIdentity = uniqueIdentity || isUniqueIdentityType(qID.Type)
 				}
 			}
 		}
 	}
-IdentifierDone:
 
 	finalScore := 0.0
 	if totalWeight > 0 {
@@ -429,8 +430,11 @@ Done:
 	}
 }
 
+// isUniqueIdentityType reports whether an exact match on this government ID type
+// is a unique-identity match. The comparison ignores letter case, so "TAX-ID" and
+// "tax-id" give the same result.
 func isUniqueIdentityType(t GovernmentIDType) bool {
-	switch t {
+	switch GovernmentIDType(strings.ToLower(string(t))) {
 	case GovernmentIDTax, GovernmentIDBusinessRegisration, GovernmentIDCommercialRegistry:
 		return false
 	default:
