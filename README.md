@@ -128,10 +128,13 @@ cd ..
 Then download the models. This is the same Senzing data that the Docker image uses. The download is about 1.4GB, and the models use about 3GB of disk space.
 
 ```
-sudo mkdir -p /usr/local/share/libpostal
-for f in v1.2.0/parser.tar.gz v1.1.0/libpostal_data.tar.gz v1.1.0/language_classifier.tar.gz; do
-  curl -fsSL "https://public-read-libpostal-data.s3.amazonaws.com/$f" | sudo tar -xz -C /usr/local/share/libpostal
-done
+mkdir -p /tmp/libpostal-data && cd /tmp/libpostal-data
+curl -fsSLO https://public-read-libpostal-data.s3.amazonaws.com/v1.2.0/parser.tar.gz && \
+  curl -fsSLO https://public-read-libpostal-data.s3.amazonaws.com/v1.1.0/libpostal_data.tar.gz && \
+  curl -fsSLO https://public-read-libpostal-data.s3.amazonaws.com/v1.1.0/language_classifier.tar.gz && \
+  sudo mkdir -p /usr/local/share/libpostal && \
+  for f in *.tar.gz; do sudo tar -xzf "$f" -C /usr/local/share/libpostal || break; done
+cd -
 ```
 
 Start Watchman from the directory that has the binary:
@@ -143,7 +146,7 @@ INCLUDED_LISTS=us_ofac ./watchman-linux-amd64
 
 On an ARM machine, use `watchman-linux-arm64`.
 
-If you install libpostal in another directory, set `LD_LIBRARY_PATH` to its `lib` directory and `LIBPOSTAL_DATA_DIR` to the models directory. On macOS, run `make install` from a clone of this repository, or use Docker.
+If you install libpostal in another directory, set `LD_LIBRARY_PATH` to its `lib` directory and `LIBPOSTAL_DATA_DIR` to the models directory. On macOS, run `make install` from a clone of this repository, or use Docker. `make install` downloads the libpostal models from the libpostal project, not the Senzing models, so address scores can differ from Docker.
 
 If you do not want to install libpostal, run from source. `go run` and `go build` (without `-tags libpostal`) use [usaddress](https://github.com/moov-io/watchman/tree/master/pkg/usaddress) instead:
 
