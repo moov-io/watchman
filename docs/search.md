@@ -73,7 +73,7 @@ When `algorithm` is omitted, process-wide flags such as `USE_SOUNDEX_MATCHING` s
 |------|-------------|---------------|
 | `person` | Individual persons | `?type=person&name=Dmitry+Khoroshev&gov_passport=RU:2018278055&minMatch=0.80` |
 | `business` | Business entities and groups | `?type=business&name=hamas` |
-| `organization` | Organizations that are not businesses | `?type=organization&name=vtb+bank` |
+| `organization` | Organizations that are not businesses | `?type=organization&name=vtb+bank&source=us_csl` |
 | `aircraft` | Aircraft registrations | `?type=aircraft&serialNumber=1013409297` |
 | `vessel` | Maritime vessels | `?type=vessel&imoNumber=9339301` |
 
@@ -81,12 +81,13 @@ Each list decides the type of its entries. The same kind of party can be a `busi
 
 | List | `business` | `organization` |
 |------|------------|----------------|
-| `us_ofac`, `us_non_sdn` | SDN entries with no type, such as HAMAS | None. OFAC entries are `person`, `business`, `vessel`, or `aircraft`. |
-| `us_csl` | Entity rows, and other rows that look like a business | Entity rows from a military-industrial source, or with `bank` in the name (VTB BANK) |
-| `eu_csl` | Enterprise rows | Other rows that are not a person, enterprise, or vessel |
+| `us_ofac`, `us_non_sdn` | Entries with no type, such as HAMAS | None. OFAC entries are `person`, `business`, `vessel`, or `aircraft`. |
+| `us_csl` | Entity rows, and some rows with no type (for example Entity List and Nonproliferation Sanctions rows) | Entity rows from a military-industrial source, or with `bank` in the name (VTB BANK) |
+| `eu_csl` | Enterprise rows | Other rows that are not a person or an enterprise, unless the remark has an IMO number (then `vessel`) |
 | `us_fincen_311` | Financial institutions | Jurisdictions and transaction classes |
 | `uk_csl`, `un_csl` | Entities | None |
-| `us_tel`, OpenSanctions, and `Senzing` lists | Entities that are not people | None. These lists have `person` and `business` entries. |
+| `us_tel` | Entries that are not a person | None |
+| OpenSanctions and `Senzing` lists | Records of type ORGANIZATION, BUSINESS, or COMPANY, and other records with an organization name | None. Other records are `person`. |
 
 A search with `type=organization` does not return `business` entries. If you do not know how a list types a party, send one request for each type.
 

@@ -158,7 +158,7 @@ Watchman has no default list. Each list that loads comes from one of these place
 - The `INCLUDED_LISTS` environment variable.
 - Each list under `OpenSanctions.Lists` and `Senzing`.
 
-The environment variable adds to the config file. It does not replace it. For example, if the file has `IncludedLists: [us_ofac]` and the environment has `INCLUDED_LISTS=us_non_sdn`, Watchman loads both lists. Watchman lowercases the names, trims spaces at the start and end, and removes duplicate names. Each list under `Senzing` and `OpenSanctions.Lists` needs a `SourceList` name that no other list uses, including the built-in names such as `us_ofac`. To load fewer lists, remove them from both places.
+The environment variable adds to the config file. It does not replace it. For example, if the file has `IncludedLists: [us_ofac]` and the environment has `INCLUDED_LISTS=us_non_sdn`, Watchman loads both lists. Watchman lowercases the names, trims spaces at the start and end, and removes duplicate names. Each list under `Senzing` and `OpenSanctions.Lists` needs a `SourceList` name that no other list uses, including the built-in names such as `us_ofac`. To load fewer lists, remove them from `IncludedLists` and from `INCLUDED_LISTS`. The lists under `OpenSanctions.Lists` and `Senzing` always load.
 
 If none of these places has a list, Watchman loads no downloaded lists and logs `no lists have been configured!`. Set at least one list, for example `INCLUDED_LISTS=us_ofac`.
 
@@ -310,7 +310,7 @@ Community feeds:
 
 | Environmental Variable         | Description                                                                                                                          | Default                                     |
 |--------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
-| `INCLUDED_LISTS`               | Comma separated list of lists to include. Adds to `IncludedLists` in the config file.                                                | Empty (no lists load)                       |
+| `INCLUDED_LISTS`               | Comma separated list of lists to include. Adds to `IncludedLists` in the config file.                                                | Empty                                       |
 | `IGNORED_DOWNLOAD_ERRORS`      | Comma separated list of source-list names for which download/parse errors are suppressed.                                            | Empty                                       |
 | `SENZING_CONCURRENT_DOWNLOADS` | Maximum concurrent downloads for Senzing-formatted lists (OpenSanctions, custom). 0 or less = unlimited.                             | `5`                                         |
 | `DATA_REFRESH_INTERVAL`        | Interval for data redownload and reparse. `off` disables this refreshing.                                                            | 12h                                         |
