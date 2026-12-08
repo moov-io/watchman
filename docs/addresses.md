@@ -12,7 +12,7 @@ Watchman parses free-text addresses on ingest and on `/v2/search`.
 
 - **Default Docker images** (`moov/watchman` on Docker Hub) are built with [libpostal](https://github.com/openvenues/libpostal) and use the Senzing libpostal models (`build/Dockerfile`). Address parse is in-process libpostal (~3GB RAM for models).
 - **OpenShift images** (`quay.io/moov/watchman`) are built with libpostal and use the default models of the openvenues/libpostal project (version v1.0.0). `build/Dockerfile.openshift` downloads them with `libpostal_data download all`.
-- **Linux/macOS GitHub release binaries** are built with libpostal.
+- **GitHub release binaries for Linux and macOS** are built with libpostal. To install libpostal and its models, refer to [Build from source: libpostal](/watchman/build-from-source/#libpostal).
 - **The slim Docker image** (`moov/watchman:slim`) is built without libpostal and parses addresses with `usaddress`. It can use [deepparse](https://github.com/GRAAL-Research/deepparse) as a remote sidecar so those models stay off the image.
 - **Any build** can use deepparse: set `Watchman.Deepparse.Enabled: true` and run the HTTP sidecar.
 - **Otherwise** (Windows GitHub `.exe`, `go build` / `go run` without `-tags libpostal`) Watchman uses the built-in US-oriented parser (`usaddress`).
