@@ -90,3 +90,71 @@ func TestConflictingGovernmentIDs_LetterCase(t *testing.T) {
 	// Custom type names keep their letter case.
 	require.False(t, conflictingGovernmentIDs([]GovernmentID{id("Custom", "1")}, []GovernmentID{id("custom", "2")}))
 }
+
+// TestEmptyGovernmentID_NoUniqueBoost checks that a government ID with an empty
+// identifier (for example "", "-", or " - ") does not give the unique-identity
+// boost. Two entities with different names must not get a score of 1.0 from an
+// empty ID, in any order of the IDs and for person, business, and organization.
+func TestEmptyGovernmentID_NoUniqueBoost(t *testing.T) {
+	tax := GovernmentID{Type: GovernmentIDTax, Country: "RU", Identifier: "2"}
+
+	person := func(name string, ids ...GovernmentID) Entity[Value] {
+		return Entity[Value]{Type: EntityPerson, Person: &Person{Name: name, GovernmentIDs: ids}}.Normalize()
+	}
+	business := func(name string, ids ...GovernmentID) Entity[Value] {
+		return Entity[Value]{Type: EntityBusiness, Business: &Business{Name: name, GovernmentIDs: ids}}.Normalize()
+	}
+	org := func(name string, ids ...GovernmentID) Entity[Value] {
+		return Entity[Value]{Type: EntityOrganization, Organization: &Organization{Name: name, GovernmentIDs: ids}}.Normalize()
+	}
+
+	for _, empty := range []string{"", "-", " - "} {
+		pass := GovernmentID{Type: GovernmentIDPassport, Country: "RU", Identifier: empty}
+		cases := []struct {
+			name   string
+			q, idx []GovernmentID
+		}{
+			{"passport only", []GovernmentID{pass}, []GovernmentID{pass}},
+			{"passport before tax", []GovernmentID{pass, tax}, []GovernmentID{pass, tax}},
+			{"tax before passport", []GovernmentID{tax, pass}, []GovernmentID{tax, pass}},
+		}
+		for _, tc := range cases {
+			for _, et := range []struct {
+				name string
+				mk   func(string, ...GovernmentID) Entity[Value]
+			}{{"person", person}, {"business", business}, {"organization", org}} {
+				score := Similarity(et.mk("ALICE SMITH", tc.q...), et.mk("BORIS SIDOROV", tc.idx...))
+				require.Less(t, score, 1.0, "%s, %s, empty %q", et.name, tc.name, empty)
+			}
+		}
+	}
+
+	// A real passport number that both entities have still gives the boost.
+	realPass := GovernmentID{Type: GovernmentIDPassport, Country: "RU", Identifier: "1234567"}
+	require.Equal(t, 1.0, Similarity(person("ALICE SMITH", tax, realPass), person("BORIS SIDOROV", tax, realPass)))
+}
+
+// TestEmptyGovernmentID_SameAsNoID checks that an entity whose government IDs
+// all have an empty identifier scores like an entity with no government IDs.
+// The empty IDs must not count as compared fields.
+func TestEmptyGovernmentID_SameAsNoID(t *testing.T) {
+	mk := func(ids ...GovernmentID) Entity[Value] {
+		// Source is set because every list record has a source. The coverage
+		// calculation counts it, so an empty ID that counts as a field can move
+		// the coverage ratio below the threshold.
+		return Entity[Value]{Type: EntityPerson, Name: "ALICE SMITH", Source: SourceUSOFAC, Person: &Person{Name: "ALICE SMITH", GovernmentIDs: ids}}.Normalize()
+	}
+	noIDs := Similarity(mk(), mk())
+	require.Greater(t, noIDs, 0.5)
+
+	for _, empty := range []string{"", "-", " - "} {
+		pass := GovernmentID{Type: GovernmentIDPassport, Country: "RU", Identifier: empty}
+		real := GovernmentID{Type: GovernmentIDPassport, Country: "RU", Identifier: "1234567"}
+		require.InDelta(t, noIDs, Similarity(mk(pass), mk(pass)), 1e-9, "both empty %q", empty)
+		require.InDelta(t, noIDs, Similarity(mk(pass), mk()), 1e-9, "query empty %q", empty)
+		require.InDelta(t, noIDs, Similarity(mk(), mk(pass)), 1e-9, "index empty %q", empty)
+		// The index has a real ID and the query has no ID with a value. The
+		// index ID counts as a field that is not compared.
+		require.Less(t, Similarity(mk(pass), mk(real)), noIDs, "query empty %q, index real", empty)
+	}
+}

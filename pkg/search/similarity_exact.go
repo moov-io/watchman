@@ -113,6 +113,45 @@ func normalizeIdentifier(id string) string {
 	return strings.ReplaceAll(id, "-", "")
 }
 
+// isEmptyIdentifier reports whether a government ID identifier has no value.
+// It removes hyphens, like normalizeIdentifier, and removes spaces. For example
+// "", "-", and " - " are empty.
+func isEmptyIdentifier(id string) bool {
+	return strings.TrimSpace(normalizeIdentifier(id)) == ""
+}
+
+// nonEmptyGovernmentIDs returns the government IDs that have an identifier.
+// An ID with an empty identifier (for example "", "-", or " - ") has no value,
+// so the comparisons do not use it.
+// hasNonEmptyGovernmentID reports whether the list has a government ID with an
+// identifier. It does not allocate.
+func hasNonEmptyGovernmentID(ids []GovernmentID) bool {
+	for _, id := range ids {
+		if !isEmptyIdentifier(id.Identifier) {
+			return true
+		}
+	}
+	return false
+}
+
+func nonEmptyGovernmentIDs(ids []GovernmentID) []GovernmentID {
+	for i, id := range ids {
+		if isEmptyIdentifier(id.Identifier) {
+			// Copy only when an empty ID is found, so the usual path does not
+			// allocate.
+			out := make([]GovernmentID, 0, len(ids)-1)
+			out = append(out, ids[:i]...)
+			for _, rest := range ids[i+1:] {
+				if !isEmptyIdentifier(rest.Identifier) {
+					out = append(out, rest)
+				}
+			}
+			return out
+		}
+	}
+	return ids
+}
+
 // comparePersonExactIDs checks exact matches for Person-specific identifiers
 func comparePersonExactIDs(w io.Writer, query *Person, index *Person, weight float64) ScorePiece {
 	if query == nil || index == nil {
@@ -126,11 +165,13 @@ func comparePersonExactIDs(w io.Writer, query *Person, index *Person, weight flo
 	uniqueIdentity := false
 
 	// Government IDs (extremely high weight for exact matches)
-	if len(query.GovernmentIDs) > 0 && len(index.GovernmentIDs) > 0 {
+	queryIDs := nonEmptyGovernmentIDs(query.GovernmentIDs)
+	indexIDs := nonEmptyGovernmentIDs(index.GovernmentIDs)
+	if len(queryIDs) > 0 && len(indexIDs) > 0 {
 		fieldsCompared++
 		totalWeight += 15.0
-		for _, qID := range query.GovernmentIDs {
-			for _, iID := range index.GovernmentIDs {
+		for _, qID := range queryIDs {
+			for _, iID := range indexIDs {
 				if strings.EqualFold(string(qID.Type), string(iID.Type)) &&
 					countriesEqual(qID.Country, iID.Country) &&
 					strings.EqualFold(normalizeIdentifier(qID.Identifier), normalizeIdentifier(iID.Identifier)) {
@@ -175,11 +216,13 @@ func compareBusinessExactIDs(w io.Writer, query *Business, index *Business, weig
 	uniqueIdentity := false
 
 	// Business Registration/Tax IDs
-	if len(query.GovernmentIDs) > 0 && len(index.GovernmentIDs) > 0 {
+	queryIDs := nonEmptyGovernmentIDs(query.GovernmentIDs)
+	indexIDs := nonEmptyGovernmentIDs(index.GovernmentIDs)
+	if len(queryIDs) > 0 && len(indexIDs) > 0 {
 		fieldsCompared++
 		totalWeight += 15.0
-		for _, qID := range query.GovernmentIDs {
-			for _, iID := range index.GovernmentIDs {
+		for _, qID := range queryIDs {
+			for _, iID := range indexIDs {
 				// Exact match on all identifier fields
 				if strings.EqualFold(string(qID.Type), string(iID.Type)) &&
 					countriesEqual(qID.Country, iID.Country) &&
@@ -224,11 +267,13 @@ func compareOrgExactIDs(w io.Writer, query *Organization, index *Organization, w
 	uniqueIdentity := false
 
 	// Organization Registration/Tax IDs
-	if len(query.GovernmentIDs) > 0 && len(index.GovernmentIDs) > 0 {
+	queryIDs := nonEmptyGovernmentIDs(query.GovernmentIDs)
+	indexIDs := nonEmptyGovernmentIDs(index.GovernmentIDs)
+	if len(queryIDs) > 0 && len(indexIDs) > 0 {
 		fieldsCompared++
 		totalWeight += 15.0
-		for _, qID := range query.GovernmentIDs {
-			for _, iID := range index.GovernmentIDs {
+		for _, qID := range queryIDs {
+			for _, iID := range indexIDs {
 				// Exact match on all identifier fields
 				if strings.EqualFold(string(qID.Type), string(iID.Type)) &&
 					countriesEqual(qID.Country, iID.Country) &&
@@ -510,14 +555,14 @@ func conflictingGovernmentIDs(queryIDs, indexIDs []GovernmentID) bool {
 	}
 	indexByType := make(map[GovernmentIDType][]GovernmentID)
 	for _, id := range indexIDs {
-		if id.Type == "" || id.Identifier == "" {
+		if id.Type == "" || isEmptyIdentifier(id.Identifier) {
 			continue
 		}
 		indexByType[governmentIDTypeKey(id.Type)] = append(indexByType[governmentIDTypeKey(id.Type)], id)
 	}
 	seen := make(map[GovernmentIDType]struct{})
 	for _, qID := range queryIDs {
-		if qID.Type == "" || qID.Identifier == "" {
+		if qID.Type == "" || isEmptyIdentifier(qID.Identifier) {
 			continue
 		}
 		if _, dup := seen[governmentIDTypeKey(qID.Type)]; dup {
@@ -645,8 +690,8 @@ func comparePersonGovernmentIDs(query *Person, index *Person, weight float64) Sc
 		return ScorePiece{Score: 0, Weight: weight, FieldsCompared: 0, PieceType: "gov-ids-exact"}
 	}
 
-	qIDs := query.GovernmentIDs
-	iIDs := index.GovernmentIDs
+	qIDs := nonEmptyGovernmentIDs(query.GovernmentIDs)
+	iIDs := nonEmptyGovernmentIDs(index.GovernmentIDs)
 
 	if len(qIDs) == 0 || len(iIDs) == 0 {
 		return ScorePiece{Score: 0, Weight: weight, FieldsCompared: 0, PieceType: "gov-ids-exact"}
@@ -688,8 +733,8 @@ func compareBusinessGovernmentIDs(query *Business, index *Business, weight float
 		return ScorePiece{Score: 0, Weight: weight, FieldsCompared: 0, PieceType: "gov-ids-exact"}
 	}
 
-	qIDs := query.GovernmentIDs
-	iIDs := index.GovernmentIDs
+	qIDs := nonEmptyGovernmentIDs(query.GovernmentIDs)
+	iIDs := nonEmptyGovernmentIDs(index.GovernmentIDs)
 
 	if len(qIDs) == 0 || len(iIDs) == 0 {
 		return ScorePiece{Score: 0, Weight: weight, FieldsCompared: 0, PieceType: "gov-ids-exact"}
@@ -732,8 +777,8 @@ func compareOrgGovernmentIDs(query *Organization, index *Organization, weight fl
 		return ScorePiece{Score: 0, Weight: weight, FieldsCompared: 0, PieceType: "gov-ids-exact"}
 	}
 
-	qIDs := query.GovernmentIDs
-	iIDs := index.GovernmentIDs
+	qIDs := nonEmptyGovernmentIDs(query.GovernmentIDs)
+	iIDs := nonEmptyGovernmentIDs(index.GovernmentIDs)
 
 	if len(qIDs) == 0 || len(iIDs) == 0 {
 		return ScorePiece{Score: 0, Weight: weight, FieldsCompared: 0, PieceType: "gov-ids-exact"}
