@@ -73,20 +73,23 @@ When `algorithm` is omitted, process-wide flags such as `USE_SOUNDEX_MATCHING` s
 |------|-------------|---------------|
 | `person` | Individual persons | `?type=person&name=Dmitry+Khoroshev&gov_passport=RU:2018278055&minMatch=0.80` |
 | `business` | Business entities and groups | `?type=business&name=hamas` |
-| `organization` | Organizations that are not businesses | `?type=organization&name=vtb+bank` |
+| `organization` | Organizations that a list does not type as a business | `?type=organization&name=vtb+bank&source=us_csl` |
 | `aircraft` | Aircraft registrations | `?type=aircraft&serialNumber=1013409297` |
 | `vessel` | Maritime vessels | `?type=vessel&imoNumber=9339301` |
+
+The examples were checked with the current OFAC and US CSL lists. The VTB BANK example needs `us_csl`. The EP-GOL, NS LEADER, and HAMAS examples need `us_ofac`.
 
 Each list decides the type of its entries. The same kind of party can be a `business` on one list and an `organization` on another:
 
 | List | `business` | `organization` |
 |------|------------|----------------|
-| `us_ofac`, `us_non_sdn` | SDN entries with no type, such as HAMAS | None. OFAC entries are `person`, `business`, `vessel`, or `aircraft`. |
-| `us_csl` | Entity rows, and other rows that look like a business | Entity rows from a military-industrial source, or with `bank` in the name (VTB BANK) |
-| `eu_csl` | Enterprise rows | Other rows that are not a person, enterprise, or vessel |
+| `us_ofac`, `us_non_sdn` | Entries with no type, such as HAMAS | None. OFAC entries are `person`, `business`, `vessel`, or `aircraft`. |
+| `us_csl` | Entity rows, except the rows in the next column. Some rows with no entity type are `business` or `person`, by the words in the name. | Entity rows from a military-industrial source, or with `bank` in the name (VTB BANK) |
+| `eu_csl` | Enterprise rows | Other rows that are not a person or an enterprise, unless the remark has an IMO number (then `vessel`) |
 | `us_fincen_311` | Financial institutions | Jurisdictions and transaction classes |
 | `uk_csl`, `un_csl` | Entities | None |
-| `us_tel`, OpenSanctions, and `Senzing` lists | Entities that are not people | None. These lists have `person` and `business` entries. |
+| `us_tel` | Entries that are not a person | None |
+| OpenSanctions and `Senzing` lists | Records of type ORGANIZATION, BUSINESS, or COMPANY. Other records that are not PERSON or INDIVIDUAL, when `NAME_ORG` is set. | None. Other records are `person`. |
 
 A search with `type=organization` does not return `business` entries. If you do not know how a list types a party, send one request for each type.
 
