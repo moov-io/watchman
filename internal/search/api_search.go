@@ -366,17 +366,39 @@ func readStrings(inputs ...[]string) []string {
 }
 
 // governmentIDTypeAliases maps short query names to the government ID types
-// that list entries use. Without an alias the type would not match, and a
-// tax ID would also lose the extra score that unique ID types get.
+// that list entries use. Without an alias the type does not match the type on
+// the list entry, because the scorer compares types by name.
 var governmentIDTypeAliases = map[string]search.GovernmentIDType{
 	"national": search.GovernmentIDNational,
 	"tax":      search.GovernmentIDTax,
 }
 
+// knownGovernmentIDTypes are the types that Watchman defines. The scorer treats a
+// known type by its exact lowercase name.
+var knownGovernmentIDTypes = map[string]search.GovernmentIDType{}
+
+func init() {
+	for _, t := range []search.GovernmentIDType{
+		search.GovernmentIDPassport, search.GovernmentIDDriversLicense, search.GovernmentIDNational,
+		search.GovernmentIDTax, search.GovernmentIDSSN, search.GovernmentIDCedula, search.GovernmentIDCURP,
+		search.GovernmentIDCUIT, search.GovernmentIDElectoral, search.GovernmentIDBusinessRegisration,
+		search.GovernmentIDCommercialRegistry, search.GovernmentIDBirthCert, search.GovernmentIDRefugee,
+		search.GovernmentIDDiplomaticPass, search.GovernmentIDPersonalID, search.GovernmentIDCitizenship,
+		search.GovernmentIDNationality,
+	} {
+		knownGovernmentIDTypes[string(t)] = t
+	}
+}
+
 // normalizeGovernmentIDType returns the government ID type for the name in a
-// gov_<name> query parameter. Names without an alias pass through unchanged.
+// gov_<name> query parameter. An alias or a known type in any letter case maps to
+// the lowercase type. Other names pass through unchanged.
 func normalizeGovernmentIDType(name string) search.GovernmentIDType {
-	if t, ok := governmentIDTypeAliases[strings.ToLower(name)]; ok {
+	lower := strings.ToLower(name)
+	if t, ok := governmentIDTypeAliases[lower]; ok {
+		return t
+	}
+	if t, ok := knownGovernmentIDTypes[lower]; ok {
 		return t
 	}
 	return search.GovernmentIDType(name)
