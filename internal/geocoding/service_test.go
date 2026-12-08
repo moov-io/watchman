@@ -207,23 +207,28 @@ func TestService_GeocodeAddress_MissThenHit(t *testing.T) {
 
 	addr := search.Address{Line1: "1600 Pennsylvania Avenue NW", City: "Washington", State: "DC", Country: "US"}
 
-	done := make(chan struct{})
+	type outcome struct {
+		first, second *Coordinates
+		err1, err2    error
+	}
+	done := make(chan outcome, 1)
 	go func() {
-		defer close(done)
-
+		var out outcome
 		// L1 miss: calls the provider and stores the result.
-		coords, err := svc.GeocodeAddress(context.Background(), addr)
-		require.NoError(t, err)
-		require.NotNil(t, coords)
-
-		// L1 hit: served from cache.
-		coords, err = svc.GeocodeAddress(context.Background(), addr)
-		require.NoError(t, err)
-		require.NotNil(t, coords)
+		out.first, out.err1 = svc.GeocodeAddress(context.Background(), addr)
+		if out.err1 == nil {
+			// L1 hit: served from cache.
+			out.second, out.err2 = svc.GeocodeAddress(context.Background(), addr)
+		}
+		done <- out
 	}()
 
 	select {
-	case <-done:
+	case out := <-done:
+		require.NoError(t, out.err1)
+		require.NotNil(t, out.first)
+		require.NoError(t, out.err2)
+		require.NotNil(t, out.second)
 	case <-time.After(5 * time.Second):
 		t.Fatal("GeocodeAddress blocked: an L1 miss must not hold the cache lock")
 	}

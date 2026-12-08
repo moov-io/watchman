@@ -128,19 +128,20 @@ func TestCensusGeocoder_Tie(t *testing.T) {
 
 func TestCensusGeocoder_HTTPError(t *testing.T) {
 	for _, status := range []int{http.StatusTooManyRequests, http.StatusInternalServerError, http.StatusServiceUnavailable} {
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.WriteHeader(status)
-		}))
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(status)
+			}))
+			t.Cleanup(server.Close)
 
-		geocoder, err := NewCensusGeocoder(ProviderConfig{BaseURL: server.URL})
-		require.NoError(t, err)
+			geocoder, err := NewCensusGeocoder(ProviderConfig{BaseURL: server.URL})
+			require.NoError(t, err)
 
-		coords, err := geocoder.Geocode(context.Background(), censusHQ)
-		require.Error(t, err)
-		require.Contains(t, err.Error(), "census returned status")
-		require.Nil(t, coords)
-
-		server.Close()
+			coords, err := geocoder.Geocode(context.Background(), censusHQ)
+			require.Error(t, err)
+			require.Contains(t, err.Error(), "census returned status")
+			require.Nil(t, coords)
+		})
 	}
 }
 
