@@ -73,7 +73,7 @@ When `algorithm` is omitted, process-wide flags such as `USE_SOUNDEX_MATCHING` s
 |------|-------------|---------------|
 | `person` | Individual persons | `?type=person&name=Dmitry+Khoroshev&gov_passport=RU:2018278055&minMatch=0.80` |
 | `business` | Business entities and groups | `?type=business&name=hamas` |
-| `organization` | Organizations that are not businesses | `?type=organization&name=vtb+bank&source=us_csl` |
+| `organization` | Organizations that a list does not type as a business | `?type=organization&name=vtb+bank&source=us_csl` |
 | `aircraft` | Aircraft registrations | `?type=aircraft&serialNumber=1013409297` |
 | `vessel` | Maritime vessels | `?type=vessel&imoNumber=9339301` |
 
@@ -82,7 +82,7 @@ Each list decides the type of its entries. The same kind of party can be a `busi
 | List | `business` | `organization` |
 |------|------------|----------------|
 | `us_ofac`, `us_non_sdn` | Entries with no type, such as HAMAS | None. OFAC entries are `person`, `business`, `vessel`, or `aircraft`. |
-| `us_csl` | Entity rows, and some rows with no type (for example Entity List and Nonproliferation Sanctions rows) | Entity rows from a military-industrial source, or with `bank` in the name (VTB BANK) |
+| `us_csl` | Entity rows, unless the source is military-industrial or the name has `bank`. Also rows with no type from Nonproliferation Sanctions, and Entity List rows with a company word in the name. | Entity rows from a military-industrial source, or with `bank` in the name (VTB BANK) |
 | `eu_csl` | Enterprise rows | Other rows that are not a person or an enterprise, unless the remark has an IMO number (then `vessel`) |
 | `us_fincen_311` | Financial institutions | Jurisdictions and transaction classes |
 | `uk_csl`, `un_csl` | Entities | None |
