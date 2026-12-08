@@ -114,7 +114,7 @@ That `docker run` publishes only the business API (`:8084`). Do not expose Watch
 Linux and macOS GitHub release binaries are built with [libpostal](https://github.com/openvenues/libpostal) and need `libpostal.so.1` (or `libpostal.dylib`) plus its address-parsing models (about 3GB) at runtime. Without them the binary fails at startup (`libpostal.so.1: cannot open shared object file`). To run a Linux release binary, install libpostal and its models, then start the binary. These steps use Debian or Ubuntu package names. They install libpostal in `/usr/local`.
 
 ```
-sudo apt-get install -y autoconf automake libtool pkg-config git curl
+sudo apt-get install -y build-essential autoconf automake libtool pkg-config git curl
 git clone https://github.com/openvenues/libpostal.git
 cd libpostal
 ./bootstrap.sh
@@ -122,6 +122,7 @@ cd libpostal
 make -j"$(nproc)"
 sudo make install
 sudo ldconfig
+cd ..
 ```
 
 Then download the models. This is the same Senzing data that the Docker image uses. The download is about 1.4GB, and the models use about 3GB of disk space.
@@ -133,7 +134,7 @@ for f in v1.2.0/parser.tar.gz v1.1.0/libpostal_data.tar.gz v1.1.0/language_class
 done
 ```
 
-Start Watchman:
+Start Watchman from the directory that has the binary:
 
 ```
 chmod +x ./watchman-linux-amd64
