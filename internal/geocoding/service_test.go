@@ -2,6 +2,9 @@ package geocoding
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -185,4 +188,49 @@ func TestService_AddressCacheKey_StreetLine(t *testing.T) {
 
 	require.NotEqual(t, svc.addressCacheKey(addr1), svc.addressCacheKey(addr2),
 		"different street lines in one city and postal code need their own cache keys")
+}
+
+func TestService_GeocodeAddress_MissThenHit(t *testing.T) {
+	var calls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		w.Write([]byte(`[{"lat":"38.8976387","lon":"-77.0365528","class":"place","type":"house"}]`))
+	}))
+	defer server.Close()
+
+	svc, err := NewService(log.NewTestLogger(), Config{
+		Enabled:   true,
+		Provider:  ProviderConfig{Name: "nominatim", BaseURL: server.URL},
+		RateLimit: RateLimitConfig{RequestsPerSecond: 10, Burst: 10},
+	}, nil)
+	require.NoError(t, err)
+
+	addr := search.Address{Line1: "1600 Pennsylvania Avenue NW", City: "Washington", State: "DC", Country: "US"}
+
+	type outcome struct {
+		first, second *Coordinates
+		err1, err2    error
+	}
+	done := make(chan outcome, 1)
+	go func() {
+		var out outcome
+		// L1 miss: calls the provider and stores the result.
+		out.first, out.err1 = svc.GeocodeAddress(context.Background(), addr)
+		if out.err1 == nil {
+			// L1 hit: served from cache.
+			out.second, out.err2 = svc.GeocodeAddress(context.Background(), addr)
+		}
+		done <- out
+	}()
+
+	select {
+	case out := <-done:
+		require.NoError(t, out.err1)
+		require.NotNil(t, out.first)
+		require.NoError(t, out.err2)
+		require.NotNil(t, out.second)
+	case <-time.After(5 * time.Second):
+		t.Fatal("GeocodeAddress blocked: an L1 miss must not hold the cache lock")
+	}
+	require.Equal(t, int32(1), calls.Load())
 }

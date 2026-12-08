@@ -8,7 +8,7 @@ menubar: docs-menu
 
 # Geocoding
 
-Watchman can attach latitude and longitude to **list** addresses at refresh time. It is optional and **off by default** (since v0.57.0). Providers: OpenCage, Nominatim, or Google Maps.
+Watchman can attach latitude and longitude to **list** addresses at refresh time. It is optional and **off by default** (since v0.57.0). Providers: OpenCage, Nominatim, Google Maps, or the U.S. Census Geocoder.
 
 Geocoding does **not** change match scores today. Address similarity still compares parsed text fields (line, city, state, postal code, country). Coordinates are stored on each `Address` (`latitude` / `longitude`), returned in search JSON, and shown in the UI.
 
@@ -25,7 +25,7 @@ Query-time `address=` on `/v2/search` is parsed (libpostal / usaddress / deeppar
 | Factor | What you pay | Why it matters |
 |--------|--------------|----------------|
 | Startup / refresh time | One provider call per distinct address, rate-limited (default 1.5 req/s, burst 5) | A list with tens of thousands of addresses can take hours on a cold cache. L1/L2 caches make later refreshes cheap. |
-| Money / quota | OpenCage and Google are paid APIs. Nominatim is free with a [usage policy](https://operations.osmfoundation.org/policies/nominatim/) | Default 1.5 req/s is meant to stay polite. Self-host Nominatim if you cannot use a commercial key. |
+| Money / quota | OpenCage and Google are paid APIs. Nominatim is free with a [usage policy](https://operations.osmfoundation.org/policies/nominatim/). Census is free but covers only the U.S. and its territories | Default 1.5 req/s is meant to stay polite. Self-host Nominatim if you cannot use a commercial key. Census suits lists that are mostly U.S. addresses; global lists still need another provider. |
 | Memory / DB | L1 holds up to `L1MaxSize` entries (default 10,000) for `L1TTL` (default 24h). L2 writes to MySQL/Postgres | L2 needs the `Database` block. Without it, coordinates are recomputed after restart. |
 | Score | No change | `Similarity` does not use lat/long. Turning geocoding on will not move `minMatch` hits. |
 | Privacy | Full street addresses leave your network | Prefer a self-hosted Nominatim if addresses must stay inside your network. |
@@ -53,5 +53,35 @@ Set `Watchman.Geocoding.Enabled: true` and a provider name. `GEOCODING_API_KEY` 
 ### Nominatim
 
 [Nominatim](https://nominatim.org/) (OpenStreetMap). Config name: `nominatim`. No API key. Set `Provider.BaseURL` to a [self-hosted](https://nominatim.org/release-docs/latest/admin/Installation/) instance for production. The public OSM endpoint is for light, policy-compliant use only.
+
+### Census
+
+[U.S. Census Bureau Geocoding Services API](https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html). Config name: `census`. No API key, no fee.
+
+- **Coverage.** The United States, Puerto Rico, Guam, American Samoa, the Northern Mariana Islands and the U.S. Virgin Islands. Addresses with another country, no street line, or neither a ZIP code nor both city and state are skipped before the rate limiter, so they cost no request. An empty country is attempted. Watchman normalizes both `VG` (British Virgin Islands) and `VI` to "Virgin Islands", so an address whose country has already been normalized to that name is skipped; `VI` or "U.S. Virgin Islands" on the raw record is attempted.
+- **Accuracy.** Coordinates are interpolated along public MAF/TIGER address ranges, so accuracy is `street`, never rooftop. When several ranges match, Watchman takes the first and reports `approximate`. Census may return a slightly different street (another suffix or direction); that is expected matching.
+- **No match is not absence.** Census can withhold matches in sparse areas for Title 13 disclosure avoidance. A miss does not mean the address or the entity does not exist.
+- **Benchmark.** `Provider.Benchmark` picks the MAF/TIGER snapshot, default `Public_AR_Current`. Use the name, not the numeric id. `Public_AR_Current` moves about twice a year, and the L2 cache has no TTL: truncate `geocoding_cache` after a Census release if you want fresh interpolations. Truncating L2 does not drop in-memory L1 entries (default TTL 24h), so restart Watchman instances or wait for L1 expiry before expecting fresh coordinates. The benchmark is part of the cache key, so changing it never reuses another snapshot's coordinates.
+- **Caching.** The coordinates come from a U.S. government public extract (17 U.S.C. 105), so storing them in the L1 and L2 caches is allowed. Do not put Census HTTP responses behind a shared HTTP cache.
+- **Politeness.** Census publishes no request limit but reserves the right to block callers. Keep `RequestsPerSecond: 1` and `Burst: 1` against the public host.
+- **Privacy.** Street lines go to a U.S. federal agency. Self-host Nominatim if addresses must stay inside your network.
+
+```yaml
+  Geocoding:
+    Enabled: true
+    Provider:
+      Name: "census"
+      Timeout: "10s"
+      Benchmark: "Public_AR_Current"
+    RateLimit:
+      RequestsPerSecond: 1
+      Burst: 1
+```
+
+This product uses Census Bureau geocoding services (public MAF/TIGER address ranges) but is not endorsed or certified by the Census Bureau. TIGER/Line is a registered trademark of the U.S. Census Bureau.
+
+Suggested citation: U.S. Census Bureau, Census Geocoder, benchmark Public_AR_Current, https://geocoding.geo.census.gov/geocoder/
+
+The cache key includes the provider name (and the Census benchmark), so switching providers never reuses another provider's coordinates.
 
 To add a provider, [open an issue](https://github.com/moov-io/watchman/issues/new).

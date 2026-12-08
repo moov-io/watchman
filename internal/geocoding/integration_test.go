@@ -23,6 +23,8 @@ import (
 //   OPENCAGE_API_KEY - OpenCage API key (get free key at https://opencagedata.com)
 //   GOOGLE_API_KEY   - Google Maps API key (optional)
 //
+// The Census test needs no key. It is skipped with -short.
+//
 // Note: These tests are rate-limited and should not be run frequently.
 
 func TestIntegration_OpenCage_RealAPI(t *testing.T) {
@@ -108,6 +110,37 @@ func TestIntegration_Nominatim_RealAPI(t *testing.T) {
 	require.InDelta(t, -73.99, coords.Longitude, 0.01, "longitude should be close to -73.99")
 
 	t.Logf("Nominatim returned: lat=%.6f, lng=%.6f, accuracy=%s",
+		coords.Latitude, coords.Longitude, coords.Accuracy)
+}
+
+func TestIntegration_Census_RealAPI(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping Census integration test in -short mode")
+	}
+
+	geocoder, err := NewCensusGeocoder(ProviderConfig{
+		Timeout: 30 * time.Second,
+	})
+	require.NoError(t, err)
+
+	// Census Bureau HQ, the example in the Census Geocoder documentation.
+	addr := search.Address{
+		Line1:      "4600 Silver Hill Rd",
+		City:       "Washington",
+		State:      "DC",
+		PostalCode: "20233",
+		Country:    "US",
+	}
+
+	coords, err := geocoder.Geocode(context.Background(), addr)
+	require.NoError(t, err)
+	require.NotNil(t, coords, "expected coordinates for Census HQ")
+
+	require.InDelta(t, 38.846, coords.Latitude, 0.01)
+	require.InDelta(t, -76.927, coords.Longitude, 0.01)
+	require.Equal(t, "street", coords.Accuracy)
+
+	t.Logf("Census returned: lat=%.6f, lng=%.6f, accuracy=%s",
 		coords.Latitude, coords.Longitude, coords.Accuracy)
 }
 

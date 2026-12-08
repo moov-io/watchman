@@ -19,7 +19,7 @@ type Config struct {
 
 // ProviderConfig holds settings for a geocoding provider.
 type ProviderConfig struct {
-	// Name of the provider: "opencage", "google", or "nominatim"
+	// Name of the provider: "opencage", "google", "nominatim", or "census"
 	Name string
 
 	// APIKey for authentication with the provider.
@@ -32,6 +32,10 @@ type ProviderConfig struct {
 
 	// Timeout for API requests. Default: 10s
 	Timeout time.Duration
+
+	// Benchmark is the MAF/TIGER snapshot for the census provider.
+	// Ignored by other providers. Default: "Public_AR_Current"
+	Benchmark string
 }
 
 // RateLimitConfig controls the rate of geocoding API requests.
