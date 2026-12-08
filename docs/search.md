@@ -77,6 +77,8 @@ When `algorithm` is omitted, process-wide flags such as `USE_SOUNDEX_MATCHING` s
 | `aircraft` | Aircraft registrations | `?type=aircraft&serialNumber=1013409297` |
 | `vessel` | Maritime vessels | `?type=vessel&imoNumber=9339301` |
 
+The examples were checked with the current OFAC and US CSL lists. The VTB BANK example needs `us_csl`. The EP-GOL, NS LEADER, and HAMAS examples need `us_ofac`.
+
 Each list decides the type of its entries. The same kind of party can be a `business` on one list and an `organization` on another:
 
 | List | `business` | `organization` |
