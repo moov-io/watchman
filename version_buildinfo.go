@@ -27,7 +27,9 @@ func resolveVersion(current string, info *debug.BuildInfo) string {
 
 // versionFromBuildInfo returns the version of the Watchman module. The Go tool sets
 // the version of the main module from the git tag or commit when it builds in a git
-// clone. go run and builds without git information have the version "(devel)".
+// clone. Without a tag the version is a pseudo-version such as
+// v0.0.0-20261208155055-a2877aa301e8, with +dirty for uncommitted changes.
+// go run and builds without git information have the version "(devel)".
 func versionFromBuildInfo(info *debug.BuildInfo) string {
 	if info == nil {
 		return ""

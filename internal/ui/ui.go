@@ -15,6 +15,9 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
+// fyneDefaultVersion is the app version that fyne uses when none is set.
+const fyneDefaultVersion = "0.0.1"
+
 type Environment struct {
 	Logger log.Logger
 
@@ -26,9 +29,13 @@ type Environment struct {
 func New(ctx context.Context, env Environment) fyne.App {
 	a := app.New()
 
-	// fyne package --app-version sets Metadata.Version. watchman.Version comes
-	// from -ldflags or the Go build info. Keep watchman.Version when it is set.
-	version := cmp.Or(watchman.Version, a.Metadata().Version)
+	// fyne package --app-version sets Metadata.Version, and the web build uses it.
+	// Without it, fyne uses a default version. In that case use watchman.Version,
+	// which comes from -ldflags or the Go build info.
+	version := a.Metadata().Version
+	if version == "" || version == fyneDefaultVersion {
+		version = cmp.Or(watchman.Version, version)
+	}
 	app.SetMetadata(fyne.AppMetadata{
 		Name:    "Watchman",
 		Version: version,
