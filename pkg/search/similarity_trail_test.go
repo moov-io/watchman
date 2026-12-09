@@ -20,7 +20,7 @@ func TestScoreTrail_CoverageReasonsOnlyWhenCollecting(t *testing.T) {
 	t.Parallel()
 
 	trail := scoreTrail{collect: false}
-	applyPenaltiesAndBonuses(&trail, 0.50, coverage{ratio: 0.10, criticalRatio: 0.10}, entityFields{
+	applyPenaltiesAndBonuses(&trail, 0.50, coverage{ratio: 0.10}, entityFields{
 		required: 1,
 		hasName:  true,
 	})
@@ -29,14 +29,14 @@ func TestScoreTrail_CoverageReasonsOnlyWhenCollecting(t *testing.T) {
 	require.Less(t, trail.score, 0.50)
 
 	collected := scoreTrail{collect: true}
-	applyPenaltiesAndBonuses(&collected, 0.50, coverage{ratio: 0.10, criticalRatio: 0.10}, entityFields{
+	applyPenaltiesAndBonuses(&collected, 0.50, coverage{ratio: 0.10}, entityFields{
 		required: 1,
 		hasName:  true,
 	})
 	require.NotEmpty(t, collected.steps)
 	var sawCoverage bool
 	for _, step := range collected.steps {
-		if step.Stage == "low-coverage" || step.Stage == "critical-coverage" {
+		if step.Stage == "low-coverage" {
 			require.NotEmpty(t, step.Reason)
 			sawCoverage = true
 		}

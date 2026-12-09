@@ -353,7 +353,6 @@ func debug(w io.Writer, pattern string, args ...any) {
 const (
 	// Score thresholds
 	typeMismatchScore       = 0.667
-	criticalCovThreshold    = 0.7
 	minCoverageThreshold    = 0.35 // how many fields did the query compare the index against?
 	perfectMatchBoost       = 1.15
 	criticalFieldMultiplier = 1.2
@@ -471,34 +470,25 @@ func calculateBaseScore(pieces []ScorePiece, fields entityFields) float64 {
 func calculateCoverage[I any](w io.Writer, pieces []ScorePiece, index Entity[I]) coverage {
 	indexFields := countAvailableFields(index)
 	if indexFields == 0 {
-		return coverage{ratio: 1.0, criticalRatio: 1.0}
+		return coverage{ratio: 1.0}
 	}
 
-	var fieldsCompared, criticalFieldsCompared int
-	var criticalTotal int
-
+	var fieldsCompared int
 	for _, p := range pieces {
 		fieldsCompared += p.FieldsCompared
-		if p.Required {
-			criticalFieldsCompared += p.FieldsCompared
-			criticalTotal += p.FieldsCompared
-		}
 	}
 
 	if w != nil {
-		debug(w, "fieldsCompared=%v  indexFields=%v  criticalFieldsCompared=%v  criticalTotal=%v\n",
-			fieldsCompared, indexFields, criticalFieldsCompared, criticalTotal)
+		debug(w, "fieldsCompared=%v  indexFields=%v\n", fieldsCompared, indexFields)
 	}
 
 	return coverage{
-		ratio:         float64(fieldsCompared) / float64(indexFields),
-		criticalRatio: float64(criticalFieldsCompared) / float64(criticalTotal),
+		ratio: float64(fieldsCompared) / float64(indexFields),
 	}
 }
 
 type coverage struct {
-	ratio         float64
-	criticalRatio float64
+	ratio float64
 }
 
 func applyPenaltiesAndBonuses(trail *scoreTrail, baseScore float64, cov coverage, fields entityFields) {
@@ -511,14 +501,6 @@ func applyPenaltiesAndBonuses(trail *scoreTrail, baseScore float64, cov coverage
 			reason = fmt.Sprintf("compared %.0f%% of index fields", cov.ratio*100)
 		}
 		trail.apply("low-coverage", reason, next)
-	}
-	if cov.criticalRatio < criticalCovThreshold {
-		next := trail.score * 0.90
-		reason := ""
-		if trail.collect {
-			reason = fmt.Sprintf("critical field coverage %.0f%%", cov.criticalRatio*100)
-		}
-		trail.apply("critical-coverage", reason, next)
 	}
 
 	if fields.required < 2 {
