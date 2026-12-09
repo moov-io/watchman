@@ -3,6 +3,7 @@ package search
 import (
 	"io"
 	"strings"
+	"unicode"
 
 	"github.com/moov-io/watchman/internal/norm"
 )
@@ -114,10 +115,15 @@ func normalizeIdentifier(id string) string {
 }
 
 // isEmptyIdentifier reports whether a government ID identifier has no value.
-// It removes hyphens, like normalizeIdentifier, and removes spaces. For example
-// "", "-", and " - " are empty.
+// Hyphens and ASCII spaces do not count as a value. For example "", "-", and
+// " - " are empty. It does not allocate.
 func isEmptyIdentifier(id string) bool {
-	return strings.TrimSpace(normalizeIdentifier(id)) == ""
+	for _, r := range id {
+		if r != '-' && !unicode.IsSpace(r) {
+			return false
+		}
+	}
+	return true
 }
 
 // hasNonEmptyGovernmentID reports whether the list has a government ID with an
