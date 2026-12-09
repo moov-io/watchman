@@ -20,7 +20,7 @@ func parseProbeQuery(t *testing.T, rawQuery string) search.Entity[search.Value] 
 	query, err := readSearchRequest(context.Background(), nil, q)
 	require.NoError(t, err)
 	require.NotNil(t, query.Person)
-	return search.Entity[search.Value]{Type: search.EntityPerson, Person: query.Person}.Normalize()
+	return query.Normalize()
 }
 
 // TestGovernmentIDOrder_UniqueIDBoost checks that a query with a passport and a tax ID
@@ -28,6 +28,7 @@ func parseProbeQuery(t *testing.T, rawQuery string) search.Entity[search.Value] 
 func TestGovernmentIDOrder_UniqueIDBoost(t *testing.T) {
 	index := search.Entity[search.Value]{
 		Type: search.EntityPerson,
+		Name: "IVAN PETROV",
 		Person: &search.Person{
 			Name: "IVAN PETROV",
 			GovernmentIDs: []search.GovernmentID{
@@ -56,6 +57,7 @@ func TestGovernmentIDOrder_UniqueIDBoost(t *testing.T) {
 func TestGovernmentIDOrder_TaxIDNotUnique(t *testing.T) {
 	index := search.Entity[search.Value]{
 		Type: search.EntityPerson,
+		Name: "IVAN PETROV",
 		Person: &search.Person{
 			Name: "IVAN PETROV",
 			GovernmentIDs: []search.GovernmentID{
