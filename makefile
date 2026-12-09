@@ -116,7 +116,7 @@ setup-webui:
 	go install fyne.io/tools/cmd/fyne@latest
 
 .PHONY: build build-server postal-server build-webui
-build: build-server postal-server build-webui
+build: build-webui build-server postal-server
 
 build-server:
 	go build ${GOTAGS} -ldflags "-X github.com/moov-io/watchman.Version=${VERSION}" -o ./bin/server github.com/moov-io/watchman/cmd/server

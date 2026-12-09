@@ -111,28 +111,7 @@ That `docker run` publishes only the business API (`:8084`). Do not expose Watch
 
 ### Running from source or a release binary
 
-Linux and macOS GitHub release binaries are built with [libpostal](https://github.com/openvenues/libpostal) and need `libpostal.so.1` (or `libpostal.dylib`) plus its address-parsing models (about 3GB) at runtime. Without them the binary fails at startup (`libpostal.so.1: cannot open shared object file`). To run a Linux release binary, install libpostal and its models, then start the binary. These steps use Debian or Ubuntu package names. They install libpostal in `/usr/local`.
-
-```
-sudo apt-get install -y build-essential autoconf automake libtool pkg-config git curl
-git clone https://github.com/openvenues/libpostal.git
-cd libpostal
-./bootstrap.sh
-./configure --disable-data-download
-make -j"$(nproc)"
-sudo make install
-sudo ldconfig
-cd ..
-```
-
-Then download the models. This is the same Senzing data that the Docker image uses. The download is about 1.4GB, and the models use about 3GB of disk space.
-
-```
-sudo mkdir -p /usr/local/share/libpostal
-for f in v1.2.0/parser.tar.gz v1.1.0/libpostal_data.tar.gz v1.1.0/language_classifier.tar.gz; do
-  curl -fsSL "https://public-read-libpostal-data.s3.amazonaws.com/$f" | sudo tar -xz -C /usr/local/share/libpostal
-done
-```
+Linux and macOS GitHub release binaries are built with [libpostal](https://github.com/openvenues/libpostal) and need `libpostal.so.1` (or `libpostal.dylib`) plus the libpostal address-parsing models (about 3GB) at runtime. Without them the binary fails at startup (`libpostal.so.1: cannot open shared object file`). For the install steps, see [Build from source: libpostal](https://moov-io.github.io/watchman/build-from-source/#libpostal).
 
 Start Watchman from the directory that has the binary:
 
@@ -141,7 +120,7 @@ chmod +x ./watchman-linux-amd64
 INCLUDED_LISTS=us_ofac ./watchman-linux-amd64
 ```
 
-If you install libpostal in another directory, set `LD_LIBRARY_PATH` to its `lib` directory and `LIBPOSTAL_DATA_DIR` to the models directory. On macOS, run `make install` from a clone of this repository, or use Docker.
+On a Linux ARM machine, use `watchman-linux-arm64`. On a macOS ARM machine, use `watchman-darwin-arm64`.
 
 If you do not want to install libpostal, run from source. `go run` and `go build` (without `-tags libpostal`) use [usaddress](https://github.com/moov-io/watchman/tree/master/pkg/usaddress) instead:
 
