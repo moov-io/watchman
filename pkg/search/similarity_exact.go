@@ -3,6 +3,7 @@ package search
 import (
 	"io"
 	"strings"
+	"unicode"
 
 	"github.com/moov-io/watchman/internal/norm"
 )
@@ -113,6 +114,29 @@ func normalizeIdentifier(id string) string {
 	return strings.ReplaceAll(id, "-", "")
 }
 
+// isEmptyIdentifier reports whether a government ID identifier has no value.
+// Hyphens and ASCII spaces do not count as a value. For example "", "-", and
+// " - " are empty. It does not allocate.
+func isEmptyIdentifier(id string) bool {
+	for _, r := range id {
+		if r != '-' && !unicode.IsSpace(r) {
+			return false
+		}
+	}
+	return true
+}
+
+// hasNonEmptyGovernmentID reports whether the list has a government ID with an
+// identifier. It does not allocate.
+func hasNonEmptyGovernmentID(ids []GovernmentID) bool {
+	for _, id := range ids {
+		if !isEmptyIdentifier(id.Identifier) {
+			return true
+		}
+	}
+	return false
+}
+
 // comparePersonExactIDs checks exact matches for Person-specific identifiers
 func comparePersonExactIDs(w io.Writer, query *Person, index *Person, weight float64) ScorePiece {
 	if query == nil || index == nil {
@@ -126,23 +150,32 @@ func comparePersonExactIDs(w io.Writer, query *Person, index *Person, weight flo
 	uniqueIdentity := false
 
 	// Government IDs (extremely high weight for exact matches)
-	if len(query.GovernmentIDs) > 0 && len(index.GovernmentIDs) > 0 {
+	queryIDs := query.GovernmentIDs
+	indexIDs := index.GovernmentIDs
+	if hasNonEmptyGovernmentID(queryIDs) && hasNonEmptyGovernmentID(indexIDs) {
 		fieldsCompared++
 		totalWeight += 15.0
-		for _, qID := range query.GovernmentIDs {
-			for _, iID := range index.GovernmentIDs {
-				if strings.EqualFold(string(qID.Type), string(iID.Type)) &&
+		for _, qID := range queryIDs {
+			if isEmptyIdentifier(qID.Identifier) {
+				continue
+			}
+			for _, iID := range indexIDs {
+				if isEmptyIdentifier(iID.Identifier) {
+					continue
+				}
+				if governmentIDTypeKey(qID.Type) == governmentIDTypeKey(iID.Type) &&
 					countriesEqual(qID.Country, iID.Country) &&
 					strings.EqualFold(normalizeIdentifier(qID.Identifier), normalizeIdentifier(iID.Identifier)) {
-					score += 15.0
+					score = 15.0
 					hasMatch = true
-					uniqueIdentity = isUniqueIdentityType(qID.Type)
-					goto GovIDDone // Break both loops on first match
+					// Check every exact match. A unique ID type (for example passport)
+					// gives the unique-identity boost, also when a non-unique type
+					// (for example tax-id) comes first in the query.
+					uniqueIdentity = uniqueIdentity || isUniqueIdentityType(qID.Type)
 				}
 			}
 		}
 	}
-GovIDDone:
 
 	finalScore := 0.0
 	if totalWeight > 0 {
@@ -174,24 +207,32 @@ func compareBusinessExactIDs(w io.Writer, query *Business, index *Business, weig
 	uniqueIdentity := false
 
 	// Business Registration/Tax IDs
-	if len(query.GovernmentIDs) > 0 && len(index.GovernmentIDs) > 0 {
+	queryIDs := query.GovernmentIDs
+	indexIDs := index.GovernmentIDs
+	if hasNonEmptyGovernmentID(queryIDs) && hasNonEmptyGovernmentID(indexIDs) {
 		fieldsCompared++
 		totalWeight += 15.0
-		for _, qID := range query.GovernmentIDs {
-			for _, iID := range index.GovernmentIDs {
+		for _, qID := range queryIDs {
+			if isEmptyIdentifier(qID.Identifier) {
+				continue
+			}
+			for _, iID := range indexIDs {
+				if isEmptyIdentifier(iID.Identifier) {
+					continue
+				}
 				// Exact match on all identifier fields
-				if strings.EqualFold(string(qID.Type), string(iID.Type)) &&
+				if governmentIDTypeKey(qID.Type) == governmentIDTypeKey(iID.Type) &&
 					countriesEqual(qID.Country, iID.Country) &&
 					strings.EqualFold(normalizeIdentifier(qID.Identifier), normalizeIdentifier(iID.Identifier)) {
-					score += 15.0
+					score = 15.0
 					hasMatch = true
-					uniqueIdentity = isUniqueIdentityType(qID.Type)
-					goto IdentifierDone
+					// Check every exact match. A unique ID type gives the
+					// unique-identity boost, also when a non-unique type comes first.
+					uniqueIdentity = uniqueIdentity || isUniqueIdentityType(qID.Type)
 				}
 			}
 		}
 	}
-IdentifierDone:
 
 	finalScore := 0.0
 	if totalWeight > 0 {
@@ -223,24 +264,32 @@ func compareOrgExactIDs(w io.Writer, query *Organization, index *Organization, w
 	uniqueIdentity := false
 
 	// Organization Registration/Tax IDs
-	if len(query.GovernmentIDs) > 0 && len(index.GovernmentIDs) > 0 {
+	queryIDs := query.GovernmentIDs
+	indexIDs := index.GovernmentIDs
+	if hasNonEmptyGovernmentID(queryIDs) && hasNonEmptyGovernmentID(indexIDs) {
 		fieldsCompared++
 		totalWeight += 15.0
-		for _, qID := range query.GovernmentIDs {
-			for _, iID := range index.GovernmentIDs {
+		for _, qID := range queryIDs {
+			if isEmptyIdentifier(qID.Identifier) {
+				continue
+			}
+			for _, iID := range indexIDs {
+				if isEmptyIdentifier(iID.Identifier) {
+					continue
+				}
 				// Exact match on all identifier fields
-				if strings.EqualFold(string(qID.Type), string(iID.Type)) &&
+				if governmentIDTypeKey(qID.Type) == governmentIDTypeKey(iID.Type) &&
 					countriesEqual(qID.Country, iID.Country) &&
 					strings.EqualFold(normalizeIdentifier(qID.Identifier), normalizeIdentifier(iID.Identifier)) {
-					score += 15.0
+					score = 15.0
 					hasMatch = true
-					uniqueIdentity = isUniqueIdentityType(qID.Type)
-					goto IdentifierDone
+					// Check every exact match. A unique ID type gives the
+					// unique-identity boost, also when a non-unique type comes first.
+					uniqueIdentity = uniqueIdentity || isUniqueIdentityType(qID.Type)
 				}
 			}
 		}
 	}
-IdentifierDone:
 
 	finalScore := 0.0
 	if totalWeight > 0 {
@@ -429,8 +478,11 @@ Done:
 	}
 }
 
+// isUniqueIdentityType reports whether an exact match on this government ID type
+// is a unique-identity match. The comparison ignores letter case, so "TAX-ID" and
+// "tax-id" give the same result.
 func isUniqueIdentityType(t GovernmentIDType) bool {
-	switch t {
+	switch GovernmentIDType(strings.ToLower(string(t))) {
 	case GovernmentIDTax, GovernmentIDBusinessRegisration, GovernmentIDCommercialRegistry:
 		return false
 	default:
@@ -481,31 +533,61 @@ func governmentIDsOf[T any](e Entity[T]) []GovernmentID {
 	return nil
 }
 
+// governmentIDTypeKey returns the key that groups government IDs by type for
+// conflict detection. A known type gives the same key in any letter case, so
+// "TAX-ID" and "tax-id" are the same type. Other type names keep their letter
+// case.
+func governmentIDTypeKey(t GovernmentIDType) GovernmentIDType {
+	lower := GovernmentIDType(strings.ToLower(string(t)))
+	switch lower {
+	case GovernmentIDPassport, GovernmentIDDriversLicense, GovernmentIDNational,
+		GovernmentIDTax, GovernmentIDSSN, GovernmentIDCedula, GovernmentIDCURP,
+		GovernmentIDCUIT, GovernmentIDElectoral, GovernmentIDBusinessRegisration,
+		GovernmentIDCommercialRegistry, GovernmentIDBirthCert, GovernmentIDRefugee,
+		GovernmentIDDiplomaticPass, GovernmentIDPersonalID, GovernmentIDCitizenship,
+		GovernmentIDNationality:
+		return lower
+	default:
+		return t
+	}
+}
+
+// governmentIDTypesCompatible reports whether two government ID types can refer
+// to the same kind of ID. Known types are compared without letter case. Custom
+// type names keep their letter case. An empty type is unknown, so it is
+// compatible with every type.
+func governmentIDTypesCompatible(a, b GovernmentIDType) bool {
+	if a == "" || b == "" {
+		return true
+	}
+	return governmentIDTypeKey(a) == governmentIDTypeKey(b)
+}
+
 func conflictingGovernmentIDs(queryIDs, indexIDs []GovernmentID) bool {
 	if len(queryIDs) == 0 || len(indexIDs) == 0 {
 		return false
 	}
 	indexByType := make(map[GovernmentIDType][]GovernmentID)
 	for _, id := range indexIDs {
-		if id.Type == "" || id.Identifier == "" {
+		if id.Type == "" || isEmptyIdentifier(id.Identifier) {
 			continue
 		}
-		indexByType[id.Type] = append(indexByType[id.Type], id)
+		indexByType[governmentIDTypeKey(id.Type)] = append(indexByType[governmentIDTypeKey(id.Type)], id)
 	}
 	seen := make(map[GovernmentIDType]struct{})
 	for _, qID := range queryIDs {
-		if qID.Type == "" || qID.Identifier == "" {
+		if qID.Type == "" || isEmptyIdentifier(qID.Identifier) {
 			continue
 		}
-		if _, dup := seen[qID.Type]; dup {
+		if _, dup := seen[governmentIDTypeKey(qID.Type)]; dup {
 			continue
 		}
-		iIDs := indexByType[qID.Type]
+		iIDs := indexByType[governmentIDTypeKey(qID.Type)]
 		if len(iIDs) == 0 {
 			continue
 		}
-		seen[qID.Type] = struct{}{}
-		if !sameTypeIdentifierMatch(qID.Type, queryIDs, iIDs) {
+		seen[governmentIDTypeKey(qID.Type)] = struct{}{}
+		if !sameTypeIdentifierMatch(governmentIDTypeKey(qID.Type), queryIDs, iIDs) {
 			return true
 		}
 	}
@@ -514,7 +596,7 @@ func conflictingGovernmentIDs(queryIDs, indexIDs []GovernmentID) bool {
 
 func sameTypeIdentifierMatch(idType GovernmentIDType, queryIDs, indexIDs []GovernmentID) bool {
 	for _, qID := range queryIDs {
-		if qID.Type != idType {
+		if governmentIDTypeKey(qID.Type) != idType {
 			continue
 		}
 		for _, iID := range indexIDs {
@@ -625,7 +707,7 @@ func comparePersonGovernmentIDs(query *Person, index *Person, weight float64) Sc
 	qIDs := query.GovernmentIDs
 	iIDs := index.GovernmentIDs
 
-	if len(qIDs) == 0 || len(iIDs) == 0 {
+	if !hasNonEmptyGovernmentID(qIDs) || !hasNonEmptyGovernmentID(iIDs) {
 		return ScorePiece{Score: 0, Weight: weight, FieldsCompared: 0, PieceType: "gov-ids-exact"}
 	}
 
@@ -633,21 +715,31 @@ func comparePersonGovernmentIDs(query *Person, index *Person, weight float64) Sc
 	bestMatch := idMatch{score: 0}
 
 	for _, qID := range qIDs {
+		if isEmptyIdentifier(qID.Identifier) {
+			continue
+		}
 		for _, iID := range iIDs {
+			if isEmptyIdentifier(iID.Identifier) || !governmentIDTypesCompatible(qID.Type, iID.Type) {
+				continue
+			}
 			match := compareIdentifiers(qID.Identifier, iID.Identifier, qID.Country, iID.Country)
-			if match.found {
-				match.unique = isUniqueIdentityType(qID.Type) && isUniqueIdentityType(iID.Type)
+			if !match.found {
+				continue
 			}
-			if match.found && match.score > bestMatch.score {
-				bestMatch = match
-			}
-			if bestMatch.exact {
-				goto Done
+			// Both sides must have a unique ID type. An empty type is not unique.
+			match.unique = isUniqueIdentityType(qID.Type) && isUniqueIdentityType(iID.Type)
+			// Check every match. Keep the best score, and set the unique-identity
+			// flag if one exact match has a unique ID type on both sides. So the
+			// result does not depend on the order of the IDs.
+			bestMatch.score = max(bestMatch.score, match.score)
+			bestMatch.found = true
+			if match.exact {
+				bestMatch.exact = true
+				bestMatch.unique = bestMatch.unique || match.unique
 			}
 		}
 	}
 
-Done:
 	return ScorePiece{
 		Score:          bestMatch.score,
 		Weight:         weight,
@@ -668,7 +760,7 @@ func compareBusinessGovernmentIDs(query *Business, index *Business, weight float
 	qIDs := query.GovernmentIDs
 	iIDs := index.GovernmentIDs
 
-	if len(qIDs) == 0 || len(iIDs) == 0 {
+	if !hasNonEmptyGovernmentID(qIDs) || !hasNonEmptyGovernmentID(iIDs) {
 		return ScorePiece{Score: 0, Weight: weight, FieldsCompared: 0, PieceType: "gov-ids-exact"}
 	}
 
@@ -676,22 +768,32 @@ func compareBusinessGovernmentIDs(query *Business, index *Business, weight float
 	bestMatch := idMatch{score: 0}
 
 	for _, qID := range qIDs {
+		if isEmptyIdentifier(qID.Identifier) {
+			continue
+		}
 		for _, iID := range iIDs {
+			if isEmptyIdentifier(iID.Identifier) || !governmentIDTypesCompatible(qID.Type, iID.Type) {
+				continue
+			}
 			// For business, we'll check the identifier and country, ignoring name for now
 			match := compareIdentifiers(qID.Identifier, iID.Identifier, qID.Country, iID.Country)
-			if match.found {
-				match.unique = isUniqueIdentityType(qID.Type) && isUniqueIdentityType(iID.Type)
+			if !match.found {
+				continue
 			}
-			if match.found && match.score > bestMatch.score {
-				bestMatch = match
-			}
-			if bestMatch.exact {
-				goto Done
+			// Both sides must have a unique ID type. An empty type is not unique.
+			match.unique = isUniqueIdentityType(qID.Type) && isUniqueIdentityType(iID.Type)
+			// Check every match. Keep the best score, and set the unique-identity
+			// flag if one exact match has a unique ID type on both sides. So the
+			// result does not depend on the order of the IDs.
+			bestMatch.score = max(bestMatch.score, match.score)
+			bestMatch.found = true
+			if match.exact {
+				bestMatch.exact = true
+				bestMatch.unique = bestMatch.unique || match.unique
 			}
 		}
 	}
 
-Done:
 	return ScorePiece{
 		Score:          bestMatch.score,
 		Weight:         weight,
@@ -712,7 +814,7 @@ func compareOrgGovernmentIDs(query *Organization, index *Organization, weight fl
 	qIDs := query.GovernmentIDs
 	iIDs := index.GovernmentIDs
 
-	if len(qIDs) == 0 || len(iIDs) == 0 {
+	if !hasNonEmptyGovernmentID(qIDs) || !hasNonEmptyGovernmentID(iIDs) {
 		return ScorePiece{Score: 0, Weight: weight, FieldsCompared: 0, PieceType: "gov-ids-exact"}
 	}
 
@@ -720,22 +822,32 @@ func compareOrgGovernmentIDs(query *Organization, index *Organization, weight fl
 	bestMatch := idMatch{score: 0}
 
 	for _, qID := range qIDs {
+		if isEmptyIdentifier(qID.Identifier) {
+			continue
+		}
 		for _, iID := range iIDs {
+			if isEmptyIdentifier(iID.Identifier) || !governmentIDTypesCompatible(qID.Type, iID.Type) {
+				continue
+			}
 			// For orgs, we'll check the identifier and country, ignoring name for now
 			match := compareIdentifiers(qID.Identifier, iID.Identifier, qID.Country, iID.Country)
-			if match.found {
-				match.unique = isUniqueIdentityType(qID.Type) && isUniqueIdentityType(iID.Type)
+			if !match.found {
+				continue
 			}
-			if match.found && match.score > bestMatch.score {
-				bestMatch = match
-			}
-			if bestMatch.exact {
-				goto Done
+			// Both sides must have a unique ID type. An empty type is not unique.
+			match.unique = isUniqueIdentityType(qID.Type) && isUniqueIdentityType(iID.Type)
+			// Check every match. Keep the best score, and set the unique-identity
+			// flag if one exact match has a unique ID type on both sides. So the
+			// result does not depend on the order of the IDs.
+			bestMatch.score = max(bestMatch.score, match.score)
+			bestMatch.found = true
+			if match.exact {
+				bestMatch.exact = true
+				bestMatch.unique = bestMatch.unique || match.unique
 			}
 		}
 	}
 
-Done:
 	return ScorePiece{
 		Score:          bestMatch.score,
 		Weight:         weight,

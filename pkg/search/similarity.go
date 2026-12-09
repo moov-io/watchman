@@ -591,7 +591,7 @@ func countPersonFields(p *Person) int {
 	if len(p.Titles) > 0 {
 		count++
 	}
-	if len(p.GovernmentIDs) > 0 {
+	if hasNonEmptyGovernmentID(p.GovernmentIDs) {
 		count++
 	}
 
@@ -613,7 +613,7 @@ func countBusinessFields(b *Business) int {
 	if b.Created != nil {
 		count++
 	}
-	if len(b.GovernmentIDs) > 0 {
+	if hasNonEmptyGovernmentID(b.GovernmentIDs) {
 		count++
 	}
 
@@ -635,7 +635,7 @@ func countOrganizationFields(o *Organization) int {
 	if o.Created != nil {
 		count++
 	}
-	if len(o.GovernmentIDs) > 0 {
+	if hasNonEmptyGovernmentID(o.GovernmentIDs) {
 		count++
 	}
 
