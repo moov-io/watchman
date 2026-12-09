@@ -11,6 +11,8 @@
   items:
     - name: Docker
       link: /usage-docker/
+    - name: Build from source
+      link: /build-from-source/
     - name: Search options
       link: /search/
     - name: Configuration
