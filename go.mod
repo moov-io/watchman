@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	fyne.io/fyne/v2 v2.8.4
-	github.com/OpenRouterTeam/go-sdk v0.9.201
+	github.com/OpenRouterTeam/go-sdk v0.9.202
 	github.com/PhonoGrams/beider_morse v0.1.0
 	github.com/PhonoGrams/double_metaphone v0.1.0
 	github.com/PhonoGrams/editex v0.1.0
