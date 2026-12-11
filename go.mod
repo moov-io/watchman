@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	fyne.io/fyne/v2 v2.8.4
-	github.com/OpenRouterTeam/go-sdk v0.9.202
+	github.com/OpenRouterTeam/go-sdk v0.9.204
 	github.com/PhonoGrams/beider_morse v0.1.0
 	github.com/PhonoGrams/double_metaphone v0.1.0
 	github.com/PhonoGrams/editex v0.1.0
@@ -33,7 +33,7 @@ require (
 	github.com/prometheus/client_golang v1.25.0
 	github.com/prometheus/client_model v0.6.3
 	github.com/stretchr/testify v1.12.1
-	github.com/urfave/cli/v3 v3.14.0
+	github.com/urfave/cli/v3 v3.15.0
 	github.com/vmihailenco/msgpack/v5 v5.4.1
 	github.com/xrash/smetrics v0.0.0-20261013231157-39c47d93efba
 	go.opentelemetry.io/otel v1.48.0
