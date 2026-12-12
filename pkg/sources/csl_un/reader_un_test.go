@@ -170,3 +170,51 @@ func TestReader_Read_IndividualAliases(t *testing.T) {
 	require.Len(t, inds[0].Aliases, 1)
 	require.Equal(t, "Janet Roe", inds[0].Aliases[0].Name)
 }
+
+func TestReader_AddressFields(t *testing.T) {
+	fd, err := os.Open(filepath.Join("..", "..", "..", "test", "testdata", "UN_consolidated.xml"))
+	require.NoError(t, err)
+	t.Cleanup(func() { fd.Close() })
+
+	addresses := make(map[string][]search.Address)
+	err = NewReader(fd).Read(
+		func(p UNIndividual) {
+			e := p.ToEntity()
+			addresses[e.SourceID] = e.Addresses
+		},
+		func(e UNEntity) {
+			ent := e.ToEntity()
+			addresses[ent.SourceID] = ent.Addresses
+		},
+	)
+	require.NoError(t, err)
+
+	expected := []struct {
+		sourceID string
+		want     []search.Address
+	}{
+		{"UN-112030", []search.Address{
+			{Line1: "Bunatwiete 23", City: "Hamburg", PostalCode: "21073", Country: "Germany"},
+		}},
+		{"UN-112483", []search.Address{
+			{Line1: "Number 4, Via Europa", City: "Paderno Ponchielli", State: "Cremona", Country: "Italy"},
+		}},
+		{"UN-113439", []search.Address{
+			{Line1: "Taman Bukit Ampang", State: "State of Selangor", Country: "Malaysia"},
+			{Country: "Malaysia"},
+		}},
+		{"UN-6908129", []search.Address{
+			{City: "Bludan", Country: "Syrian Arab Republic"},
+			{Line1: "Mutanabi Area, Al Monsur", City: " Baghdad", State: "Baghdad", Country: "Iraq"},
+		}},
+		// entities
+		{"UN-6908029", []search.Address{
+			{Line1: "Plot 55A, Upper Kololo Terrace", City: "Kampala", Country: "Uganda"},
+		}},
+	}
+	for _, tc := range expected {
+		t.Run(tc.sourceID, func(t *testing.T) {
+			require.Equal(t, tc.want, addresses[tc.sourceID])
+		})
+	}
+}
