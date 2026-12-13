@@ -246,3 +246,149 @@ func TestMerge__GovernmentIDsFromDifferentCountries(t *testing.T) {
 	// same passport number, issued by two countries: both are kept
 	require.Len(t, merged[0].Person.GovernmentIDs, 2)
 }
+
+func TestMerge__PreservesTypedSubstructsWhenOtherNil(t *testing.T) {
+	t.Run("person", func(t *testing.T) {
+		withDetails := search.Entity[search.Value]{
+			Name:     "John Doe",
+			Type:     search.EntityPerson,
+			Source:   search.SourceUSOFAC,
+			SourceID: "p-1",
+			Person: &search.Person{
+				Name:   "John Doe",
+				Gender: search.GenderMale,
+				GovernmentIDs: []search.GovernmentID{
+					{Type: search.GovernmentIDPassport, Country: "US", Identifier: "A1234567"},
+				},
+			},
+		}
+		addrOnly := search.Entity[search.Value]{
+			Name:      "John Doe",
+			Type:      search.EntityPerson,
+			Source:    search.SourceUSOFAC,
+			SourceID:  "p-1",
+			Addresses: []search.Address{{Line1: "123 Main St", Country: "US"}},
+		}
+
+		for _, pair := range [][]search.Entity[search.Value]{{withDetails, addrOnly}, {addrOnly, withDetails}} {
+			merged := search.Merge(pair)
+			require.Len(t, merged, 1)
+			require.NotNil(t, merged[0].Person)
+			require.Equal(t, search.GenderMale, merged[0].Person.Gender)
+			require.Len(t, merged[0].Person.GovernmentIDs, 1)
+			require.Len(t, merged[0].Addresses, 1)
+		}
+	})
+
+	t.Run("business", func(t *testing.T) {
+		withDetails := search.Entity[search.Value]{
+			Name:     "Acme Corp",
+			Type:     search.EntityBusiness,
+			Source:   search.SourceUSOFAC,
+			SourceID: "b-1",
+			Business: &search.Business{
+				Name: "Acme Corp",
+				GovernmentIDs: []search.GovernmentID{
+					{Type: search.GovernmentIDTax, Country: "US", Identifier: "12-3456789"},
+				},
+			},
+		}
+		addrOnly := search.Entity[search.Value]{
+			Name:      "Acme Corp",
+			Type:      search.EntityBusiness,
+			Source:    search.SourceUSOFAC,
+			SourceID:  "b-1",
+			Addresses: []search.Address{{Line1: "100 Market St", Country: "US"}},
+		}
+
+		merged := search.Merge([]search.Entity[search.Value]{withDetails, addrOnly})
+		require.Len(t, merged, 1)
+		require.NotNil(t, merged[0].Business)
+		require.Len(t, merged[0].Business.GovernmentIDs, 1)
+		require.Len(t, merged[0].Addresses, 1)
+	})
+
+	t.Run("organization", func(t *testing.T) {
+		withDetails := search.Entity[search.Value]{
+			Name:     "Org One",
+			Type:     search.EntityOrganization,
+			Source:   search.SourceUSOFAC,
+			SourceID: "o-1",
+			Organization: &search.Organization{
+				Name: "Org One",
+				GovernmentIDs: []search.GovernmentID{
+					{Type: search.GovernmentIDBusinessRegisration, Country: "GB", Identifier: "REG-99"},
+				},
+			},
+		}
+		addrOnly := search.Entity[search.Value]{
+			Name:      "Org One",
+			Type:      search.EntityOrganization,
+			Source:    search.SourceUSOFAC,
+			SourceID:  "o-1",
+			Addresses: []search.Address{{Line1: "10 Downing St", Country: "GB"}},
+		}
+
+		merged := search.Merge([]search.Entity[search.Value]{withDetails, addrOnly})
+		require.Len(t, merged, 1)
+		require.NotNil(t, merged[0].Organization)
+		require.Len(t, merged[0].Organization.GovernmentIDs, 1)
+		require.Len(t, merged[0].Addresses, 1)
+	})
+
+	t.Run("aircraft", func(t *testing.T) {
+		withDetails := search.Entity[search.Value]{
+			Name:     "Tail 123",
+			Type:     search.EntityAircraft,
+			Source:   search.SourceUSOFAC,
+			SourceID: "a-1",
+			Aircraft: &search.Aircraft{
+				Name:         "Tail 123",
+				ICAOCode:     "A1B2C3",
+				SerialNumber: "SN-42",
+			},
+		}
+		contactOnly := search.Entity[search.Value]{
+			Name:     "Tail 123",
+			Type:     search.EntityAircraft,
+			Source:   search.SourceUSOFAC,
+			SourceID: "a-1",
+			Contact:  search.ContactInfo{Websites: []string{"https://example.com"}},
+		}
+
+		merged := search.Merge([]search.Entity[search.Value]{withDetails, contactOnly})
+		require.Len(t, merged, 1)
+		require.NotNil(t, merged[0].Aircraft)
+		require.Equal(t, "A1B2C3", merged[0].Aircraft.ICAOCode)
+		require.Equal(t, "SN-42", merged[0].Aircraft.SerialNumber)
+		require.Len(t, merged[0].Contact.Websites, 1)
+	})
+
+	t.Run("vessel", func(t *testing.T) {
+		withDetails := search.Entity[search.Value]{
+			Name:     "MV Horizon",
+			Type:     search.EntityVessel,
+			Source:   search.SourceUSOFAC,
+			SourceID: "v-1",
+			Vessel: &search.Vessel{
+				Name:      "MV Horizon",
+				IMONumber: "9000001",
+				Flag:      "PA",
+			},
+		}
+		contactOnly := search.Entity[search.Value]{
+			Name:     "MV Horizon",
+			Type:     search.EntityVessel,
+			Source:   search.SourceUSOFAC,
+			SourceID: "v-1",
+			Contact:  search.ContactInfo{PhoneNumbers: []string{"+15551234567"}},
+		}
+
+		merged := search.Merge([]search.Entity[search.Value]{withDetails, contactOnly})
+		require.Len(t, merged, 1)
+		require.NotNil(t, merged[0].Vessel)
+		require.Equal(t, "9000001", merged[0].Vessel.IMONumber)
+		require.Equal(t, "PA", merged[0].Vessel.Flag)
+		require.Len(t, merged[0].Contact.PhoneNumbers, 1)
+	})
+}
