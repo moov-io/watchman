@@ -2,24 +2,84 @@ package download_test
 
 import (
 	"context"
+	"encoding/csv"
+	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/moov-io/base/log"
 	"github.com/moov-io/watchman/internal/download"
 	"github.com/moov-io/watchman/pkg/search"
+	"github.com/moov-io/watchman/pkg/sources/csl_uk"
 
 	"github.com/stretchr/testify/require"
 )
 
+func stageUKCSLTestData(t *testing.T) string {
+	t.Helper()
+
+	dir := t.TempDir()
+	f, err := os.Create(filepath.Join(dir, "UK_Sanctions_List.csv"))
+	require.NoError(t, err)
+	defer f.Close()
+
+	_, err = f.WriteString("Report Date: 13-Feb-2026\n")
+	require.NoError(t, err)
+
+	w := csv.NewWriter(f)
+	header := make([]string, csl_uk.UKSL_HullIDNumberIdx+1)
+	header[csl_uk.UKSL_LastUpdatedIdx] = "Last Updated"
+	header[csl_uk.UKSL_UniqueIDIdx] = "Unique ID"
+	header[csl_uk.UKSL_Name6Idx] = "Name 6"
+	header[csl_uk.UKSL_NameTypeIdx] = "Name type"
+	header[csl_uk.UKSL_EntityTypeIdx] = "Designation Type"
+	header[csl_uk.UKSL_AddressLine1Idx] = "Address Line 1"
+	header[csl_uk.UKSL_AddressCountryIdx] = "Address Country"
+	header[csl_uk.UKSL_IMONumberIdx] = "IMO number"
+	require.NoError(t, w.Write(header))
+
+	writeEntity := func(id, entityType, name, alias, addr, country, imo string) {
+		for _, n := range []struct {
+			val      string
+			nameType string
+		}{
+			{name, "Primary Name"},
+			{alias, "Alias"},
+		} {
+			row := make([]string, csl_uk.UKSL_HullIDNumberIdx+1)
+			row[csl_uk.UKSL_LastUpdatedIdx] = "12/01/2022"
+			row[csl_uk.UKSL_UniqueIDIdx] = id
+			row[csl_uk.UKSL_Name6Idx] = n.val
+			row[csl_uk.UKSL_NameTypeIdx] = n.nameType
+			row[csl_uk.UKSL_EntityTypeIdx] = entityType
+			row[csl_uk.UKSL_AddressLine1Idx] = addr
+			row[csl_uk.UKSL_AddressCountryIdx] = country
+			row[csl_uk.UKSL_IMONumberIdx] = imo
+			require.NoError(t, w.Write(row))
+		}
+	}
+
+	for i := 1; i <= 50; i++ {
+		writeEntity(fmt.Sprintf("IND%04d", i), "Individual", fmt.Sprintf("Person %d", i), fmt.Sprintf("Alias Person %d", i), "10 Downing St", "United Kingdom", "")
+		writeEntity(fmt.Sprintf("ENT%04d", i), "Entity", fmt.Sprintf("Company %d", i), fmt.Sprintf("Alias Company %d", i), "100 Main St", "United Kingdom", "")
+	}
+	for i := 1; i <= 5; i++ {
+		writeEntity(fmt.Sprintf("SHP%04d", i), "Ship", fmt.Sprintf("Vessel %d", i), fmt.Sprintf("Alias Vessel %d", i), "", "", fmt.Sprintf("900000%d", i))
+	}
+
+	w.Flush()
+	require.NoError(t, w.Error())
+	return dir
+}
+
 func TestDownloader_RefreshAll_UKCSL(t *testing.T) {
-	// Skip HTML index parsing by providing a placeholder URL
-	// The actual file will be loaded from InitialDataDirectory
-	t.Setenv("UK_SANCTIONS_LIST_URL", "https://example.com/UK_Sanctions_List.ods")
+	// Skip remote download by serving local CSV testdata via InitialDataDirectory
+	t.Setenv("UK_SANCTIONS_LIST_URL", "https://example.com/UK_Sanctions_List.csv")
 
 	logger := log.NewTestLogger()
 	conf := download.Config{
-		InitialDataDirectory: filepath.Join("..", "..", "test", "testdata"),
+		InitialDataDirectory: stageUKCSLTestData(t),
 		ErrorOnEmptyList:     true,
 		IncludedLists: []search.SourceList{
 			search.SourceUKCSL,
@@ -94,12 +154,12 @@ func TestDownloader_RefreshAll_UKCSL(t *testing.T) {
 }
 
 func TestDownloader_RefreshAll_UKCSL_EntityDetails(t *testing.T) {
-	// Skip HTML index parsing by providing a placeholder URL
-	t.Setenv("UK_SANCTIONS_LIST_URL", "https://example.com/UK_Sanctions_List.ods")
+	// Skip remote download by serving local CSV testdata via InitialDataDirectory
+	t.Setenv("UK_SANCTIONS_LIST_URL", "https://example.com/UK_Sanctions_List.csv")
 
 	logger := log.NewTestLogger()
 	conf := download.Config{
-		InitialDataDirectory: filepath.Join("..", "..", "test", "testdata"),
+		InitialDataDirectory: stageUKCSLTestData(t),
 		ErrorOnEmptyList:     true,
 		IncludedLists: []search.SourceList{
 			search.SourceUKCSL,

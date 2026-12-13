@@ -7,6 +7,8 @@ package csl_uk
 import (
 	"context"
 	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -50,5 +52,38 @@ func TestUKSanctionsListDownload_initialDir(t *testing.T) {
 		} else {
 			t.Fatalf("unknown file: %v", file)
 		}
+	}
+}
+
+func TestUKSanctionsListDownload_envOverride(t *testing.T) {
+	const wantBody = "uk-csl-test-body"
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, wantBody)
+	}))
+	defer srv.Close()
+
+	t.Setenv("UK_SANCTIONS_LIST_URL", srv.URL+"/UK_Sanctions_List.csv")
+
+	files, err := DownloadSanctionsList(context.Background(), log.NewNopLogger(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) != 1 {
+		t.Fatalf("expected 1 file, got %d", len(files))
+	}
+
+	fd, ok := files["UK_Sanctions_List.csv"]
+	if !ok {
+		t.Fatalf("expected UK_Sanctions_List.csv in %v", files)
+	}
+	defer fd.Close()
+
+	got, err := io.ReadAll(fd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != wantBody {
+		t.Fatalf("expected %q, got %q", wantBody, string(got))
 	}
 }
