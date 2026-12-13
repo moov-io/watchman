@@ -2,7 +2,6 @@ package index
 
 import (
 	"slices"
-	"strings"
 
 	"github.com/moov-io/watchman/internal/tfidf"
 	"github.com/moov-io/watchman/pkg/search"
@@ -210,12 +209,11 @@ func distinctiveQueryTokens(hitting []tokenPostings, partN float64) [][]int {
 }
 
 func cryptoKey(currency, address string) string {
-	currency = strings.ToUpper(strings.TrimSpace(currency))
-	address = strings.TrimSpace(address)
-	if currency == "" || address == "" {
-		return ""
-	}
-	return currency + ":" + address
+    normCurrency, normAddress := search.NormalizeCryptoAddress(currency, address)
+    if normCurrency == "" || normAddress == "" {
+        return ""
+    }
+    return normCurrency + ":" + normAddress
 }
 
 // partitionIndices returns entity indices for the given source and type filters.

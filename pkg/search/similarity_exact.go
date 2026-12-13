@@ -439,31 +439,32 @@ func compareExactCryptoAddresses[Q any, I any](w io.Writer, query Entity[Q], ind
 
 	fieldsCompared++
 
-	// First try exact matches (both currency and address)
-	for q := range query.CryptoAddresses {
-		if query.CryptoAddresses[q].Address == "" {
-			continue // Skip empty addresses
-		}
+    // First try exact matches (both currency and address)
+    for q := range query.CryptoAddresses {
+        qCurrency, qAddr := NormalizeCryptoAddress(query.CryptoAddresses[q].Currency, query.CryptoAddresses[q].Address)
+        if qAddr == "" {
+            continue // Skip empty addresses
+        }
 
-		for i := range index.CryptoAddresses {
-			// both have currency specified - need both to match
-			if query.CryptoAddresses[q].Currency != "" && index.CryptoAddresses[i].Currency != "" {
-				// Check currency
-				if strings.EqualFold(query.CryptoAddresses[q].Currency, index.CryptoAddresses[i].Currency) {
-					goto checkAddresses
-				} else {
-					continue
-				}
-			}
-			// Check addresses
-		checkAddresses:
-			if strings.EqualFold(query.CryptoAddresses[q].Address, index.CryptoAddresses[i].Address) {
-				score = 1.0
-				hasMatch = true
-				goto Done
-			}
-		}
-	}
+        for i := range index.CryptoAddresses {
+            iCurrency, iAddr := NormalizeCryptoAddress(index.CryptoAddresses[i].Currency, index.CryptoAddresses[i].Address)
+            if iAddr == "" {
+                continue
+            }
+
+            // both have currency specified - need both to match
+            if qCurrency != "" && iCurrency != "" && qCurrency != iCurrency {
+                continue
+            }
+
+            // Check addresses
+            if qAddr == iAddr {
+                score = 1.0
+                hasMatch = true
+                goto Done
+            }
+        }
+    }
 
 Done:
 	return ScorePiece{
