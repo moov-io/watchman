@@ -947,22 +947,58 @@ func BenchmarkSelectCandidates(b *testing.B) {
 }
 
 func TestCryptoKey(t *testing.T) {
-    // EIP-55 mixed-case and lowercase must produce identical index keys
-    require.Equal(t,
-        cryptoKey("ETH", "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"),
-        cryptoKey("eth", "0x098b716b8aaf21512996dc57eb0615e2383e2f96"),
-    )
+	// EIP-55 mixed-case and lowercase must produce identical index keys
+	require.Equal(t,
+		cryptoKey("ETH", "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"),
+		cryptoKey("eth", "0x098b716b8aaf21512996dc57eb0615e2383e2f96"),
+	)
 
-    // BTC and XBT with Bech32 case differences must produce identical index keys
-    require.Equal(t,
-        cryptoKey("XBT", "bc1qvhnfknw852ephxyc5hm4q520zmvf9maphetc9z"),
-        cryptoKey("BTC", "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"),
-    )
+	// BTC and XBT with Bech32 case differences must produce identical index keys
+	require.Equal(t,
+		cryptoKey("XBT", "bc1qvhnfknw852ephxyc5hm4q520zmvf9maphetc9z"),
+		cryptoKey("BTC", "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"),
+	)
 
-    // Base58 addresses must remain case-sensitive in the index
-    require.NotEqual(t,
-        cryptoKey("TRX", "TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"),
-        cryptoKey("TRX", "tnpeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"),
-    )
+	// Base58 addresses must remain case-sensitive in the index
+	require.NotEqual(t,
+		cryptoKey("TRX", "TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"),
+		cryptoKey("TRX", "tnpeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"),
+	)
 }
 
+func TestSelectCandidates_CryptoAddressWithoutCurrency(t *testing.T) {
+	entities := []search.Entity[search.Value]{
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "1",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "ETH", Address: "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"},
+			},
+		},
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "2",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "XBT", Address: "bc1qvhnfknw852ephxyc5hm4q520zmvf9maphetc9z"},
+			},
+		},
+	}
+
+	c := buildCorpus(entities, nil)
+
+	// Query has one normalized address with currency and a second address without currency.
+	// Both matching entities must remain in the candidate set on the fast path.
+	query := search.Entity[search.Value]{
+		Source: search.SourceUSOFAC,
+		Type:   search.EntityPerson,
+		CryptoAddresses: []search.CryptoAddress{
+			{Currency: "eth", Address: "0x098b716b8aaf21512996dc57eb0615e2383e2f96"},
+			{Currency: "", Address: "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"},
+		},
+	}
+
+	got := c.selectCandidates(query, CandidateOpts{})
+	require.Len(t, got.Entities, 2)
+}

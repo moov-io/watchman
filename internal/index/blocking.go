@@ -32,6 +32,14 @@ func (c *corpus) lookupBlockKey(key string, partition []int) []int {
 func (c *corpus) cryptoHits(query search.Entity[search.Value], partition []int) []int {
 	var hits []int
 	for _, addr := range query.CryptoAddresses {
+		if strings.TrimSpace(addr.Currency) == "" {
+			addrKey := cryptoAddressKey("", addr.Address)
+			if addrKey == "" {
+				continue
+			}
+			hits = append(hits, intersectSorted(c.cryptoAddrKeys[addrKey], partition)...)
+			continue
+		}
 		key := cryptoKey(addr.Currency, addr.Address)
 		if key == "" {
 			continue

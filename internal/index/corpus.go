@@ -25,7 +25,8 @@ type corpus struct {
 	exactNames map[string][]int
 
 	// cryptoKeys maps "CURRENCY:address" (upper currency) -> entity indices.
-	cryptoKeys map[string][]int
+	cryptoKeys     map[string][]int
+	cryptoAddrKeys map[string][]int
 
 	// blockKeys maps PII-safe composite blocking keys and their segment
 	// prefixes (see internal/linksim) to entity indices.
@@ -50,14 +51,15 @@ type corpus struct {
 // It also attaches precomputed TF-IDF term weights onto each entity's PreparedFields.
 func buildCorpus(entities []search.Entity[search.Value], tfidfIndex *tfidf.Index) *corpus {
 	c := &corpus{
-		entities:     entities,
-		tfidf:        tfidfIndex,
-		bySourceType: make(map[string]map[string][]int),
-		nameTokens:   make(map[string][]int),
-		exactNames:   make(map[string][]int),
-		cryptoKeys:   make(map[string][]int),
-		blockKeys:    make(map[string][]int),
-		domainKeys:   make(map[string][]int),
+		entities:       entities,
+		tfidf:          tfidfIndex,
+		bySourceType:   make(map[string]map[string][]int),
+		nameTokens:     make(map[string][]int),
+		exactNames:     make(map[string][]int),
+		cryptoKeys:     make(map[string][]int),
+		cryptoAddrKeys: make(map[string][]int),
+		blockKeys:      make(map[string][]int),
+		domainKeys:     make(map[string][]int),
 	}
 
 	tfidfEnabled := tfidfIndex != nil && tfidfIndex.Enabled()
@@ -131,6 +133,10 @@ func buildCorpus(entities []search.Entity[search.Value], tfidfIndex *tfidf.Index
 			if key != "" {
 				c.cryptoKeys[key] = append(c.cryptoKeys[key], i)
 			}
+			addrKey := cryptoAddressKey(addr.Currency, addr.Address)
+			if addrKey != "" {
+				c.cryptoAddrKeys[addrKey] = append(c.cryptoAddrKeys[addrKey], i)
+			}
 		}
 
 		c.indexBlockingKeys(*e, i)
@@ -148,7 +154,10 @@ func buildCorpus(entities []search.Entity[search.Value], tfidfIndex *tfidf.Index
 		slices.Sort(idxs)
 		c.domainKeys[key] = slices.Compact(idxs)
 	}
-
+	for key, idxs := range c.cryptoAddrKeys {
+		slices.Sort(idxs)
+		c.cryptoAddrKeys[key] = slices.Compact(idxs)
+	}
 	return c
 }
 
@@ -209,11 +218,16 @@ func distinctiveQueryTokens(hitting []tokenPostings, partN float64) [][]int {
 }
 
 func cryptoKey(currency, address string) string {
-    normCurrency, normAddress := search.NormalizeCryptoAddress(currency, address)
-    if normCurrency == "" || normAddress == "" {
-        return ""
-    }
-    return normCurrency + ":" + normAddress
+	normCurrency, normAddress := search.NormalizeCryptoAddress(currency, address)
+	if normCurrency == "" || normAddress == "" {
+		return ""
+	}
+	return normCurrency + ":" + normAddress
+}
+
+func cryptoAddressKey(currency, address string) string {
+	_, normAddress := search.NormalizeCryptoAddress(currency, address)
+	return normAddress
 }
 
 // partitionIndices returns entity indices for the given source and type filters.
