@@ -135,8 +135,11 @@ func (p UNIndividual) ToEntity() search.Entity[search.Value] {
 	// Map Addresses
 	for _, addr := range p.Addresses {
 		entity.Addresses = append(entity.Addresses, search.Address{
-			City:    addr.City,
-			Country: addr.Country,
+			Line1:      strings.TrimSpace(addr.Street),
+			City:       addr.City,
+			PostalCode: strings.TrimSpace(addr.ZipCode),
+			State:      strings.TrimSpace(addr.StateProvince),
+			Country:    addr.Country,
 		})
 	}
 
@@ -230,8 +233,11 @@ func (e UNEntity) ToEntity() search.Entity[search.Value] {
 	// Map Addresses
 	for _, addr := range e.Addresses {
 		entity.Addresses = append(entity.Addresses, search.Address{
-			City:    addr.City,
-			Country: addr.Country,
+			Line1:      strings.TrimSpace(addr.Street),
+			City:       addr.City,
+			PostalCode: strings.TrimSpace(addr.ZipCode),
+			State:      strings.TrimSpace(addr.StateProvince),
+			Country:    addr.Country,
 		})
 		if addr.Note != "" {
 			ci := parseContactInfo(addr.Note)

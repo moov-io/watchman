@@ -61,6 +61,7 @@ type Address struct {
 	Street        string `xml:"STREET"`
 	City          string `xml:"CITY"`
 	StateProvince string `xml:"STATE_PROVINCE"`
+	ZipCode       string `xml:"ZIP_CODE"`
 	Country       string `xml:"COUNTRY"`
 	Note          string `xml:"NOTE"`
 }
