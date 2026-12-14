@@ -523,16 +523,36 @@ func conflictingSwiftBICs(query, index []string) bool {
 }
 
 func governmentIDsOf[T any](e Entity[T]) []GovernmentID {
-	if e.Person != nil && len(e.Person.GovernmentIDs) > 0 {
-		return e.Person.GovernmentIDs
+	switch canonicalEntityType(e.Type) {
+	case EntityPerson:
+		if e.Person != nil {
+			return e.Person.GovernmentIDs
+		}
+		return nil
+	case EntityBusiness:
+		if e.Business != nil {
+			return e.Business.GovernmentIDs
+		}
+		return nil
+	case EntityOrganization:
+		if e.Organization != nil {
+			return e.Organization.GovernmentIDs
+		}
+		return nil
+	case EntityAircraft, EntityVessel:
+		return nil
+	default:
+		if e.Person != nil && len(e.Person.GovernmentIDs) > 0 {
+			return e.Person.GovernmentIDs
+		}
+		if e.Business != nil && len(e.Business.GovernmentIDs) > 0 {
+			return e.Business.GovernmentIDs
+		}
+		if e.Organization != nil && len(e.Organization.GovernmentIDs) > 0 {
+			return e.Organization.GovernmentIDs
+		}
+		return nil
 	}
-	if e.Business != nil && len(e.Business.GovernmentIDs) > 0 {
-		return e.Business.GovernmentIDs
-	}
-	if e.Organization != nil && len(e.Organization.GovernmentIDs) > 0 {
-		return e.Organization.GovernmentIDs
-	}
-	return nil
 }
 
 // governmentIDTypeKey returns the key that groups government IDs by type for

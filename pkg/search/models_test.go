@@ -388,3 +388,48 @@ func TestEntity_Normalize(t *testing.T) {
 		})
 	}
 }
+
+func TestEntity_Normalize_DropsOffTypeAndKeepsTypedAliases(t *testing.T) {
+	got := Entity[Value]{
+		Name:     "Jane Doe",
+		Type:     EntityPerson,
+		Source:   SourceList("csv_ingest"),
+		SourceID: "mixed-1",
+		Person: &Person{
+			Name:     "Jane Doe",
+			AltNames: []string{"Jane Alias"},
+		},
+		Business: &Business{
+			Name:     "Jane Doe",
+			AltNames: []string{"Acme Alias"},
+			GovernmentIDs: []GovernmentID{
+				{Type: GovernmentIDTax, Country: "US", Identifier: "12-3456789"},
+			},
+		},
+	}.Normalize()
+
+	require.NotNil(t, got.Person)
+	require.Nil(t, got.Business)
+	require.Equal(t, []string{"jane alias"}, got.PreparedFields.AltNames)
+	require.Equal(t, []string{"Jane Alias"}, originalAltNames(got))
+	require.Empty(t, governmentIDsOf(got))
+}
+
+func TestEntity_Normalize_CanonicalizesTypeCase(t *testing.T) {
+	got := Entity[Value]{
+		Name: "Jane Doe",
+		Type: " Person ",
+		Person: &Person{
+			Name:     "Jane Doe",
+			AltNames: []string{"Jane Alias"},
+		},
+		Business: &Business{
+			AltNames: []string{"Acme Alias"},
+		},
+	}.Normalize()
+
+	require.Equal(t, EntityPerson, got.Type)
+	require.NotNil(t, got.Person)
+	require.Nil(t, got.Business)
+	require.Equal(t, []string{"jane alias"}, got.PreparedFields.AltNames)
+}

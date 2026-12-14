@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestOriginalAltNamesCombinesAllTypes(t *testing.T) {
+func TestOriginalAltNamesCombinesAllTypesWhenUntyped(t *testing.T) {
 	t.Parallel()
 
 	e := Entity[Value]{
@@ -14,6 +14,17 @@ func TestOriginalAltNamesCombinesAllTypes(t *testing.T) {
 		Vessel: &Vessel{AltNames: []string{"from-vessel"}},
 	}
 	require.Equal(t, []string{"from-person", "from-vessel"}, originalAltNames(e))
+}
+
+func TestOriginalAltNamesFollowsEntityType(t *testing.T) {
+	t.Parallel()
+
+	e := Entity[Value]{
+		Type:   EntityPerson,
+		Person: &Person{AltNames: []string{"from-person"}},
+		Vessel: &Vessel{AltNames: []string{"from-vessel"}},
+	}
+	require.Equal(t, []string{"from-person"}, originalAltNames(e))
 }
 
 func TestOriginalAltNamesAlignsWithPreparedAltNames(t *testing.T) {
@@ -26,9 +37,10 @@ func TestOriginalAltNamesAlignsWithPreparedAltNames(t *testing.T) {
 	}.Normalize()
 
 	orig := originalAltNames(e)
-	require.Equal(t, []string{"Unrelated Alias", "Jane Alias", "Acme Alias"}, orig)
+	require.Equal(t, []string{"Unrelated Alias"}, orig)
 	require.Equal(t, len(orig), len(e.PreparedFields.AltNames))
-	require.Equal(t, prepareEntityName("Jane Alias", EntityPerson), e.PreparedFields.AltNames[1])
+	require.Equal(t, prepareEntityName("Unrelated Alias", EntityPerson), e.PreparedFields.AltNames[0])
+	require.Nil(t, e.Business)
 }
 
 func TestScoreTrail_CoverageReasonsOnlyWhenCollecting(t *testing.T) {

@@ -315,29 +315,18 @@ type PreparedAddress struct {
 }
 
 func (e Entity[T]) Normalize() Entity[T] {
+	// Type is the screening identity. Drop off-type sub-structs so prepared
+	// aliases, JSON, and older binaries that last-write AltNames do not see
+	// a co-present Business/Person/etc. block. Known type names are
+	// lowercased so "Person" matches EntityPerson.
+	e = clearOffTypeDetails(e)
+
 	// Name
 	e.PreparedFields.Name = prepareEntityName(e.Name, e.Type)
 	e.PreparedFields.NameFields = removeStopwords(e.PreparedFields.Name)
 	extraFormer := prepare.ExNames(e.Name)
 
-	// Entity Type
-	var rawAltNames []string
-	if e.Person != nil {
-		rawAltNames = append(rawAltNames, e.Person.AltNames...)
-	}
-	if e.Business != nil {
-		rawAltNames = append(rawAltNames, e.Business.AltNames...)
-	}
-	if e.Organization != nil {
-		rawAltNames = append(rawAltNames, e.Organization.AltNames...)
-	}
-	if e.Aircraft != nil {
-		rawAltNames = append(rawAltNames, e.Aircraft.AltNames...)
-	}
-	if e.Vessel != nil {
-		rawAltNames = append(rawAltNames, e.Vessel.AltNames...)
-	}
-	e.PreparedFields.AltNames = normalizeNames(rawAltNames, e.Type)
+	e.PreparedFields.AltNames = normalizeNames(altNamesOf(e), e.Type)
 
 	// Alt Names
 	if len(e.PreparedFields.AltNames) > 0 {
@@ -387,6 +376,105 @@ func removeStopwords(input string) []string {
 		return nil
 	}
 	return strings.Fields(prepare.RemoveStopwords(input))
+}
+
+// canonicalEntityType trims and lowercases known entity types so "Person"
+// and " person " match EntityPerson. Other values keep their trimmed form.
+func canonicalEntityType(t EntityType) EntityType {
+	trimmed := strings.TrimSpace(string(t))
+	lower := EntityType(strings.ToLower(trimmed))
+	switch lower {
+	case EntityPerson, EntityBusiness, EntityOrganization, EntityAircraft, EntityVessel, EntityUnknown:
+		return lower
+	default:
+		return EntityType(trimmed)
+	}
+}
+
+// altNamesOf returns aliases for the entity's Type. Unknown or empty Type
+// concatenates every typed block so untyped records keep their aliases.
+func altNamesOf[T any](e Entity[T]) []string {
+	switch canonicalEntityType(e.Type) {
+	case EntityPerson:
+		if e.Person != nil {
+			return e.Person.AltNames
+		}
+		return nil
+	case EntityBusiness:
+		if e.Business != nil {
+			return e.Business.AltNames
+		}
+		return nil
+	case EntityOrganization:
+		if e.Organization != nil {
+			return e.Organization.AltNames
+		}
+		return nil
+	case EntityAircraft:
+		if e.Aircraft != nil {
+			return e.Aircraft.AltNames
+		}
+		return nil
+	case EntityVessel:
+		if e.Vessel != nil {
+			return e.Vessel.AltNames
+		}
+		return nil
+	default:
+		return allTypedAltNames(e)
+	}
+}
+
+func allTypedAltNames[T any](e Entity[T]) []string {
+	var alts []string
+	if e.Person != nil {
+		alts = append(alts, e.Person.AltNames...)
+	}
+	if e.Business != nil {
+		alts = append(alts, e.Business.AltNames...)
+	}
+	if e.Organization != nil {
+		alts = append(alts, e.Organization.AltNames...)
+	}
+	if e.Aircraft != nil {
+		alts = append(alts, e.Aircraft.AltNames...)
+	}
+	if e.Vessel != nil {
+		alts = append(alts, e.Vessel.AltNames...)
+	}
+	return alts
+}
+
+func clearOffTypeDetails[T any](e Entity[T]) Entity[T] {
+	e.Type = canonicalEntityType(e.Type)
+	switch e.Type {
+	case EntityPerson:
+		e.Business = nil
+		e.Organization = nil
+		e.Aircraft = nil
+		e.Vessel = nil
+	case EntityBusiness:
+		e.Person = nil
+		e.Organization = nil
+		e.Aircraft = nil
+		e.Vessel = nil
+	case EntityOrganization:
+		e.Person = nil
+		e.Business = nil
+		e.Aircraft = nil
+		e.Vessel = nil
+	case EntityAircraft:
+		e.Person = nil
+		e.Business = nil
+		e.Organization = nil
+		e.Vessel = nil
+	case EntityVessel:
+		e.Person = nil
+		e.Business = nil
+		e.Organization = nil
+		e.Aircraft = nil
+	}
+	return e
 }
 
 func normalizeNames(altNames []string, typ EntityType) []string {

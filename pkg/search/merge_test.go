@@ -407,7 +407,7 @@ func TestMerge__PreservesTypedSubstructsWhenOtherNil(t *testing.T) {
 	}
 }
 
-func TestMerge__PreservesPreparedAltNamesAcrossMultipleSubstructs(t *testing.T) {
+func TestMerge__NormalizeDropsOffTypeSubstructs(t *testing.T) {
 	personWithAlias := search.Entity[search.Value]{
 		Name:     "Jane Doe",
 		Type:     search.EntityPerson,
@@ -424,6 +424,8 @@ func TestMerge__PreservesPreparedAltNamesAcrossMultipleSubstructs(t *testing.T) 
 
 	merged := search.Merge([]search.Entity[search.Value]{personWithAlias})
 	require.Len(t, merged, 1)
+	require.NotNil(t, merged[0].Person)
+	require.Nil(t, merged[0].Business)
 	require.Equal(t, []string{"jane alias"}, merged[0].PreparedFields.AltNames)
 	require.Equal(t, [][]string{{"jane", "alias"}}, merged[0].PreparedFields.AltNameFields)
 }

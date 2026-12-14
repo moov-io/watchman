@@ -274,3 +274,50 @@ func TestIdentifierConflict_MissingIDIsNotConflict(t *testing.T) {
 	}.Normalize()
 	require.False(t, hasIdentifierConflict(withID, noID))
 }
+
+func TestIdentifierConflict_OffTypeBusinessIDsAreIgnored(t *testing.T) {
+	query := Entity[Value]{
+		Name: "Jane Doe",
+		Type: EntityPerson,
+		Person: &Person{
+			Name: "Jane Doe",
+			GovernmentIDs: []GovernmentID{
+				{Type: GovernmentIDTax, Country: "US", Identifier: "12-3456789"},
+			},
+		},
+	}
+	index := Entity[Value]{
+		Name:   "Jane Doe",
+		Type:   EntityPerson,
+		Person: &Person{Name: "Jane Doe"},
+		Business: &Business{
+			Name: "Jane Doe",
+			GovernmentIDs: []GovernmentID{
+				{Type: GovernmentIDTax, Country: "US", Identifier: "98-7654321"},
+			},
+		},
+	}
+
+	require.False(t, hasIdentifierConflict(query, index))
+	require.False(t, hasIdentifierConflict(query, index.Normalize()))
+}
+
+func TestSimilarity_OffTypeAliasesDoNotScore(t *testing.T) {
+	index := Entity[Value]{
+		Name:   "John Smith",
+		Type:   EntityPerson,
+		Person: &Person{Name: "John Smith"},
+		Business: &Business{
+			Name:     "John Smith",
+			AltNames: []string{"Acme Trading Company"},
+		},
+	}.Normalize()
+	query := Entity[Value]{
+		Name: "Acme Trading Company",
+		Type: EntityPerson,
+	}.Normalize()
+
+	require.Nil(t, index.Business)
+	require.NotContains(t, index.PreparedFields.AltNames, "acme trading company")
+	require.Less(t, Similarity(query, index), 0.80)
+}
