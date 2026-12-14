@@ -1,78 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797135995642,
+  "lastUpdate": 1797220080447,
   "repoUrl": "https://github.com/moov-io/watchman",
   "entries": {
     "moov-io/watchman CSL US Benchmarks": [
-      {
-        "commit": {
-          "author": {
-            "name": "Adam Shannon",
-            "username": "adamdecaf",
-            "email": "adamkshannon@gmail.com"
-          },
-          "committer": {
-            "name": "GitHub",
-            "username": "web-flow",
-            "email": "noreply@github.com"
-          },
-          "id": "3138535ab5829db312022f3815d32ba0f0e0d18b",
-          "message": "fix(ci): restore multi-arch docker tags (#1023)\n\nBuildx on GitHub-hosted runners attaches provenance attestations, which\nmakes ${VERSION}.amd64 a manifest list. docker manifest create then fails.\nDisable attestations and combine arch tags with imagetools.",
-          "timestamp": "2026-11-16T19:44:16Z",
-          "url": "https://github.com/moov-io/watchman/commit/3138535ab5829db312022f3815d32ba0f0e0d18b"
-        },
-        "date": 1794866642565,
-        "tool": "go",
-        "benches": [
-          {
-            "name": "BenchmarkRead",
-            "value": 40933669,
-            "unit": "ns/op\t58558218 B/op\t46933 allocs/op",
-            "extra": "28 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkRead - ns/op",
-            "value": 40933669,
-            "unit": "ns/op",
-            "extra": "28 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkRead - B/op",
-            "value": 58558218,
-            "unit": "B/op",
-            "extra": "28 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkRead - allocs/op",
-            "value": 46933,
-            "unit": "allocs/op",
-            "extra": "28 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity",
-            "value": 4409444.5,
-            "unit": "ns/op\t2100438 B/op\t11479 allocs/op",
-            "extra": "271 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity - ns/op",
-            "value": 4409444.5,
-            "unit": "ns/op",
-            "extra": "271 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity - B/op",
-            "value": 2100438,
-            "unit": "B/op",
-            "extra": "271 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity - allocs/op",
-            "value": 11479,
-            "unit": "allocs/op",
-            "extra": "271 times\n2 procs"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -1750,6 +1680,76 @@ window.BENCHMARK_DATA = {
             "value": 11566,
             "unit": "allocs/op",
             "extra": "219 times\n2 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "renovate[bot]",
+            "username": "renovate[bot]",
+            "email": "29139614+renovate[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "72a755d58e56e09ae60cb7a88baaaa7de19677b7",
+          "message": "fix(deps): update all (#1166)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-14T01:34:43Z",
+          "url": "https://github.com/moov-io/watchman/commit/72a755d58e56e09ae60cb7a88baaaa7de19677b7"
+        },
+        "date": 1797220080229,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkRead",
+            "value": 39620245.5,
+            "unit": "ns/op\t58558216 B/op\t46933 allocs/op",
+            "extra": "30 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkRead - ns/op",
+            "value": 39620245.5,
+            "unit": "ns/op",
+            "extra": "30 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkRead - B/op",
+            "value": 58558216,
+            "unit": "B/op",
+            "extra": "30 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkRead - allocs/op",
+            "value": 46933,
+            "unit": "allocs/op",
+            "extra": "30 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity",
+            "value": 4016172.5,
+            "unit": "ns/op\t2108773 B/op\t11570 allocs/op",
+            "extra": "298 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity - ns/op",
+            "value": 4016172.5,
+            "unit": "ns/op",
+            "extra": "298 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity - B/op",
+            "value": 2108773,
+            "unit": "B/op",
+            "extra": "298 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity - allocs/op",
+            "value": 11570,
+            "unit": "allocs/op",
+            "extra": "298 times\n2 procs"
           }
         ]
       }
