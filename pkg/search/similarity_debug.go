@@ -295,19 +295,19 @@ func namePrepareTrace(display, scored string, typ EntityType) []NameTransform {
 func originalAltNames[T any](e Entity[T]) []string {
 	var alts []string
 	if e.Person != nil {
-		alts = e.Person.AltNames
+		alts = append(alts, e.Person.AltNames...)
 	}
 	if e.Business != nil {
-		alts = e.Business.AltNames
+		alts = append(alts, e.Business.AltNames...)
 	}
 	if e.Organization != nil {
-		alts = e.Organization.AltNames
+		alts = append(alts, e.Organization.AltNames...)
 	}
 	if e.Aircraft != nil {
-		alts = e.Aircraft.AltNames
+		alts = append(alts, e.Aircraft.AltNames...)
 	}
 	if e.Vessel != nil {
-		alts = e.Vessel.AltNames
+		alts = append(alts, e.Vessel.AltNames...)
 	}
 	return alts
 }
