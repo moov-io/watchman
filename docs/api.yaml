@@ -768,7 +768,7 @@ paths:
         # Crypto address parameters
         - name: cryptoAddress
           in: query
-          description: Cryptocurrency address of the entity in format CURRENCY:ADDRESS (e.g., XBT:x123456)
+          description: Cryptocurrency address of the entity in format CURRENCY:ADDRESS (e.g., BTC:bc1...). XBT is treated as BTC.
           required: false
           schema:
             type: array

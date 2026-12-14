@@ -42,3 +42,20 @@ func TestCompareBusinessExactIDs(t *testing.T) {
 		})
 	}
 }
+
+func TestCompareExactCryptoAddresses_NoCurrencyUppercaseBC1AgainstSOL(t *testing.T) {
+	query := Entity[Value]{
+		CryptoAddresses: []CryptoAddress{
+			{Currency: "", Address: "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"},
+		},
+	}
+	index := Entity[Value]{
+		CryptoAddresses: []CryptoAddress{
+			{Currency: "SOL", Address: "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"},
+		},
+	}
+
+	piece := compareExactCryptoAddresses(nil, query, index, 1.0)
+	require.True(t, piece.Matched)
+	require.Equal(t, 1.0, piece.Score)
+}

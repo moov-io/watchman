@@ -32,11 +32,27 @@ func (c *corpus) lookupBlockKey(key string, partition []int) []int {
 func (c *corpus) cryptoHits(query search.Entity[search.Value], partition []int) []int {
 	var hits []int
 	for _, addr := range query.CryptoAddresses {
-		key := cryptoKey(addr.Currency, addr.Address)
-		if key == "" {
+		if strings.TrimSpace(addr.Currency) == "" {
+			rawAddr := strings.TrimSpace(addr.Address)
+			addrKey := cryptoAddressKey("", rawAddr)
+			if addrKey != "" {
+				hits = append(hits, intersectSorted(c.cryptoAddrKeys[addrKey], partition)...)
+			}
+			if rawAddr != "" && rawAddr != addrKey {
+				hits = append(hits, intersectSorted(c.cryptoAddrKeys[rawAddr], partition)...)
+			}
 			continue
 		}
-		hits = append(hits, intersectSorted(c.cryptoKeys[key], partition)...)
+
+		rawAddr := strings.TrimSpace(addr.Address)
+		key := cryptoKey(addr.Currency, rawAddr)
+		if key != "" {
+			hits = append(hits, intersectSorted(c.cryptoKeys[key], partition)...)
+		}
+		_, qAddr := search.NormalizeCryptoAddress(addr.Currency, rawAddr)
+		if qAddr != "" {
+			hits = append(hits, intersectSorted(c.cryptoNoCurrencyKeys[qAddr], partition)...)
+		}
 	}
 	return hits
 }

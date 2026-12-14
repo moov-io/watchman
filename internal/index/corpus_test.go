@@ -945,3 +945,197 @@ func BenchmarkSelectCandidates(b *testing.B) {
 		}
 	}
 }
+
+func TestCryptoKey(t *testing.T) {
+	// EIP-55 mixed-case and lowercase must produce identical index keys
+	require.Equal(t,
+		cryptoKey("ETH", "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"),
+		cryptoKey("eth", "0x098b716b8aaf21512996dc57eb0615e2383e2f96"),
+	)
+
+	// BTC and XBT with Bech32 case differences must produce identical index keys
+	require.Equal(t,
+		cryptoKey("XBT", "bc1qvhnfknw852ephxyc5hm4q520zmvf9maphetc9z"),
+		cryptoKey("BTC", "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"),
+	)
+
+	// Base58 addresses must remain case-sensitive in the index
+	require.NotEqual(t,
+		cryptoKey("TRX", "TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"),
+		cryptoKey("TRX", "tnpeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"),
+	)
+}
+
+func TestSelectCandidates_CryptoAddressWithoutCurrency(t *testing.T) {
+	entities := []search.Entity[search.Value]{
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "1",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "ETH", Address: "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"},
+			},
+		},
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "2",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "XBT", Address: "bc1qvhnfknw852ephxyc5hm4q520zmvf9maphetc9z"},
+			},
+		},
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "decoy",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "TRX", Address: "TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"},
+			},
+		},
+	}
+
+	c := buildCorpus(entities, nil)
+
+	// Query has one normalized address with currency and a second address without currency.
+	// Both matching entities must remain in the candidate set on the fast path.
+	query := search.Entity[search.Value]{
+		Source: search.SourceUSOFAC,
+		Type:   search.EntityPerson,
+		CryptoAddresses: []search.CryptoAddress{
+			{Currency: "eth", Address: "0x098b716b8aaf21512996dc57eb0615e2383e2f96"},
+			{Currency: "", Address: "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"},
+		},
+	}
+
+	got := c.selectCandidates(query, CandidateOpts{})
+	require.Equal(t, 2, got.Len())
+
+	sourceIDs := make([]string, 0, got.Len())
+	for i := 0; i < got.Len(); i++ {
+		sourceIDs = append(sourceIDs, got.At(i).SourceID)
+	}
+	require.ElementsMatch(t, []string{"1", "2"}, sourceIDs)
+}
+
+func TestSelectCandidates_CryptoAddressWithoutCurrencySOL(t *testing.T) {
+	entities := []search.Entity[search.Value]{
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "sol-1",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "SOL", Address: "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"},
+			},
+		},
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "decoy",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "ETH", Address: "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"},
+			},
+		},
+	}
+
+	c := buildCorpus(entities, nil)
+
+	query := search.Entity[search.Value]{
+		Source: search.SourceUSOFAC,
+		Type:   search.EntityPerson,
+		CryptoAddresses: []search.CryptoAddress{
+			{Currency: "", Address: "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"},
+		},
+	}
+
+	got := c.selectCandidates(query, CandidateOpts{})
+	require.Equal(t, 1, got.Len())
+	require.Equal(t, "sol-1", got.At(0).SourceID)
+}
+
+func TestSelectCandidates_SOLAgainstNoCurrencyUppercaseBC1(t *testing.T) {
+	entities := []search.Entity[search.Value]{
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "empty-bc1",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "", Address: "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"},
+			},
+		},
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "eth-1",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "ETH", Address: "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"},
+			},
+		},
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "decoy",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "TRX", Address: "TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"},
+			},
+		},
+	}
+
+	c := buildCorpus(entities, nil)
+
+	// A second identifier hit must not hide the empty-currency record.
+	query := search.Entity[search.Value]{
+		Source: search.SourceUSOFAC,
+		Type:   search.EntityPerson,
+		CryptoAddresses: []search.CryptoAddress{
+			{Currency: "SOL", Address: "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"},
+			{Currency: "eth", Address: "0x098b716b8aaf21512996dc57eb0615e2383e2f96"},
+		},
+	}
+
+	got := c.selectCandidates(query, CandidateOpts{})
+	require.Equal(t, 2, got.Len())
+
+	sourceIDs := make([]string, 0, got.Len())
+	for i := 0; i < got.Len(); i++ {
+		sourceIDs = append(sourceIDs, got.At(i).SourceID)
+	}
+	require.ElementsMatch(t, []string{"empty-bc1", "eth-1"}, sourceIDs)
+}
+
+func TestSelectCandidates_SourceIDWithCryptoAddress(t *testing.T) {
+	entities := []search.Entity[search.Value]{
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "target-id",
+		},
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "crypto-hit",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "ETH", Address: "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"},
+			},
+		},
+	}
+
+	c := buildCorpus(entities, nil)
+
+	query := search.Entity[search.Value]{
+		Source:   search.SourceUSOFAC,
+		Type:     search.EntityPerson,
+		SourceID: "target-id",
+		CryptoAddresses: []search.CryptoAddress{
+			{Currency: "eth", Address: "0x098b716b8aaf21512996dc57eb0615e2383e2f96"},
+		},
+	}
+
+	got := c.selectCandidates(query, CandidateOpts{})
+	require.Equal(t, 2, got.Len())
+
+	sourceIDs := make([]string, 0, got.Len())
+	for i := 0; i < got.Len(); i++ {
+		sourceIDs = append(sourceIDs, got.At(i).SourceID)
+	}
+	require.ElementsMatch(t, []string{"target-id", "crypto-hit"}, sourceIDs)
+}
