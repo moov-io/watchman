@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"slices"
 	"strings"
@@ -130,7 +131,7 @@ func listHeaders(loc SenzingList) map[string]string {
 	}
 	out := make(map[string]string, len(loc.Headers))
 	for k, v := range loc.Headers {
-		k = strings.TrimSpace(k)
+		k = http.CanonicalHeaderKey(strings.TrimSpace(k))
 		v = strings.TrimSpace(os.ExpandEnv(v))
 		if k == "" || v == "" || v == "Bearer" || v == "Token" || v == "Basic" {
 			continue
