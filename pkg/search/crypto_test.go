@@ -33,10 +33,17 @@ func TestNormalizeCryptoAddress(t *testing.T) {
 			wantAddress:  "0x098b716b8aaf21512996dc57eb0615e2383e2f96",
 		},
 		{
-			name:         "BTC alias normalized to XBT and Bech32 lowercased",
+			name:         "XBT alias normalized to BTC and Bech32 lowercased",
+			currency:     "xbt",
+			address:      "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z",
+			wantCurrency: "BTC",
+			wantAddress:  "bc1qvhnfknw852ephxyc5hm4q520zmvf9maphetc9z",
+		},
+		{
+			name:         "BTC Bech32 lowercased",
 			currency:     "btc",
 			address:      "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z",
-			wantCurrency: "XBT",
+			wantCurrency: "BTC",
 			wantAddress:  "bc1qvhnfknw852ephxyc5hm4q520zmvf9maphetc9z",
 		},
 		{
@@ -48,9 +55,9 @@ func TestNormalizeCryptoAddress(t *testing.T) {
 		},
 		{
 			name:         "Base58 Legacy BTC preserves case",
-			currency:     "BTC",
+			currency:     "XBT",
 			address:      "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
-			wantCurrency: "XBT",
+			wantCurrency: "BTC",
 			wantAddress:  "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
 		},
 		{
@@ -115,6 +122,13 @@ func TestCompareExactCryptoAddresses(t *testing.T) {
 			wantScore: 1.0,
 		},
 		{
+			name:      "XBT query matches BTC indexed Bech32",
+			query:     []CryptoAddress{{Currency: "XBT", Address: "bc1qvhnfknw852ephxyc5hm4q520zmvf9maphetc9z"}},
+			index:     []CryptoAddress{{Currency: "BTC", Address: "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"}},
+			wantMatch: true,
+			wantScore: 1.0,
+		},
+		{
 			name:      "Base58 TRON case mismatch does not match",
 			query:     []CryptoAddress{{Currency: "TRX", Address: "tnpeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"}},
 			index:     []CryptoAddress{{Currency: "TRX", Address: "TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"}},
@@ -125,6 +139,13 @@ func TestCompareExactCryptoAddresses(t *testing.T) {
 			name:      "Empty query currency matches indexed address",
 			query:     []CryptoAddress{{Currency: "", Address: "0x098b716b8aaf21512996dc57eb0615e2383e2f96"}},
 			index:     []CryptoAddress{{Currency: "ETH", Address: "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"}},
+			wantMatch: true,
+			wantScore: 1.0,
+		},
+		{
+			name:      "SOL query matches empty-currency uppercase BC1 as typed",
+			query:     []CryptoAddress{{Currency: "SOL", Address: "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"}},
+			index:     []CryptoAddress{{Currency: "", Address: "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"}},
 			wantMatch: true,
 			wantScore: 1.0,
 		},

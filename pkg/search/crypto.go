@@ -9,12 +9,12 @@ import "strings"
 const bech32Charset = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 
 // NormalizeCryptoCurrency canonicalizes a cryptocurrency ticker symbol.
-// OFAC SDN lists Bitcoin addresses under "XBT", so "BTC" is mapped to "XBT".
+// OFAC SDN lists Bitcoin addresses under "XBT"; that alias is mapped to "BTC".
 func NormalizeCryptoCurrency(currency string) string {
 	c := strings.ToUpper(strings.TrimSpace(currency))
 	switch c {
-	case "BTC":
-		return "XBT"
+	case "XBT":
+		return "BTC"
 	default:
 		return c
 	}
@@ -23,7 +23,7 @@ func NormalizeCryptoCurrency(currency string) string {
 // NormalizeCryptoAddress returns a canonical (currency, address) pair for
 // indexing and exact comparison:
 //   - Trims leading/trailing whitespace on both fields.
-//   - Canonicalizes currency aliases (e.g., BTC -> XBT).
+//   - Canonicalizes currency aliases (e.g., XBT -> BTC).
 //   - Lowercases case-insensitive address formats: EVM hex (0x + 40 hex chars)
 //     and valid Bech32/Bech32m (bc1..., ltc1...).
 //   - Preserves exact casing for case-sensitive formats (Base58 / Base58Check
@@ -88,7 +88,7 @@ func isBech32Address(normCurrency, addr string) bool {
 
 	hrp := strings.ToLower(addr[:sep])
 	switch normCurrency {
-	case "XBT":
+	case "BTC":
 		if hrp != "bc" {
 			return false
 		}

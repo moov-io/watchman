@@ -2,6 +2,7 @@ package index
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/moov-io/watchman/internal/tfidf"
 	"github.com/moov-io/watchman/pkg/search"
@@ -24,9 +25,14 @@ type corpus struct {
 	// exactNames maps prepared full name -> entity indices.
 	exactNames map[string][]int
 
-	// cryptoKeys maps "CURRENCY:address" (upper currency) -> entity indices.
-	cryptoKeys     map[string][]int
-	cryptoAddrKeys map[string][]int
+	// cryptoKeys maps "CURRENCY:address" (canonical currency, format-aware address)
+	// to entity indices. cryptoAddrKeys maps the normalized address alone so a
+	// query that omits currency can still hit. cryptoNoCurrencyKeys maps raw and
+	// empty-currency-normalized addresses of records that stored no currency, so a
+	// typed-currency query can still find those records.
+	cryptoKeys           map[string][]int
+	cryptoAddrKeys       map[string][]int
+	cryptoNoCurrencyKeys map[string][]int
 
 	// blockKeys maps PII-safe composite blocking keys and their segment
 	// prefixes (see internal/linksim) to entity indices.
@@ -51,15 +57,16 @@ type corpus struct {
 // It also attaches precomputed TF-IDF term weights onto each entity's PreparedFields.
 func buildCorpus(entities []search.Entity[search.Value], tfidfIndex *tfidf.Index) *corpus {
 	c := &corpus{
-		entities:       entities,
-		tfidf:          tfidfIndex,
-		bySourceType:   make(map[string]map[string][]int),
-		nameTokens:     make(map[string][]int),
-		exactNames:     make(map[string][]int),
-		cryptoKeys:     make(map[string][]int),
-		cryptoAddrKeys: make(map[string][]int),
-		blockKeys:      make(map[string][]int),
-		domainKeys:     make(map[string][]int),
+		entities:             entities,
+		tfidf:                tfidfIndex,
+		bySourceType:         make(map[string]map[string][]int),
+		nameTokens:           make(map[string][]int),
+		exactNames:           make(map[string][]int),
+		cryptoKeys:           make(map[string][]int),
+		cryptoAddrKeys:       make(map[string][]int),
+		cryptoNoCurrencyKeys: make(map[string][]int),
+		blockKeys:            make(map[string][]int),
+		domainKeys:           make(map[string][]int),
 	}
 
 	tfidfEnabled := tfidfIndex != nil && tfidfIndex.Enabled()
@@ -137,6 +144,15 @@ func buildCorpus(entities []search.Entity[search.Value], tfidfIndex *tfidf.Index
 			if addrKey != "" {
 				c.cryptoAddrKeys[addrKey] = append(c.cryptoAddrKeys[addrKey], i)
 			}
+			if strings.TrimSpace(addr.Currency) == "" {
+				rawAddr := strings.TrimSpace(addr.Address)
+				if rawAddr != "" {
+					c.cryptoNoCurrencyKeys[rawAddr] = append(c.cryptoNoCurrencyKeys[rawAddr], i)
+				}
+				if addrKey != "" && addrKey != rawAddr {
+					c.cryptoNoCurrencyKeys[addrKey] = append(c.cryptoNoCurrencyKeys[addrKey], i)
+				}
+			}
 		}
 
 		c.indexBlockingKeys(*e, i)
@@ -154,9 +170,17 @@ func buildCorpus(entities []search.Entity[search.Value], tfidfIndex *tfidf.Index
 		slices.Sort(idxs)
 		c.domainKeys[key] = slices.Compact(idxs)
 	}
+	for key, idxs := range c.cryptoKeys {
+		slices.Sort(idxs)
+		c.cryptoKeys[key] = slices.Compact(idxs)
+	}
 	for key, idxs := range c.cryptoAddrKeys {
 		slices.Sort(idxs)
 		c.cryptoAddrKeys[key] = slices.Compact(idxs)
+	}
+	for key, idxs := range c.cryptoNoCurrencyKeys {
+		slices.Sort(idxs)
+		c.cryptoNoCurrencyKeys[key] = slices.Compact(idxs)
 	}
 	return c
 }
