@@ -48,4 +48,12 @@ type OpenSanctionsConfig struct {
 type SenzingList struct {
 	SourceList search.SourceList
 	Location   string
+
+	// Headers are sent with the download of this list only, for Senzing feeds
+	// that need authentication (for example Authorization: Bearer <key>).
+	// Values go through os.ExpandEnv, so a secret can stay in the environment:
+	// Authorization: "Bearer ${MY_FEED_KEY}". A header whose value expands to
+	// an empty string is not sent, so an unset variable leaves the download
+	// unauthenticated exactly as before.
+	Headers map[string]string
 }

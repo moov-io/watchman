@@ -149,6 +149,13 @@ sum(rate(watchman_http_request_duration_seconds_count[5m])) by (route)
     # Senzing:
     #   - SourceList: "senzing-persons"
     #     Location: "file://pkg/sources/senzing/testdata/persons.jsonl"
+    #   # A feed that needs authentication: Headers are sent with this list's
+    #   # download only. Values expand environment variables; a header that
+    #   # expands to nothing (unset variable) is not sent.
+    #   - SourceList: "my-keyed-feed"
+    #     Location: "https://feeds.example.com/entities.jsonl"
+    #     Headers:
+    #       Authorization: "Bearer ${MY_FEED_KEY}"
     # Use SENZING_CONCURRENT_DOWNLOADS env var (default 5) to limit parallel downloads of Senzing lists.
 ```
 
@@ -308,6 +315,7 @@ Community feeds:
    - Each record has a verdict and proof path and is evidence for review, not a determination.
       - `affiliates.covered.senzing.jsonl` (owned 50 percent or more, or possibly so)
       - `affiliates.review.senzing.jsonl` (control without a 50 percent share, which the rules do not reach)
+   - Optional paid build of the same files (same names and format) at `https://feed.tensorust.com/v1/latest/<file>`, which adds identifiers and rows for companies under listed parties. It needs a key: set `Headers: {Authorization: "Bearer ${US_RESTRICTED_PARTIES_KEY}"}` on those lists. Without a key, use the free release URLs above.
 
 ### Environment Variables
 

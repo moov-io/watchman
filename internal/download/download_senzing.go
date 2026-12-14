@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"slices"
+	"strings"
 
 	"github.com/moov-io/base/log"
 	"github.com/moov-io/watchman/pkg/download"
@@ -68,6 +69,13 @@ func processSenzingList(ctx context.Context, logger log.Logger, dl *download.Dow
 		string(source): loc.Location,
 	}
 
+	// Per-list headers get their own downloader so they are never sent with
+	// another list's download.
+	if headers := listHeaders(loc); len(headers) > 0 {
+		opts := append(slices.Clone(params.downloadOptions), download.WithAdditionalHeaders(headers))
+		dl = download.New(logger, dl.HTTP, opts...)
+	}
+
 	files, err := dl.GetFiles(ctx, initialDir, locations)
 	if err != nil {
 		if ignored {
@@ -112,6 +120,24 @@ func processSenzingList(ctx context.Context, logger log.Logger, dl *download.Dow
 		Hash:     calculateHash(hashbuf.Bytes()),
 	}
 	return nil
+}
+
+// listHeaders returns the list's configured headers with environment variables
+// expanded, dropping any header whose value is empty after expansion.
+func listHeaders(loc SenzingList) map[string]string {
+	if len(loc.Headers) == 0 {
+		return nil
+	}
+	out := make(map[string]string, len(loc.Headers))
+	for k, v := range loc.Headers {
+		k = strings.TrimSpace(k)
+		v = strings.TrimSpace(os.ExpandEnv(v))
+		if k == "" || v == "" || v == "Bearer" || v == "Token" || v == "Basic" {
+			continue
+		}
+		out[k] = v
+	}
+	return out
 }
 
 func calculateHash(input []byte) string {
