@@ -33,13 +33,17 @@ func (c *corpus) cryptoHits(query search.Entity[search.Value], partition []int) 
 	var hits []int
 	for _, addr := range query.CryptoAddresses {
 		if strings.TrimSpace(addr.Currency) == "" {
-			addrKey := cryptoAddressKey("", addr.Address)
-			if addrKey == "" {
-				continue
+			rawAddr := strings.TrimSpace(addr.Address)
+			addrKey := cryptoAddressKey("", rawAddr)
+			if addrKey != "" {
+				hits = append(hits, intersectSorted(c.cryptoAddrKeys[addrKey], partition)...)
 			}
-			hits = append(hits, intersectSorted(c.cryptoAddrKeys[addrKey], partition)...)
+			if rawAddr != "" && rawAddr != addrKey {
+				hits = append(hits, intersectSorted(c.cryptoAddrKeys[rawAddr], partition)...)
+			}
 			continue
 		}
+
 		key := cryptoKey(addr.Currency, addr.Address)
 		if key == "" {
 			continue

@@ -441,7 +441,8 @@ func compareExactCryptoAddresses[Q any, I any](w io.Writer, query Entity[Q], ind
 
 	// First try exact matches (both currency and address)
 	for q := range query.CryptoAddresses {
-		qCurrency, qAddr := NormalizeCryptoAddress(query.CryptoAddresses[q].Currency, query.CryptoAddresses[q].Address)
+		qRaw := strings.TrimSpace(query.CryptoAddresses[q].Address)
+		qCurrency, qAddr := NormalizeCryptoAddress(query.CryptoAddresses[q].Currency, qRaw)
 		if qAddr == "" {
 			continue // Skip empty addresses
 		}
@@ -457,10 +458,9 @@ func compareExactCryptoAddresses[Q any, I any](w io.Writer, query Entity[Q], ind
 				continue
 			}
 
-			// Check addresses
-			if qAddr == iAddr {
-				score = 1.0
+			if qAddr == iAddr || (qCurrency == "" && qRaw == iAddr) {
 				hasMatch = true
+				score = 1.0
 				goto Done
 			}
 		}

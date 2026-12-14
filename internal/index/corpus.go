@@ -350,6 +350,13 @@ func (c *corpus) selectCandidates(query search.Entity[search.Value], opts Candid
 		if len(query.PreparedFields.NameFields) > 0 {
 			idHits = append(idHits, c.nameCandidateIndices(query, partition, opts)...)
 		}
+		if query.SourceID != "" {
+			for _, idx := range partition {
+				if c.entities[idx].SourceID == query.SourceID {
+					idHits = append(idHits, idx)
+				}
+			}
+		}
 		slices.Sort(idHits)
 		idHits = slices.Compact(idHits)
 		return c.result(idHits)

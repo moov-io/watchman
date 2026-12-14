@@ -1000,5 +1000,77 @@ func TestSelectCandidates_CryptoAddressWithoutCurrency(t *testing.T) {
 	}
 
 	got := c.selectCandidates(query, CandidateOpts{})
-	require.Len(t, got.Entities, 2)
+	require.Equal(t, 2, got.Len())
+
+	sourceIDs := make([]string, 0, got.Len())
+	for i := 0; i < got.Len(); i++ {
+		sourceIDs = append(sourceIDs, got.At(i).SourceID)
+	}
+	require.ElementsMatch(t, []string{"1", "2"}, sourceIDs)
+
+}
+
+func TestSelectCandidates_CryptoAddressWithoutCurrencySOL(t *testing.T) {
+	entities := []search.Entity[search.Value]{
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "sol-1",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "SOL", Address: "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"},
+			},
+		},
+	}
+
+	c := buildCorpus(entities, nil)
+
+	query := search.Entity[search.Value]{
+		Source: search.SourceUSOFAC,
+		Type:   search.EntityPerson,
+		CryptoAddresses: []search.CryptoAddress{
+			{Currency: "", Address: "BC1QVHNFKNW852EPHXYC5HM4Q520ZMVF9MAPHETC9Z"},
+		},
+	}
+
+	got := c.selectCandidates(query, CandidateOpts{})
+	require.Equal(t, 1, got.Len())
+	require.Equal(t, "sol-1", got.At(0).SourceID)
+}
+
+func TestSelectCandidates_SourceIDWithCryptoAddress(t *testing.T) {
+	entities := []search.Entity[search.Value]{
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "target-id",
+		},
+		{
+			Source:   search.SourceUSOFAC,
+			Type:     search.EntityPerson,
+			SourceID: "crypto-hit",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "ETH", Address: "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"},
+			},
+		},
+	}
+
+	c := buildCorpus(entities, nil)
+
+	query := search.Entity[search.Value]{
+		Source:   search.SourceUSOFAC,
+		Type:     search.EntityPerson,
+		SourceID: "target-id",
+		CryptoAddresses: []search.CryptoAddress{
+			{Currency: "eth", Address: "0x098b716b8aaf21512996dc57eb0615e2383e2f96"},
+		},
+	}
+
+	got := c.selectCandidates(query, CandidateOpts{})
+	require.Equal(t, 2, got.Len())
+
+	sourceIDs := make([]string, 0, got.Len())
+	for i := 0; i < got.Len(); i++ {
+		sourceIDs = append(sourceIDs, got.At(i).SourceID)
+	}
+	require.ElementsMatch(t, []string{"target-id", "crypto-hit"}, sourceIDs)
 }
