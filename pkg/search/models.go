@@ -321,21 +321,23 @@ func (e Entity[T]) Normalize() Entity[T] {
 	extraFormer := prepare.ExNames(e.Name)
 
 	// Entity Type
+	var rawAltNames []string
 	if e.Person != nil {
-		e.PreparedFields.AltNames = normalizeNames(e.Person.AltNames, e.Type)
+		rawAltNames = append(rawAltNames, e.Person.AltNames...)
 	}
 	if e.Business != nil {
-		e.PreparedFields.AltNames = normalizeNames(e.Business.AltNames, e.Type)
+		rawAltNames = append(rawAltNames, e.Business.AltNames...)
 	}
 	if e.Organization != nil {
-		e.PreparedFields.AltNames = normalizeNames(e.Organization.AltNames, e.Type)
+		rawAltNames = append(rawAltNames, e.Organization.AltNames...)
 	}
 	if e.Aircraft != nil {
-		e.PreparedFields.AltNames = normalizeNames(e.Aircraft.AltNames, e.Type)
+		rawAltNames = append(rawAltNames, e.Aircraft.AltNames...)
 	}
 	if e.Vessel != nil {
-		e.PreparedFields.AltNames = normalizeNames(e.Vessel.AltNames, e.Type)
+		rawAltNames = append(rawAltNames, e.Vessel.AltNames...)
 	}
+	e.PreparedFields.AltNames = normalizeNames(rawAltNames, e.Type)
 
 	// Alt Names
 	if len(e.PreparedFields.AltNames) > 0 {

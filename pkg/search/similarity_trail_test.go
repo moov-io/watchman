@@ -6,14 +6,29 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestOriginalAltNamesLastTypeWins(t *testing.T) {
+func TestOriginalAltNamesCombinesAllTypes(t *testing.T) {
 	t.Parallel()
 
 	e := Entity[Value]{
 		Person: &Person{AltNames: []string{"from-person"}},
 		Vessel: &Vessel{AltNames: []string{"from-vessel"}},
 	}
-	require.Equal(t, []string{"from-vessel"}, originalAltNames(e))
+	require.Equal(t, []string{"from-person", "from-vessel"}, originalAltNames(e))
+}
+
+func TestOriginalAltNamesAlignsWithPreparedAltNames(t *testing.T) {
+	t.Parallel()
+
+	e := Entity[Value]{
+		Type:     EntityPerson,
+		Person:   &Person{AltNames: []string{"Unrelated Alias"}},
+		Business: &Business{AltNames: []string{"Jane Alias", "Acme Alias"}},
+	}.Normalize()
+
+	orig := originalAltNames(e)
+	require.Equal(t, []string{"Unrelated Alias", "Jane Alias", "Acme Alias"}, orig)
+	require.Equal(t, len(orig), len(e.PreparedFields.AltNames))
+	require.Equal(t, prepareEntityName("Jane Alias", EntityPerson), e.PreparedFields.AltNames[1])
 }
 
 func TestScoreTrail_CoverageReasonsOnlyWhenCollecting(t *testing.T) {

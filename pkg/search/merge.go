@@ -61,78 +61,101 @@ func (e *Entity[T]) merge(other Entity[T]) Entity[T] {
 	out.SourceID = cmp.Or(e.SourceID, other.SourceID)
 
 	// Merge type fields
-	switch {
-	case other.Person != nil:
-		if e.Person == nil {
-			e.Person = &Person{}
+	if e.Person != nil || other.Person != nil {
+		var ePerson, otherPerson Person
+		if e.Person != nil {
+			ePerson = *e.Person
+		}
+		if other.Person != nil {
+			otherPerson = *other.Person
 		}
 		out.Person = &Person{
-			Name:          cmp.Or(e.Person.Name, other.Person.Name, e.Name),
-			AltNames:      mergeStrings(altNames, e.Person.AltNames, other.Person.AltNames),
-			Gender:        cmp.Or(e.Person.Gender, other.Person.Gender),
-			BirthDate:     cmp.Or(e.Person.BirthDate, other.Person.BirthDate),
-			PlaceOfBirth:  cmp.Or(e.Person.PlaceOfBirth, other.Person.PlaceOfBirth),
-			DeathDate:     cmp.Or(e.Person.DeathDate, other.Person.DeathDate),
-			Titles:        mergeStrings(e.Person.Titles, other.Person.Titles),
-			GovernmentIDs: mergeGovernmentIDs(e.Person.GovernmentIDs, other.Person.GovernmentIDs),
+			Name:          cmp.Or(ePerson.Name, otherPerson.Name, e.Name),
+			AltNames:      mergeStrings(altNames, ePerson.AltNames, otherPerson.AltNames),
+			Gender:        cmp.Or(ePerson.Gender, otherPerson.Gender),
+			BirthDate:     cmp.Or(ePerson.BirthDate, otherPerson.BirthDate),
+			PlaceOfBirth:  cmp.Or(ePerson.PlaceOfBirth, otherPerson.PlaceOfBirth),
+			DeathDate:     cmp.Or(ePerson.DeathDate, otherPerson.DeathDate),
+			Titles:        mergeStrings(ePerson.Titles, otherPerson.Titles),
+			GovernmentIDs: mergeGovernmentIDs(ePerson.GovernmentIDs, otherPerson.GovernmentIDs),
 		}
+	}
 
-	case other.Business != nil:
-		if e.Business == nil {
-			e.Business = &Business{}
+	if e.Business != nil || other.Business != nil {
+		var eBusiness, otherBusiness Business
+		if e.Business != nil {
+			eBusiness = *e.Business
+		}
+		if other.Business != nil {
+			otherBusiness = *other.Business
 		}
 		out.Business = &Business{
-			Name:          cmp.Or(e.Business.Name, other.Business.Name, e.Name),
-			AltNames:      mergeStrings(altNames, e.Business.AltNames, other.Business.AltNames),
-			Created:       cmp.Or(e.Business.Created, other.Business.Created),
-			Dissolved:     cmp.Or(e.Business.Dissolved, other.Business.Dissolved),
-			GovernmentIDs: mergeGovernmentIDs(e.Business.GovernmentIDs, other.Business.GovernmentIDs),
+			Name:          cmp.Or(eBusiness.Name, otherBusiness.Name, e.Name),
+			AltNames:      mergeStrings(altNames, eBusiness.AltNames, otherBusiness.AltNames),
+			Created:       cmp.Or(eBusiness.Created, otherBusiness.Created),
+			Dissolved:     cmp.Or(eBusiness.Dissolved, otherBusiness.Dissolved),
+			GovernmentIDs: mergeGovernmentIDs(eBusiness.GovernmentIDs, otherBusiness.GovernmentIDs),
 		}
+	}
 
-	case other.Organization != nil:
-		if e.Organization == nil {
-			e.Organization = &Organization{}
+	if e.Organization != nil || other.Organization != nil {
+		var eOrg, otherOrg Organization
+		if e.Organization != nil {
+			eOrg = *e.Organization
+		}
+		if other.Organization != nil {
+			otherOrg = *other.Organization
 		}
 		out.Organization = &Organization{
-			Name:          cmp.Or(e.Organization.Name, other.Organization.Name, e.Name),
-			AltNames:      mergeStrings(altNames, e.Organization.AltNames, other.Organization.AltNames),
-			Created:       cmp.Or(e.Organization.Created, other.Organization.Created),
-			Dissolved:     cmp.Or(e.Organization.Dissolved, other.Organization.Dissolved),
-			GovernmentIDs: mergeGovernmentIDs(e.Organization.GovernmentIDs, other.Organization.GovernmentIDs),
+			Name:          cmp.Or(eOrg.Name, otherOrg.Name, e.Name),
+			AltNames:      mergeStrings(altNames, eOrg.AltNames, otherOrg.AltNames),
+			Created:       cmp.Or(eOrg.Created, otherOrg.Created),
+			Dissolved:     cmp.Or(eOrg.Dissolved, otherOrg.Dissolved),
+			GovernmentIDs: mergeGovernmentIDs(eOrg.GovernmentIDs, otherOrg.GovernmentIDs),
 		}
+	}
 
-	case other.Aircraft != nil:
-		if e.Aircraft == nil {
-			e.Aircraft = &Aircraft{}
+	if e.Aircraft != nil || other.Aircraft != nil {
+		var eAircraft, otherAircraft Aircraft
+		if e.Aircraft != nil {
+			eAircraft = *e.Aircraft
+		}
+		if other.Aircraft != nil {
+			otherAircraft = *other.Aircraft
 		}
 		out.Aircraft = &Aircraft{
-			Name:         cmp.Or(e.Aircraft.Name, other.Aircraft.Name, e.Name),
-			AltNames:     mergeStrings(altNames, e.Aircraft.AltNames, other.Aircraft.AltNames),
-			Type:         cmp.Or(e.Aircraft.Type, other.Aircraft.Type),
-			Flag:         cmp.Or(e.Aircraft.Flag, other.Aircraft.Flag),
-			Built:        cmp.Or(e.Aircraft.Built, other.Aircraft.Built),
-			ICAOCode:     cmp.Or(e.Aircraft.ICAOCode, other.Aircraft.ICAOCode),
-			Model:        cmp.Or(e.Aircraft.Model, other.Aircraft.Model),
-			SerialNumber: cmp.Or(e.Aircraft.SerialNumber, other.Aircraft.SerialNumber),
+			Name:         cmp.Or(eAircraft.Name, otherAircraft.Name, e.Name),
+			AltNames:     mergeStrings(altNames, eAircraft.AltNames, otherAircraft.AltNames),
+			Type:         cmp.Or(eAircraft.Type, otherAircraft.Type),
+			Flag:         cmp.Or(eAircraft.Flag, otherAircraft.Flag),
+			Built:        cmp.Or(eAircraft.Built, otherAircraft.Built),
+			ICAOCode:     cmp.Or(eAircraft.ICAOCode, otherAircraft.ICAOCode),
+			Model:        cmp.Or(eAircraft.Model, otherAircraft.Model),
+			SerialNumber: cmp.Or(eAircraft.SerialNumber, otherAircraft.SerialNumber),
 		}
+	}
 
-	case other.Vessel != nil:
-		if e.Vessel == nil {
-			e.Vessel = &Vessel{}
+	if e.Vessel != nil || other.Vessel != nil {
+		var eVessel, otherVessel Vessel
+		if e.Vessel != nil {
+			eVessel = *e.Vessel
+		}
+		if other.Vessel != nil {
+			otherVessel = *other.Vessel
 		}
 		out.Vessel = &Vessel{
-			Name:                   cmp.Or(e.Vessel.Name, other.Vessel.Name, e.Name),
-			AltNames:               mergeStrings(altNames, e.Vessel.AltNames, other.Vessel.AltNames),
-			IMONumber:              cmp.Or(e.Vessel.IMONumber, other.Vessel.IMONumber),
-			Type:                   cmp.Or(e.Vessel.Type, other.Vessel.Type),
-			Flag:                   cmp.Or(e.Vessel.Flag, other.Vessel.Flag),
-			Built:                  cmp.Or(e.Vessel.Built, other.Vessel.Built),
-			Model:                  cmp.Or(e.Vessel.Model, other.Vessel.Model),
-			Tonnage:                cmp.Or(e.Vessel.Tonnage, other.Vessel.Tonnage),
-			MMSI:                   cmp.Or(e.Vessel.MMSI, other.Vessel.MMSI),
-			CallSign:               cmp.Or(e.Vessel.CallSign, other.Vessel.CallSign),
-			GrossRegisteredTonnage: cmp.Or(e.Vessel.GrossRegisteredTonnage, other.Vessel.GrossRegisteredTonnage),
-			Owner:                  cmp.Or(e.Vessel.Owner, other.Vessel.Owner),
+			Name:                   cmp.Or(eVessel.Name, otherVessel.Name, e.Name),
+			AltNames:               mergeStrings(altNames, eVessel.AltNames, otherVessel.AltNames),
+			IMONumber:              cmp.Or(eVessel.IMONumber, otherVessel.IMONumber),
+			Type:                   cmp.Or(eVessel.Type, otherVessel.Type),
+			Flag:                   cmp.Or(eVessel.Flag, otherVessel.Flag),
+			Built:                  cmp.Or(eVessel.Built, otherVessel.Built),
+			Model:                  cmp.Or(eVessel.Model, otherVessel.Model),
+			Tonnage:                cmp.Or(eVessel.Tonnage, otherVessel.Tonnage),
+			MMSI:                   cmp.Or(eVessel.MMSI, otherVessel.MMSI),
+			CallSign:               cmp.Or(eVessel.CallSign, otherVessel.CallSign),
+			GrossRegisteredTonnage: cmp.Or(eVessel.GrossRegisteredTonnage, otherVessel.GrossRegisteredTonnage),
+			Owner:                  cmp.Or(eVessel.Owner, otherVessel.Owner),
 		}
 	}
 
