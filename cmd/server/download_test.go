@@ -103,16 +103,25 @@ func TestDownloader_setupPeriodicRefreshing_scheduledFailureKeepsRunning(t *test
 		Lists:      map[string]int{"us_ofac": 1},
 		ListHashes: map[string]string{"us_ofac": "abc"},
 	}
-	dl := &scriptedDownloader{
-		steps: []struct {
+	// Keep the failure for several ticks. With one failing tick the failed state
+	// lasts only one RefreshInterval, and a slow poll (for example on Windows)
+	// can miss it.
+	const failedTicks = 10
+	dl := &scriptedDownloader{}
+	dl.steps = append(dl.steps, struct {
+		stats download.Stats
+		err   error
+	}{stats: ok}) // startup succeeds
+	for i := 0; i < failedTicks; i++ {
+		dl.steps = append(dl.steps, struct {
 			stats download.Stats
 			err   error
-		}{
-			{stats: ok},                      // startup succeeds
-			{err: errors.New("origin down")}, // first scheduled tick fails
-			{stats: ok},                      // later tick recovers
-		},
+		}{err: errors.New("origin down")}) // scheduled ticks fail
 	}
+	dl.steps = append(dl.steps, struct {
+		stats download.Stats
+		err   error
+	}{stats: ok}) // later tick recovers
 
 	conf := download.Config{
 		RefreshInterval: 20 * time.Millisecond,
@@ -127,14 +136,14 @@ func TestDownloader_setupPeriodicRefreshing_scheduledFailureKeepsRunning(t *test
 	// Wait until the failing scheduled refresh has run.
 	require.Eventually(t, func() bool {
 		return dl.callCount() >= 2 && r.Status().State == download.StateFailed
-	}, 2*time.Second, 5*time.Millisecond)
+	}, 5*time.Second, 5*time.Millisecond)
 
 	require.Contains(t, r.Status().LastError, "origin down")
 
 	// Wait for a successful recovery tick so we know the loop kept going.
 	require.Eventually(t, func() bool {
-		return dl.callCount() >= 3 && r.Status().State == download.StateSucceeded
-	}, 2*time.Second, 5*time.Millisecond)
+		return dl.callCount() >= failedTicks+2 && r.Status().State == download.StateSucceeded
+	}, 5*time.Second, 5*time.Millisecond)
 
 	// No fatal error should have been reported while we were running.
 	select {
