@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	fyne.io/fyne/v2 v2.8.4
-	github.com/OpenRouterTeam/go-sdk v0.9.223
+	github.com/OpenRouterTeam/go-sdk v0.9.224
 	github.com/PhonoGrams/beider_morse v0.1.0
 	github.com/PhonoGrams/double_metaphone v0.1.0
 	github.com/PhonoGrams/editex v0.1.0
@@ -16,7 +16,7 @@ require (
 	github.com/abadojack/whatlanggo v1.0.1
 	github.com/adamdecaf/deepparse-go v0.3.0
 	github.com/adamdecaf/merge v0.2.2
-	github.com/antchfx/htmlquery v1.3.7
+	github.com/antchfx/htmlquery v1.4.0
 	github.com/bbalet/stopwords v1.0.0
 	github.com/ccoveille/go-safecast/v2 v2.1.2
 	github.com/dongri/phonenumber v0.1.14
@@ -61,7 +61,7 @@ require (
 	fyne.io/systray v1.12.3-0.20260810170012-af4e8e793ec4 // indirect
 	github.com/BurntSushi/toml v1.6.0 // indirect
 	github.com/GoogleCloudPlatform/grpc-gcp-go/grpcgcp v1.6.0 // indirect
-	github.com/antchfx/xpath v1.3.9 // indirect
+	github.com/antchfx/xpath v1.4.0 // indirect
 	github.com/anthonynsimon/bild v0.17.1 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cenkalti/backoff/v7 v7.0.3 // indirect
