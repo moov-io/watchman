@@ -7,8 +7,12 @@ cloud.google.com/go/alloydb v1.33.1 h1:R1sSbm+mQMid3dBF604dR2wuNL87dMBpWEJqyma9H
 cloud.google.com/go/alloydb v1.33.1/go.mod h1:LQ1M5pgEolh9lf6z/25SQtD6pCq8vVcDt3lpmzvQ8is=
 cloud.google.com/go/alloydbconn v1.20.0 h1:Ll3GSOlPsqjmh+NgBhMQKl7qSZQoOxjMbunuC0zRuDY=
 cloud.google.com/go/alloydbconn v1.20.0/go.mod h1:UJC2Yl4yKK/kNoaKM3bZE506FfVuHXfCA/lJTkDXU4c=
+cloud.google.com/go/alloydbconn v1.21.0 h1:vnhF5suYUJK+wB2d51qnStsrk5EaCpI/M7D1CEblwnQ=
+cloud.google.com/go/alloydbconn v1.21.0/go.mod h1:RGSNr/BuAbsPHQgW1+lb81gFwFw+woqHoroAKgX1Ozw=
 cloud.google.com/go/auth v0.24.5 h1:uJmCA/tQ66kowrFndTITFOvuInWrozxTUR0ZW7Ofo98=
 cloud.google.com/go/auth v0.24.5/go.mod h1:1sKRPX9E44bRVbJwo7o8P+AhkYZkg1idTQC7Kreq+hI=
+cloud.google.com/go/auth v0.24.6 h1:9nC7OIZf6MY1aiUOjXKhuxBu/rW+OAY7wjWmIN6oH6E=
+cloud.google.com/go/auth v0.24.6/go.mod h1:5nHWkJ19xFi9FzTDV7F2nyB/H7jyCA340aZXAczXfIk=
 cloud.google.com/go/auth/oauth2adapt v0.3.1 h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
 cloud.google.com/go/auth/oauth2adapt v0.3.1/go.mod h1:B1nM4FJDxoDqAt3PXFG4IflUoQ5kvWAOOM3R+5wAszg=
 cloud.google.com/go/compute/metadata v0.10.0 h1:pyKMUQSwchgkIBBJGdILqQbs/BNJXqwSA7Ej6LAvvtY=
@@ -156,6 +160,8 @@ github.com/envoyproxy/go-control-plane v0.14.0 h1:hbG2kr4RuFj222B6+7T83thSPqLjwB
 github.com/envoyproxy/go-control-plane v0.14.0/go.mod h1:NcS5X47pLl/hfqxU70yPwL9ZMkUlwlKxtAohpi2wBEU=
 github.com/envoyproxy/go-control-plane/envoy v1.40.0 h1:G4dcl8KE/HVPnZ25BBdvGZWi8JjyeBfQSvm95U5P1Qc=
 github.com/envoyproxy/go-control-plane/envoy v1.40.0/go.mod h1:UZVGjwWu2QV8PkGSlXmqWiSgqCGZe16TgIu4jDl3T5w=
+github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261014170222-9c4befd3c419 h1:DybMDTfb3z9UZasQ2vRKnt7VmhjR7HDaOdflhJt7SDI=
+github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261014170222-9c4befd3c419/go.mod h1:UZVGjwWu2QV8PkGSlXmqWiSgqCGZe16TgIu4jDl3T5w=
 github.com/envoyproxy/go-control-plane/ratelimit v0.1.0 h1:/G9QYbddjL25KvtKTv3an9lx6VBE2cnb8wp1vEGNYGI=
 github.com/envoyproxy/go-control-plane/ratelimit v0.1.0/go.mod h1:Wk+tMFAFbCXaJPzVVHnPgRKdUdwW/KdbRt94AzgRee4=
 github.com/envoyproxy/protoc-gen-validate v0.1.0/go.mod h1:iSmxcyjqTsJpI2R4NaDN7+kN2VEUnK/pcBlmesArF7c=
@@ -255,6 +261,8 @@ github.com/googleapis/gax-go/v2 v2.27.1 h1:inIJN95bs7elpT5vLMPVrH15REtfKuny3Wpdc
 github.com/googleapis/gax-go/v2 v2.27.1/go.mod h1:pOEcLAqFkNzvxW2TbbXzRoOc7BFAoDWj7n0QniBN/9o=
 github.com/googleapis/go-sql-spanner v1.28.0 h1:0ioe1w9eSHCZc6HijlN5Xdtt629Yjf6tVKQTseznmkM=
 github.com/googleapis/go-sql-spanner v1.28.0/go.mod h1:newbyUg5na5y184tvS0Z4RRLkLMBP+SB5w3F1Tdsuak=
+github.com/googleapis/go-sql-spanner v1.29.0 h1:ZVGpz/WWBQOeVe+Mzx61THuwlWvc+lpYDOuzTLn1BHQ=
+github.com/googleapis/go-sql-spanner v1.29.0/go.mod h1:CQwUI+M3mHzD68QdY0hctMXeq/oN7uJWcupRGysFUow=
 github.com/gorilla/mux v1.8.1 h1:TuBL49tXwgrFYWhqrNgrUNEY92u81SPhu7sTdzQEiWY=
 github.com/gorilla/mux v1.8.1/go.mod h1:AKf9I4AEqPTmMytcMc0KkNouC66V3BtZ4qD5fmWSiMQ=
 github.com/grpc-ecosystem/grpc-gateway/v2 v2.34.0 h1:vzlTzzi4tHLa/JQdIE5LeXw6SEX5EVVhq/VPqKHnKOk=
@@ -327,6 +335,8 @@ github.com/modelcontextprotocol/go-sdk v1.9.1 h1:rNIV7/c0NLIZpknHmxmdQsl8APoJOUp
 github.com/modelcontextprotocol/go-sdk v1.9.1/go.mod h1:dL7u98E/zjJTGzEq+j30jQ8K2k1mb6LeAH4inEcSGts=
 github.com/moov-io/base v0.69.0 h1:hkFYefn3GcjSaRkYW0gjfQ5vjGv3bPFg3NqKmWuFoQQ=
 github.com/moov-io/base v0.69.0/go.mod h1:sRPO8ZGUmDe2DCijHyAQkRUiog7qVOKZzNOkhx6dyiY=
+github.com/moov-io/base v0.69.1 h1:Z9e4ZmLv3pF6GZq64kf4Y4DwjFJjQ+VXK2FIIKAEUHI=
+github.com/moov-io/base v0.69.1/go.mod h1:ZUyoJ7z+9CTM91d98dR2nWncL17MstbVHjK7vkU7SSs=
 github.com/moov-io/gopostal v0.1.2 h1:7GlXeIKVuW83kSU/Pqpk5xgUQzaC15VUWdJDGchzE6A=
 github.com/moov-io/gopostal v0.1.2/go.mod h1:gP16LiMQUcLYlRjvs0vA70oiZ9TGNbDWadIIbCOia4w=
 github.com/moov-io/iso3166 v0.6.0 h1:BW7b82gNAzGwLSX6zOSY5zJpvSd+wmFif9KC9Ot81t8=
@@ -367,6 +377,8 @@ github.com/prometheus/procfs v0.23.0 h1:ad+S6FTkzwaMgacKLM5h6bNKExS+DMH0YiUwXItH
 github.com/prometheus/procfs v0.23.0/go.mod h1:3AVXO0FqLafyYFU/V/IQRZlC8Rgqz8Dm/x6pKLK+RIk=
 github.com/rickar/cal/v2 v2.1.36 h1:k7DbSvlqKdRuZII7IlqanyWGIir/yrnU30Jgcn9tglI=
 github.com/rickar/cal/v2 v2.1.36/go.mod h1:/fdlMcx7GjPlIBibMzOM9gMvDBsrK+mOtRXdTzUqV/A=
+github.com/rickar/cal/v2 v2.1.37 h1:Zh/7j/79UBOqUDN4C3r6NCOVkzqyGKhmekK9XbQE18c=
+github.com/rickar/cal/v2 v2.1.37/go.mod h1:/fdlMcx7GjPlIBibMzOM9gMvDBsrK+mOtRXdTzUqV/A=
 github.com/rogpeppe/go-internal v1.9.0 h1:73kH8U+JUqXU8lRuOHeVHaa/SZPifC7BkcraZVejAe8=
 github.com/rogpeppe/go-internal v1.9.0/go.mod h1:WtVeX8xhTBvf0smdhujwtBcq4Qrzq/fJaraNFVN+nFs=
 github.com/rymdport/portal v0.4.2 h1:7jKRSemwlTyVHHrTGgQg7gmNPJs88xkbKcIL3NlcmSU=
@@ -583,8 +595,12 @@ google.golang.org/genproto v0.0.0-20261201194521-28d205f37f71 h1:TgbiiUZNj0ISmbi
 google.golang.org/genproto v0.0.0-20261201194521-28d205f37f71/go.mod h1:RF3d8dPKMdeJk9wrexomJ0hZLM8jzPBwtXbdhCH+FW0=
 google.golang.org/genproto/googleapis/api v0.0.0-20261202194610-22e8acf14972 h1:gCcQH4NWwNzKNSZECKA7HFLmPqPzLjpi1wdn/9jHybE=
 google.golang.org/genproto/googleapis/api v0.0.0-20261202194610-22e8acf14972/go.mod h1:T2EZt+uhefg9Jhmovc6NLhtwf6cJnFAk1UDcWG5zS9k=
+google.golang.org/genproto/googleapis/api v0.0.0-20261208174415-ec42e8b014cb h1:t4cN4hekAKsWvBmX0dT+RSWUZ8WZ3/GpyK2zgNWGRko=
+google.golang.org/genproto/googleapis/api v0.0.0-20261208174415-ec42e8b014cb/go.mod h1:4jR+drEJF/cB1dZIGPOH2FZYGDq8frPkyxK5GS0+l00=
 google.golang.org/genproto/googleapis/rpc v0.0.0-20261202194610-22e8acf14972 h1:+HvG6t+1Owr+0YLuHo6vnpgP1MvAqlpovMQ2QIMKNsg=
 google.golang.org/genproto/googleapis/rpc v0.0.0-20261202194610-22e8acf14972/go.mod h1:OaIUM3+LpYcK2GXM4FTmhWoIq371Owdr+Cc7/BsYHHc=
+google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb h1:Pv75o/IxG1jCEKnH/tjhqX6zHQaPnAnhiYqDpHPdrcA=
+google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb/go.mod h1:OaIUM3+LpYcK2GXM4FTmhWoIq371Owdr+Cc7/BsYHHc=
 google.golang.org/grpc v1.19.0/go.mod h1:mqu4LbDTu4XGKhr4mRzUsmM4RtVoemTSY81AxZiDr8c=
 google.golang.org/grpc v1.23.0/go.mod h1:Y5yQAOtifL1yxbo5wqy6BxZv8vAUGQwXBOALyacEbxg=
 google.golang.org/grpc v1.25.1/go.mod h1:c3i+UQWmh7LiEpx4sFZnkU36qjEYZ0imhYfXVyQciAY=
@@ -592,6 +608,8 @@ google.golang.org/grpc v1.27.0/go.mod h1:qbnxyOmOxrQa7FizSgH+ReBfzJrCY1pSN7KXBS8
 google.golang.org/grpc v1.33.2/go.mod h1:JMHMWHQWaTccqQQlmk3MJZS+GWXOdAesneDmEnv2fbc=
 google.golang.org/grpc v1.85.1 h1:Kr3YAQWURn2+s1MQ1P2VEfbUAID2sTnOByfgsilL1zg=
 google.golang.org/grpc v1.85.1/go.mod h1:0rQrOD58yjal/0EaVbGBANindixsCZNQPDV3VKtaKuQ=
+google.golang.org/grpc v1.86.0 h1:6fjQ2dP70r1tBE0hu+9JwTqJQFM4DtwWP/nh21yt97k=
+google.golang.org/grpc v1.86.0/go.mod h1:f7bX1I6BdLwkqJASE3AYJxCO7OojoaPuneadNRZujxg=
 google.golang.org/protobuf v0.0.0-20200109180630-ec00e32a8dfd/go.mod h1:DFci5gLYBciE7Vtevhsrf46CRTquxDuWsQurQQe4oz8=
 google.golang.org/protobuf v0.0.0-20200221191635-4d8936d0db64/go.mod h1:kwYJMbMJ01Woi6D6+Kah6886xMZcty6N08ah7+eCXa0=
 google.golang.org/protobuf v0.0.0-20200228230310-ab0ca4ff8a60/go.mod h1:cfTl7dwQJ+fmap5saPgwCLgHXTUD7jkjRqWcaiX5VyM=
