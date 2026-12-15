@@ -91,9 +91,16 @@ func (c *controller) search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	minMatch, err := extractSearchMinMatch(queryParams)
+	if err != nil {
+		err = c.logger.Error().LogErrorf("problem reading v2 search request: %w", err).Err()
+		api.ErrorResponse(w, err)
+		return
+	}
+
 	opts := SearchOpts{
 		Limit:          extractSearchLimit(queryParams),
-		MinMatch:       extractSearchMinMatch(queryParams),
+		MinMatch:       minMatch,
 		RequestID:      queryParams.Get("requestID"),
 		Debug:          debug,
 		DebugMinMatch:  debugMinMatch,
@@ -170,12 +177,24 @@ func extractSearchLimit(q *api.QueryParams) int {
 	return limit
 }
 
-func extractSearchMinMatch(q *api.QueryParams) float64 {
-	if v := q.Get("minMatch"); v != "" {
-		n, _ := strconv.ParseFloat(v, 64)
-		return n
+func extractSearchMinMatch(q *api.QueryParams) (float64, error) {
+	return parseSearchMinMatch(q.Get("minMatch"))
+}
+
+func parseSearchMinMatch(raw string) (float64, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return 0.00, nil
 	}
-	return 0.00
+	n, err := strconv.ParseFloat(raw, 64)
+	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
+		// Omit the raw value so HTTP error logs are not a log-injection source.
+		return 0, fmt.Errorf("invalid minMatch value")
+	}
+	if n < 0 || n > 1 {
+		return 0, fmt.Errorf("minMatch must be between 0.0 and 1.0")
+	}
+	return n, nil
 }
 
 func extractSearchDebug(q *api.QueryParams) (bool, float64, error) {
