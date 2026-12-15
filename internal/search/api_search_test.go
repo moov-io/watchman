@@ -134,6 +134,49 @@ func TestParseSearchDebug(t *testing.T) {
 	}
 }
 
+func TestParseSearchMinMatch(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		in          string
+		want        float64
+		errContains string
+	}{
+		{in: "", want: 0.0},
+		{in: "0", want: 0.0},
+		{in: "0.0", want: 0.0},
+		{in: "0.80", want: 0.80},
+		{in: ".8", want: 0.8},
+		{in: "1", want: 1.0},
+		{in: "1.0", want: 1.0},
+		{in: " 0.75 ", want: 0.75},
+		{in: "abc", errContains: "invalid minMatch value"},
+		{in: "0,80", errContains: "invalid minMatch value"},
+		{in: "NaN", errContains: "invalid minMatch value"},
+		{in: "Inf", errContains: "invalid minMatch value"},
+		{in: "-Inf", errContains: "invalid minMatch value"},
+		{in: "1.5", errContains: "minMatch must be between"},
+		{in: "-0.1", errContains: "minMatch must be between"},
+	}
+	for _, tc := range cases {
+		name := tc.in
+		if name == "" {
+			name = "empty"
+		}
+		t.Run(name, func(t *testing.T) {
+			got, err := parseSearchMinMatch(tc.in)
+			if tc.errContains != "" {
+				require.Error(t, err)
+				require.Contains(t, err.Error(), tc.errContains)
+				require.NotContains(t, err.Error(), tc.in)
+				return
+			}
+			require.NoError(t, err)
+			require.InDelta(t, tc.want, got, 0.0000001)
+		})
+	}
+}
+
 func TestAPI_readSearchRequest(t *testing.T) {
 	ctx := context.Background()
 
@@ -516,6 +559,29 @@ func TestAPI_Search(t *testing.T) {
 
 		require.Equal(t, http.StatusBadRequest, w.Code)
 		require.Contains(t, w.Body.String(), "debug threshold must be between 0.0 and 1.0")
+	})
+
+	t.Run("minMatch invalid value", func(t *testing.T) {
+		for _, raw := range []string{"NaN", "maybe"} {
+			req := httptest.NewRequest("GET", "/v2/search?name=Mohammad&type=person&minMatch="+raw, nil)
+
+			w := httptest.NewRecorder()
+			env.router.ServeHTTP(w, req)
+
+			require.Equal(t, http.StatusBadRequest, w.Code)
+			require.Contains(t, w.Body.String(), "invalid minMatch value")
+			require.NotContains(t, w.Body.String(), raw)
+		}
+	})
+
+	t.Run("minMatch out of range", func(t *testing.T) {
+		req := httptest.NewRequest("GET", "/v2/search?name=Mohammad&type=person&minMatch=1.5", nil)
+
+		w := httptest.NewRecorder()
+		env.router.ServeHTTP(w, req)
+
+		require.Equal(t, http.StatusBadRequest, w.Code)
+		require.Contains(t, w.Body.String(), "minMatch must be between 0.0 and 1.0")
 	})
 
 	t.Run("swift only finds listed bank", func(t *testing.T) {
