@@ -70,11 +70,15 @@ func (dl *downloader) RefreshAll(ctx context.Context) (Stats, error) {
 		StartedAt:  time.Now().In(time.UTC),
 	}
 
-	// Validate IgnoredDownloadErrors before spawning any goroutines so we can
-	// return a clean error without having to tear down the errgroup machinery.
+	// Validate IgnoredDownloadErrors and IncludedLists before spawning any goroutines
+	// so we can return a clean error without having to tear down the errgroup machinery.
 	ignoredLists := getIgnoredDownloadErrors(dl.conf)
 	if err := validateIgnoredDownloadErrors(dl.conf, ignoredLists); err != nil {
 		return stats, err
+	}
+	requestedLists := getIncludedLists(dl.conf)
+	if extra := findExtraLists(requestedLists, validDownloadableLists(dl.conf)); extra != "" {
+		return stats, fmt.Errorf("unknown lists: %v", extra)
 	}
 
 	logger := dl.logger.Info().With(log.Fields{
@@ -122,7 +126,6 @@ func (dl *downloader) RefreshAll(ctx context.Context) (Stats, error) {
 	var producerWg sync.WaitGroup
 
 	// Track what lists have been requested and loaded
-	requestedLists := getIncludedLists(dl.conf)
 	var listsLoaded []search.SourceList
 
 	if len(requestedLists) == 0 {
@@ -323,14 +326,12 @@ func (dl *downloader) RefreshAll(ctx context.Context) (Stats, error) {
 	// Compare the configured lists against those we actually loaded.
 	// Any extra lists are an error as we don't want to silently ignore them.
 	if len(listsLoaded) > len(requestedLists) {
+		producerWg.Wait()
 		close(preparedLists)
+		<-resultsDone
+		_ = g.Wait()
 
 		return stats, fmt.Errorf("loaded extra lists: %#v loaded compared to %#v configured", listsLoaded, requestedLists)
-	}
-	if extra := findExtraLists(requestedLists, listsLoaded); extra != "" {
-		close(preparedLists)
-
-		return stats, fmt.Errorf("unknown lists: %v", extra)
 	}
 
 	// Add a goroutine to close the channel when all producers are done
@@ -469,15 +470,7 @@ func getIgnoredDownloadErrors(conf Config) []search.SourceList {
 	return slices.Compact(out)
 }
 
-// validateIgnoredDownloadErrors returns an error if any entry in ignoredLists is
-// not a known standard downloadable list and is not a configured
-// OpenSanctions or Senzing source list.
-func validateIgnoredDownloadErrors(conf Config, ignoredLists []search.SourceList) error {
-	if len(ignoredLists) == 0 {
-		return nil
-	}
-
-	// Build the full set of valid names from standard + custom lists.
+func validDownloadableLists(conf Config) []search.SourceList {
 	allValid := make([]search.SourceList, len(knownDownloadableLists))
 	copy(allValid, knownDownloadableLists)
 	for _, l := range conf.OpenSanctions.Lists {
@@ -486,6 +479,18 @@ func validateIgnoredDownloadErrors(conf Config, ignoredLists []search.SourceList
 	for _, l := range conf.Senzing {
 		allValid = append(allValid, normalizeListName(l.SourceList))
 	}
+	return allValid
+}
+
+// validateIgnoredDownloadErrors returns an error if any entry in ignoredLists is
+// not a known standard downloadable list and is not a configured
+// OpenSanctions or Senzing source list.
+func validateIgnoredDownloadErrors(conf Config, ignoredLists []search.SourceList) error {
+	if len(ignoredLists) == 0 {
+		return nil
+	}
+
+	allValid := validDownloadableLists(conf)
 
 	for _, ignored := range ignoredLists {
 		// Normalize the ignored entry for the lookup so that validation itself is

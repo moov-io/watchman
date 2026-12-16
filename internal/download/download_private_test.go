@@ -1,8 +1,11 @@
 package download
 
 import (
+	"context"
+	"path/filepath"
 	"testing"
 
+	"github.com/moov-io/base/log"
 	"github.com/moov-io/watchman/pkg/search"
 
 	"github.com/stretchr/testify/require"
@@ -246,4 +249,21 @@ func TestConfig_findExtraLists(t *testing.T) {
 			require.Equal(t, tc.expected, got)
 		})
 	}
+}
+
+func TestDownloader_RefreshAll_UnknownListWithValidList(t *testing.T) {
+	logger := log.NewTestLogger()
+	conf := Config{
+		InitialDataDirectory: filepath.Join("..", "..", "internal", "ofactest", "testdata"),
+		IncludedLists: []search.SourceList{
+			search.SourceUSOFAC,
+			search.SourceList("unknown_list"),
+		},
+	}
+
+	dl, err := NewDownloader(logger, conf, nil)
+	require.NoError(t, err)
+
+	_, err = dl.RefreshAll(context.Background())
+	require.ErrorContains(t, err, "unknown lists: unknown_list")
 }
