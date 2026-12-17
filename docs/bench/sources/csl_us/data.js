@@ -1,78 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797455192378,
+  "lastUpdate": 1797530519910,
   "repoUrl": "https://github.com/moov-io/watchman",
   "entries": {
     "moov-io/watchman CSL US Benchmarks": [
-      {
-        "commit": {
-          "author": {
-            "name": "renovate[bot]",
-            "username": "renovate[bot]",
-            "email": "29139614+renovate[bot]@users.noreply.github.com"
-          },
-          "committer": {
-            "name": "GitHub",
-            "username": "web-flow",
-            "email": "noreply@github.com"
-          },
-          "id": "dc78675ecc69f6dc7a55c7fde9237448beba2521",
-          "message": "fix(deps): update module github.com/openrouterteam/go-sdk to v0.9.124 (#1037)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-          "timestamp": "2026-11-20T17:14:34Z",
-          "url": "https://github.com/moov-io/watchman/commit/dc78675ecc69f6dc7a55c7fde9237448beba2521"
-        },
-        "date": 1795205255867,
-        "tool": "go",
-        "benches": [
-          {
-            "name": "BenchmarkRead",
-            "value": 39975824,
-            "unit": "ns/op\t58558218 B/op\t46933 allocs/op",
-            "extra": "30 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkRead - ns/op",
-            "value": 39975824,
-            "unit": "ns/op",
-            "extra": "30 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkRead - B/op",
-            "value": 58558218,
-            "unit": "B/op",
-            "extra": "30 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkRead - allocs/op",
-            "value": 46933,
-            "unit": "allocs/op",
-            "extra": "30 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity",
-            "value": 4374861.5,
-            "unit": "ns/op\t2099394 B/op\t11479 allocs/op",
-            "extra": "274 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity - ns/op",
-            "value": 4374861.5,
-            "unit": "ns/op",
-            "extra": "274 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity - B/op",
-            "value": 2099394,
-            "unit": "B/op",
-            "extra": "274 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity - allocs/op",
-            "value": 11479,
-            "unit": "allocs/op",
-            "extra": "274 times\n2 procs"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -1750,6 +1680,76 @@ window.BENCHMARK_DATA = {
             "value": 11577,
             "unit": "allocs/op",
             "extra": "314 times\n2 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "renovate[bot]",
+            "username": "renovate[bot]",
+            "email": "29139614+renovate[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "05bce67f393bddbf150ac0b6764e1a28f0439028",
+          "message": "fix(deps): update module github.com/openrouterteam/go-sdk to v0.9.241 (#1186)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-17T07:50:26Z",
+          "url": "https://github.com/moov-io/watchman/commit/05bce67f393bddbf150ac0b6764e1a28f0439028"
+        },
+        "date": 1797530519562,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkRead",
+            "value": 42101160.5,
+            "unit": "ns/op\t58558219 B/op\t46933 allocs/op",
+            "extra": "27 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkRead - ns/op",
+            "value": 42101160.5,
+            "unit": "ns/op",
+            "extra": "27 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkRead - B/op",
+            "value": 58558219,
+            "unit": "B/op",
+            "extra": "27 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkRead - allocs/op",
+            "value": 46933,
+            "unit": "allocs/op",
+            "extra": "27 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity",
+            "value": 4252448,
+            "unit": "ns/op\t2104626 B/op\t11573 allocs/op",
+            "extra": "284 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity - ns/op",
+            "value": 4252448,
+            "unit": "ns/op",
+            "extra": "284 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity - B/op",
+            "value": 2104626,
+            "unit": "B/op",
+            "extra": "284 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity - allocs/op",
+            "value": 11573,
+            "unit": "allocs/op",
+            "extra": "284 times\n2 procs"
           }
         ]
       }
