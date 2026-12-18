@@ -454,8 +454,7 @@ func compareExactCryptoAddresses[Q any, I any](w io.Writer, query Entity[Q], ind
 				continue
 			}
 
-			// both have currency specified - need both to match
-			if qCurrency != "" && iCurrency != "" && qCurrency != iCurrency {
+			if !cryptoCurrenciesCompatible(qCurrency, iCurrency, qAddr, iAddr) {
 				continue
 			}
 

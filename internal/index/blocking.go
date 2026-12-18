@@ -49,9 +49,12 @@ func (c *corpus) cryptoHits(query search.Entity[search.Value], partition []int) 
 		if key != "" {
 			hits = append(hits, intersectSorted(c.cryptoKeys[key], partition)...)
 		}
-		_, qAddr := search.NormalizeCryptoAddress(addr.Currency, rawAddr)
+		qCurrency, qAddr := search.NormalizeCryptoAddress(addr.Currency, rawAddr)
 		if qAddr != "" {
 			hits = append(hits, intersectSorted(c.cryptoNoCurrencyKeys[qAddr], partition)...)
+			if search.IsEVMCryptoAddress(qCurrency, qAddr) {
+				hits = append(hits, intersectSorted(c.cryptoAddrKeys[qAddr], partition)...)
+			}
 		}
 	}
 	return hits

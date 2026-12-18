@@ -112,3 +112,50 @@ func isBech32Address(normCurrency, addr string) bool {
 	}
 	return true
 }
+
+var evmCurrencies = map[string]struct{}{
+	// Major EVM chains and standards
+	"ETH":   {},
+	"ERC20": {},
+	"ARB":   {},
+	"OP":    {},
+	"BASE":  {},
+	"MATIC": {},
+	"POL":   {},
+	"BSC":   {},
+	"BNB":   {},
+	"AVAX":  {},
+	"FTM":   {},
+	"ETC":   {},
+	// Major multi-chain tokens commonly screened on EVM networks
+	"USDT":  {},
+	"USDC":  {},
+	"DAI":   {},
+	"WBTC":  {},
+	"WETH":  {},
+	"PYUSD": {},
+}
+
+func isEVMCurrency(normCurrency string) bool {
+	_, ok := evmCurrencies[normCurrency]
+	return ok
+}
+
+// cryptoCurrenciesCompatible reports whether two normalized currencies can match
+// for the given normalized addresses. Besides exact or unspecified currencies,
+// two distinct EVM-compatible currencies match when both addresses are valid
+// 42-character 0x EVM hex addresses (e.g., OFAC ETH vs. query USDT/USDC/ARB).
+func cryptoCurrenciesCompatible(qCurrency, iCurrency, qAddr, iAddr string) bool {
+	if qCurrency == "" || iCurrency == "" || qCurrency == iCurrency {
+		return true
+	}
+	return isEVMAddress(qAddr) && isEVMAddress(iAddr) &&
+		isEVMCurrency(qCurrency) && isEVMCurrency(iCurrency)
+}
+
+// IsEVMCryptoAddress reports whether currency is a known EVM-compatible
+// currency/token and address is a valid 42-character 0x EVM hex address.
+func IsEVMCryptoAddress(currency, address string) bool {
+	normCurrency, normAddr := NormalizeCryptoAddress(currency, address)
+	return isEVMCurrency(normCurrency) && isEVMAddress(normAddr)
+}
