@@ -1,78 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797530519910,
+  "lastUpdate": 1797616098582,
   "repoUrl": "https://github.com/moov-io/watchman",
   "entries": {
     "moov-io/watchman CSL US Benchmarks": [
-      {
-        "commit": {
-          "author": {
-            "name": "renovate[bot]",
-            "username": "renovate[bot]",
-            "email": "29139614+renovate[bot]@users.noreply.github.com"
-          },
-          "committer": {
-            "name": "GitHub",
-            "username": "web-flow",
-            "email": "noreply@github.com"
-          },
-          "id": "b41f16e186e477b96c6d320ddeb6a1d9d2290e6b",
-          "message": "fix(deps): update module github.com/openrouterteam/go-sdk to v0.9.126 (#1038)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-          "timestamp": "2026-11-21T02:03:45Z",
-          "url": "https://github.com/moov-io/watchman/commit/b41f16e186e477b96c6d320ddeb6a1d9d2290e6b"
-        },
-        "date": 1795288345685,
-        "tool": "go",
-        "benches": [
-          {
-            "name": "BenchmarkRead",
-            "value": 40160182.5,
-            "unit": "ns/op\t58558220 B/op\t46933 allocs/op",
-            "extra": "28 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkRead - ns/op",
-            "value": 40160182.5,
-            "unit": "ns/op",
-            "extra": "28 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkRead - B/op",
-            "value": 58558220,
-            "unit": "B/op",
-            "extra": "28 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkRead - allocs/op",
-            "value": 46933,
-            "unit": "allocs/op",
-            "extra": "28 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity",
-            "value": 4353233,
-            "unit": "ns/op\t2100347 B/op\t11479 allocs/op",
-            "extra": "272 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity - ns/op",
-            "value": 4353233,
-            "unit": "ns/op",
-            "extra": "272 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity - B/op",
-            "value": 2100347,
-            "unit": "B/op",
-            "extra": "272 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity - allocs/op",
-            "value": 11479,
-            "unit": "allocs/op",
-            "extra": "272 times\n2 procs"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -1750,6 +1680,76 @@ window.BENCHMARK_DATA = {
             "value": 11573,
             "unit": "allocs/op",
             "extra": "284 times\n2 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "renovate[bot]",
+            "username": "renovate[bot]",
+            "email": "29139614+renovate[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "100f25085d406a982bf6757a0524099bbab3c829",
+          "message": "fix(deps): update all (#1190)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-18T07:51:30Z",
+          "url": "https://github.com/moov-io/watchman/commit/100f25085d406a982bf6757a0524099bbab3c829"
+        },
+        "date": 1797616098063,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkRead",
+            "value": 36726051.5,
+            "unit": "ns/op\t58558216 B/op\t46933 allocs/op",
+            "extra": "32 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkRead - ns/op",
+            "value": 36726051.5,
+            "unit": "ns/op",
+            "extra": "32 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkRead - B/op",
+            "value": 58558216,
+            "unit": "B/op",
+            "extra": "32 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkRead - allocs/op",
+            "value": 46933,
+            "unit": "allocs/op",
+            "extra": "32 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity",
+            "value": 4356178.5,
+            "unit": "ns/op\t2105652 B/op\t11574 allocs/op",
+            "extra": "276 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity - ns/op",
+            "value": 4356178.5,
+            "unit": "ns/op",
+            "extra": "276 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity - B/op",
+            "value": 2105652,
+            "unit": "B/op",
+            "extra": "276 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity - allocs/op",
+            "value": 11574,
+            "unit": "allocs/op",
+            "extra": "276 times\n2 procs"
           }
         ]
       }
