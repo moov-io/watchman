@@ -156,6 +156,34 @@ func TestCompareExactCryptoAddresses(t *testing.T) {
 			wantMatch: false,
 			wantScore: 0.0,
 		},
+		{
+			name:      "EVM cross-chain ETH indexed matches USDT query",
+			query:     []CryptoAddress{{Currency: "USDT", Address: "0x098b716b8aaf21512996dc57eb0615e2383e2f96"}},
+			index:     []CryptoAddress{{Currency: "ETH", Address: "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"}},
+			wantMatch: true,
+			wantScore: 1.0,
+		},
+		{
+			name:      "EVM cross-chain ARB query matches USDC indexed",
+			query:     []CryptoAddress{{Currency: "ARB", Address: "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"}},
+			index:     []CryptoAddress{{Currency: "USDC", Address: "0x098b716b8aaf21512996dc57eb0615e2383e2f96"}},
+			wantMatch: true,
+			wantScore: 1.0,
+		},
+		{
+			name:      "Multi-chain USDT EVM does not match USDT TRON",
+			query:     []CryptoAddress{{Currency: "USDT", Address: "0x098b716b8aaf21512996dc57eb0615e2383e2f96"}},
+			index:     []CryptoAddress{{Currency: "USDT", Address: "TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"}},
+			wantMatch: false,
+			wantScore: 0.0,
+		},
+		{
+			name:      "Non-EVM currencies with identical address do not cross-match",
+			query:     []CryptoAddress{{Currency: "BTC", Address: "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"}},
+			index:     []CryptoAddress{{Currency: "LTC", Address: "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"}},
+			wantMatch: false,
+			wantScore: 0.0,
+		},
 	}
 
 	for _, tc := range tests {
