@@ -7,11 +7,19 @@ package mcp
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"math"
+	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/moov-io/watchman/internal/search"
 	pubsearch "github.com/moov-io/watchman/pkg/search"
+)
+
+const (
+	defaultSearchLimit = 10
+	maxSearchLimit     = 100
 )
 
 type SearchEntityRequest struct {
@@ -51,9 +59,12 @@ type SearchEntitiesRequest struct {
 }
 
 func (s *Server) HandleSearchEntities(ctx context.Context, req *mcp.CallToolRequest, args SearchEntitiesRequest) (*mcp.CallToolResult, any, error) {
+	entityType := pubsearch.EntityType(strings.TrimSpace(strings.ToLower(string(args.Request.Type))))
+	name := strings.TrimSpace(args.Request.Name)
+
 	searchReq := pubsearch.Entity[pubsearch.Value]{
-		Name:            args.Request.Name,
-		Type:            args.Request.Type,
+		Name:            name,
+		Type:            entityType,
 		Source:          args.Request.Source,
 		SourceID:        args.Request.SourceID,
 		Person:          args.Request.Person,
@@ -71,21 +82,50 @@ func (s *Server) HandleSearchEntities(ctx context.Context, req *mcp.CallToolRequ
 		SourceData:      args.Request.SourceData,
 	}
 
-	// Set default entity details if not provided
-	if args.Request.Type == pubsearch.EntityPerson && searchReq.Person == nil {
-		searchReq.Person = &pubsearch.Person{Name: args.Request.Name}
+	// Set default entity details if not provided, matching /v2/search
+	switch entityType {
+	case pubsearch.EntityPerson:
+		if searchReq.Person == nil {
+			searchReq.Person = &pubsearch.Person{Name: name}
+		}
+	case pubsearch.EntityBusiness:
+		if searchReq.Business == nil {
+			searchReq.Business = &pubsearch.Business{Name: name}
+		}
+	case pubsearch.EntityOrganization:
+		if searchReq.Organization == nil {
+			searchReq.Organization = &pubsearch.Organization{Name: name}
+		}
+	case pubsearch.EntityAircraft:
+		if searchReq.Aircraft == nil {
+			searchReq.Aircraft = &pubsearch.Aircraft{Name: name}
+		}
+	case pubsearch.EntityVessel:
+		if searchReq.Vessel == nil {
+			searchReq.Vessel = &pubsearch.Vessel{Name: name}
+		}
 	}
 
 	opts := search.SearchOpts{
-		Limit:    10,
+		Limit:    defaultSearchLimit,
 		MinMatch: 0.0,
 	}
 
 	if args.Limit != nil {
-		opts.Limit = *args.Limit
+		if *args.Limit <= 0 {
+			return nil, nil, errors.New("limit must be positive")
+		}
+		opts.Limit = min(*args.Limit, maxSearchLimit)
 	}
 	if args.MinMatch != nil {
-		opts.MinMatch = *args.MinMatch
+		m := *args.MinMatch
+		if math.IsNaN(m) || math.IsInf(m, 0) {
+			return nil, nil, errors.New("invalid minMatch value")
+		}
+		if m < 0 || m > 1 {
+			return nil, nil, errors.New("minMatch must be between 0.0 and 1.0")
+		}
+		opts.MinMatch = m
 	}
 	if args.IncludeDetails != nil && *args.IncludeDetails {
 		opts.Debug = true
