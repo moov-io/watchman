@@ -101,3 +101,22 @@ func TestItems_MinMatch(t *testing.T) {
 		got[1].Value.Name,
 	})
 }
+
+func TestItems_ZeroCapacityDefaultsToMax(t *testing.T) {
+	xs := largest.NewItems[search.Entity[search.Value]](0, 0.5)
+
+	xs.Add(makeItem("0", 0.5))
+	for i := 1; i <= 100; i++ {
+		name := string(rune('A' + i%26))
+		if i%2 == 0 {
+			xs.Add(makeItem(name, float64(i)))
+		} else {
+			xs.AddLocal(makeItem(name, float64(i)))
+		}
+	}
+
+	got := xs.Items()
+	require.Len(t, got, 100)
+	require.InDelta(t, 100.0, got[0].Weight, 0.001)
+	require.InDelta(t, 1.0, got[len(got)-1].Weight, 0.001)
+}
