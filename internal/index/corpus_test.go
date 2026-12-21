@@ -1139,3 +1139,69 @@ func TestSelectCandidates_SourceIDWithCryptoAddress(t *testing.T) {
 	}
 	require.ElementsMatch(t, []string{"target-id", "crypto-hit"}, sourceIDs)
 }
+
+func TestCorpus_EVMCrossChainCryptoHits(t *testing.T) {
+	entities := []search.Entity[search.Value]{
+		search.Entity[search.Value]{
+			Name:     "Sanctioned EVM Wallet",
+			Type:     search.EntityBusiness,
+			Source:   search.SourceUSOFAC,
+			SourceID: "evm-1",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "ETH", Address: "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"},
+			},
+		}.Normalize(),
+	}
+
+	c := buildCorpus(entities, nil)
+
+	query := search.Entity[search.Value]{
+		CryptoAddresses: []search.CryptoAddress{
+			{Currency: "USDT", Address: "0x098b716b8aaf21512996dc57eb0615e2383e2f96"},
+		},
+	}.Normalize()
+
+	hits := c.cryptoHits(query, []int{0})
+	require.Contains(t, hits, 0)
+}
+
+func TestCorpus_EVMIncompatibleCurrencyDoesNotSuppressNameMatch(t *testing.T) {
+	sharedAddr := "0x098B716B8Aaf21512996dC57EB0615e2383E2f96"
+	entities := []search.Entity[search.Value]{
+		search.Entity[search.Value]{
+			Name:     "Unrelated Non-EVM Record",
+			Type:     search.EntityBusiness,
+			Source:   search.SourceUSOFAC,
+			SourceID: "non-evm-1",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "BTC", Address: sharedAddr},
+			},
+		}.Normalize(),
+		search.Entity[search.Value]{
+			Name:     "Target Trading LLC",
+			Type:     search.EntityBusiness,
+			Source:   search.SourceUSOFAC,
+			SourceID: "name-match-1",
+		}.Normalize(),
+	}
+
+	c := buildCorpus(entities, nil)
+
+	query := search.Entity[search.Value]{
+		Name: "Target Trading LLC",
+		CryptoAddresses: []search.CryptoAddress{
+			{Currency: "USDT", Address: sharedAddr},
+		},
+	}.Normalize()
+
+	// Incompatible currency must not produce a crypto hit.
+	require.Empty(t, c.cryptoHits(query, []int{0, 1}))
+
+	// Candidate selection must still surface the valid name match.
+	got := c.selectCandidates(query, CandidateOpts{})
+	sourceIDs := make([]string, 0, got.Len())
+	for i := 0; i < got.Len(); i++ {
+		sourceIDs = append(sourceIDs, got.At(i).SourceID)
+	}
+	require.Contains(t, sourceIDs, "name-match-1")
+}
