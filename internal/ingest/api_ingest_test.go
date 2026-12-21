@@ -275,3 +275,36 @@ func TestIngestFile_MaxBodyBytes(t *testing.T) {
 		require.Equal(t, 1, svc.reads)
 	})
 }
+
+func TestIngestFile_GzipDecompressedMaxBodyBytes(t *testing.T) {
+	logger := log.NewTestLogger()
+	conf := ingest.Config{
+		MaxBodyBytes: 128,
+		Files: map[string]ingest.File{
+			"custom": {
+				Format: ingest.FormatCSV,
+				Mapping: ingest.Mapping{
+					Name: ingest.ColumnDef{Column: "name"},
+				},
+			},
+		},
+	}
+	svc := ingest.NewService(logger, conf, &ingest.MockRepository{})
+	controller := ingest.NewController(logger, svc, conf, nil)
+
+	router := mux.NewRouter()
+	controller.AppendRoutes(router)
+
+	// Highly compressible CSV: compressed body fits under 128 bytes, decompressed exceeds 128 bytes.
+	rawCSV := append([]byte("name\n"), bytes.Repeat([]byte("aaaaaaaaaa\n"), 50)...)
+	gzBody, err := io.ReadAll(compress.GzipTestFile(t, bytes.NewReader(rawCSV)))
+	require.NoError(t, err)
+	require.Less(t, len(gzBody), 128)
+
+	req := httptest.NewRequest("POST", "/v2/ingest/custom", bytes.NewReader(gzBody))
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	require.Equal(t, http.StatusRequestEntityTooLarge, w.Code)
+	require.Contains(t, w.Body.String(), "request body exceeds 128 byte limit")
+}

@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/csv"
+	"errors"
 	"fmt"
 	"io"
 	"slices"
@@ -87,22 +88,60 @@ func (s *service) ReadEntitiesFromFile(ctx context.Context, name string, content
 	return out, nil
 }
 
-func maybeDecompressBody(r io.Reader) io.Reader {
+var errDecompressedTooLarge = errors.New("decompressed body exceeds limit")
+
+type limitedGzipReadCloser struct {
+	gz        *gzip.Reader
+	remaining int64
+}
+
+func (l *limitedGzipReadCloser) Read(p []byte) (int, error) {
+	if l.remaining <= 0 {
+		var probe [1]byte
+		n, err := l.gz.Read(probe[:])
+		if n > 0 {
+			return 0, errDecompressedTooLarge
+		}
+		if err != nil {
+			return 0, err
+		}
+		return 0, io.EOF
+	}
+	if int64(len(p)) > l.remaining {
+		p = p[:l.remaining]
+	}
+	n, err := l.gz.Read(p)
+	l.remaining -= int64(n)
+	return n, err
+}
+
+func (l *limitedGzipReadCloser) Close() error {
+	return l.gz.Close()
+}
+
+func maybeDecompressBody(r io.Reader, maxBytes int64) io.ReadCloser {
+	if maxBytes <= 0 {
+		maxBytes = defaultMaxBodyBytes
+	}
+
 	header := make([]byte, 10)
 	n, err := io.ReadFull(r, header)
 	if err != nil || n < 2 {
 		if n > 0 {
-			return io.MultiReader(bytes.NewReader(header[:n]), r)
+			return io.NopCloser(io.MultiReader(bytes.NewReader(header[:n]), r))
 		}
-		return r
+		return io.NopCloser(r)
 	}
 
 	gz, err := gzip.NewReader(io.MultiReader(bytes.NewReader(header), r))
 	if err == nil {
-		return gz
+		return &limitedGzipReadCloser{
+			gz:        gz,
+			remaining: maxBytes,
+		}
 	}
 
-	return io.MultiReader(bytes.NewReader(header), r)
+	return io.NopCloser(io.MultiReader(bytes.NewReader(header), r))
 }
 
 func (s *service) readEntitiesFromCSVFile(ctx context.Context, name string, schema File, contents io.Reader) (FileEntities, error) {
@@ -110,7 +149,10 @@ func (s *service) readEntitiesFromCSVFile(ctx context.Context, name string, sche
 		FileType: name,
 	}
 
-	r := csv.NewReader(maybeDecompressBody(contents))
+	body := maybeDecompressBody(contents, s.conf.maxBodyBytes())
+	defer body.Close()
+
+	r := csv.NewReader(body)
 
 	headers, err := r.Read()
 	if err != nil {
@@ -345,7 +387,10 @@ func (s *service) readEntitiesFromSenzingFile(ctx context.Context, name string, 
 
 	sourceList := search.SourceList(name)
 
-	entities, err := senzing.ReadEntities(maybeDecompressBody(contents), sourceList)
+	body := maybeDecompressBody(contents, s.conf.maxBodyBytes())
+	defer body.Close()
+
+	entities, err := senzing.ReadEntities(body, sourceList)
 	if err != nil {
 		return out, fmt.Errorf("reading senzing entities: %w", err)
 	}
