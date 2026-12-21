@@ -1,78 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797787115961,
+  "lastUpdate": 1797887409501,
   "repoUrl": "https://github.com/moov-io/watchman",
   "entries": {
     "moov-io/watchman CSL US Benchmarks": [
-      {
-        "commit": {
-          "author": {
-            "name": "renovate[bot]",
-            "username": "renovate[bot]",
-            "email": "29139614+renovate[bot]@users.noreply.github.com"
-          },
-          "committer": {
-            "name": "GitHub",
-            "username": "web-flow",
-            "email": "noreply@github.com"
-          },
-          "id": "f5a34732793239d01e871a1f0ea6303f03b683f3",
-          "message": "chore(deps): update ruby/setup-ruby action to v1.344.0 (#1049)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-          "timestamp": "2026-11-24T10:05:24Z",
-          "url": "https://github.com/moov-io/watchman/commit/f5a34732793239d01e871a1f0ea6303f03b683f3"
-        },
-        "date": 1795559094936,
-        "tool": "go",
-        "benches": [
-          {
-            "name": "BenchmarkRead",
-            "value": 42000617.5,
-            "unit": "ns/op\t58558217 B/op\t46933 allocs/op",
-            "extra": "28 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkRead - ns/op",
-            "value": 42000617.5,
-            "unit": "ns/op",
-            "extra": "28 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkRead - B/op",
-            "value": 58558217,
-            "unit": "B/op",
-            "extra": "28 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkRead - allocs/op",
-            "value": 46933,
-            "unit": "allocs/op",
-            "extra": "28 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity",
-            "value": 4171667,
-            "unit": "ns/op\t2103204 B/op\t11482 allocs/op",
-            "extra": "286 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity - ns/op",
-            "value": 4171667,
-            "unit": "ns/op",
-            "extra": "286 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity - B/op",
-            "value": 2103204,
-            "unit": "B/op",
-            "extra": "286 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkFindEntity - allocs/op",
-            "value": 11482,
-            "unit": "allocs/op",
-            "extra": "286 times\n2 procs"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -1750,6 +1680,76 @@ window.BENCHMARK_DATA = {
             "value": 11576,
             "unit": "allocs/op",
             "extra": "373 times\n2 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Aradhya Verma",
+            "username": "aradhyaxd-git",
+            "email": "2k23.cs2312107@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "9294d665fe0ab4265e49665f8e079dfcee6d07d0",
+          "message": "fix(search): validate limit query parameter and preserve colons in gov_* IDs (#1199)",
+          "timestamp": "2026-12-21T20:15:26Z",
+          "url": "https://github.com/moov-io/watchman/commit/9294d665fe0ab4265e49665f8e079dfcee6d07d0"
+        },
+        "date": 1797887409218,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkRead",
+            "value": 49299837.5,
+            "unit": "ns/op\t58558216 B/op\t46933 allocs/op",
+            "extra": "24 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkRead - ns/op",
+            "value": 49299837.5,
+            "unit": "ns/op",
+            "extra": "24 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkRead - B/op",
+            "value": 58558216,
+            "unit": "B/op",
+            "extra": "24 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkRead - allocs/op",
+            "value": 46933,
+            "unit": "allocs/op",
+            "extra": "24 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity",
+            "value": 5284236,
+            "unit": "ns/op\t2105867 B/op\t11573 allocs/op",
+            "extra": "229 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity - ns/op",
+            "value": 5284236,
+            "unit": "ns/op",
+            "extra": "229 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity - B/op",
+            "value": 2105867,
+            "unit": "B/op",
+            "extra": "229 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkFindEntity - allocs/op",
+            "value": 11573,
+            "unit": "allocs/op",
+            "extra": "229 times\n2 procs"
           }
         ]
       }
