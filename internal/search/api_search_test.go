@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -175,6 +176,57 @@ func TestParseSearchMinMatch(t *testing.T) {
 			require.InDelta(t, tc.want, got, 0.0000001)
 		})
 	}
+}
+
+func TestParseSearchLimit(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		in          string
+		want        int
+		errContains string
+	}{
+		{in: "", want: softResultsLimit},
+		{in: " 5 ", want: 5},
+		{in: "100", want: 100},
+		{in: "500", want: hardResultsLimit},
+		{in: "0", errContains: "invalid limit value"},
+		{in: "-3", errContains: "invalid limit value"},
+		{in: "abc", errContains: "invalid limit value"},
+	}
+	for _, tc := range cases {
+		name := tc.in
+		if name == "" {
+			name = "empty"
+		}
+		t.Run(name, func(t *testing.T) {
+			got, err := parseSearchLimit(tc.in)
+			if tc.errContains != "" {
+				require.Error(t, err)
+				require.Contains(t, err.Error(), tc.errContains)
+				require.NotContains(t, err.Error(), tc.in)
+				return
+			}
+			require.NoError(t, err)
+			require.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestReadGovernmentIDs_PreservesColons(t *testing.T) {
+	t.Parallel()
+
+	u, err := url.Parse("/v2/search?gov_passport=US:AB:123:XYZ")
+	require.NoError(t, err)
+
+	ids := readGovernmentIDs(api.NewQueryParams(u))
+	require.Equal(t, []search.GovernmentID{
+		{
+			Type:       search.GovernmentIDPassport,
+			Country:    "US",
+			Identifier: "AB:123:XYZ",
+		},
+	}, ids)
 }
 
 func TestAPI_readSearchRequest(t *testing.T) {
@@ -582,6 +634,19 @@ func TestAPI_Search(t *testing.T) {
 
 		require.Equal(t, http.StatusBadRequest, w.Code)
 		require.Contains(t, w.Body.String(), "minMatch must be between 0.0 and 1.0")
+	})
+
+	t.Run("limit invalid value", func(t *testing.T) {
+		for _, raw := range []string{"0", "-2", "maybe"} {
+			req := httptest.NewRequest("GET", "/v2/search?name=Mohammad&type=person&limit="+raw, nil)
+
+			w := httptest.NewRecorder()
+			env.router.ServeHTTP(w, req)
+
+			require.Equal(t, http.StatusBadRequest, w.Code)
+			require.Contains(t, w.Body.String(), "invalid limit value")
+			require.NotContains(t, w.Body.String(), raw)
+		}
 	})
 
 	t.Run("swift only finds listed bank", func(t *testing.T) {
