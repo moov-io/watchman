@@ -98,8 +98,15 @@ func (c *controller) search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	limit, err := extractSearchLimit(queryParams)
+	if err != nil {
+		err = c.logger.Error().LogErrorf("problem reading v2 search request: %w", err).Err()
+		api.ErrorResponse(w, err)
+		return
+	}
+
 	opts := SearchOpts{
-		Limit:          extractSearchLimit(queryParams),
+		Limit:          limit,
 		MinMatch:       minMatch,
 		RequestID:      queryParams.Get("requestID"),
 		Debug:          debug,
@@ -160,21 +167,24 @@ var (
 	softResultsLimit, hardResultsLimit = 10, 100
 )
 
-func extractSearchLimit(q *api.QueryParams) int {
-	limit := softResultsLimit
-	if v := q.Get("limit"); v != "" {
-		n, _ := strconv.Atoi(v)
-		if n > 0 {
-			limit = n
-		}
+func extractSearchLimit(q *api.QueryParams) (int, error) {
+	return parseSearchLimit(q.Get("limit"))
+}
+
+func parseSearchLimit(raw string) (int, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return softResultsLimit, nil
 	}
-	if limit > hardResultsLimit {
-		limit = hardResultsLimit
+	n, err := strconv.Atoi(raw)
+	if err != nil || n <= 0 {
+		// Omit the raw value so HTTP error logs are not a log-injection source.
+		return 0, fmt.Errorf("invalid limit value")
 	}
-	if limit < 0 {
-		limit = softResultsLimit
+	if n > hardResultsLimit {
+		return hardResultsLimit, nil
 	}
-	return limit
+	return n, nil
 }
 
 func extractSearchMinMatch(q *api.QueryParams) (float64, error) {
@@ -430,15 +440,15 @@ func readGovernmentIDs(q *api.QueryParams) []search.GovernmentID {
 	for idx := range queryKeys {
 		// A type can be repeated, e.g. two passports: gov_passport=US:1&gov_passport=GB:2
 		for _, value := range q.GetAll(queryKeys[idx]) {
-			parts := strings.Split(value, ":")
-			if len(parts) <= 1 {
+			country, identifier, ok := strings.Cut(value, ":")
+			if !ok {
 				continue
 			}
 
 			g := search.GovernmentID{
 				Type:       normalizeGovernmentIDType(strings.TrimPrefix(queryKeys[idx], "gov_")),
-				Country:    parts[0],
-				Identifier: parts[1],
+				Country:    country,
+				Identifier: identifier,
 			}
 
 			out = append(out, g)
