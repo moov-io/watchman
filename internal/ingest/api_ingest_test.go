@@ -308,3 +308,35 @@ func TestIngestFile_GzipDecompressedMaxBodyBytes(t *testing.T) {
 	require.Equal(t, http.StatusRequestEntityTooLarge, w.Code)
 	require.Contains(t, w.Body.String(), "request body exceeds 128 byte limit")
 }
+
+func TestIngestFile_SenzingJSONLGzipDecompressedMaxBodyBytes(t *testing.T) {
+	logger := log.NewTestLogger()
+	conf := ingest.Config{
+		MaxBodyBytes: 128,
+		Files: map[string]ingest.File{
+			"custom-senzing": {
+				Format: ingest.FormatSenzingJSONL,
+			},
+		},
+	}
+	svc := ingest.NewService(logger, conf, &ingest.MockRepository{})
+	controller := ingest.NewController(logger, svc, conf, nil)
+
+	router := mux.NewRouter()
+	controller.AppendRoutes(router)
+
+	// Single JSONL record whose compressed body fits under 128 bytes,
+	// while its decompressed size exceeds 128 bytes mid-record.
+	rawJSONL := append([]byte(`{"RECORD_ID":"1","NAME_FULL":"`), bytes.Repeat([]byte("a"), 256)...)
+	rawJSONL = append(rawJSONL, []byte("\"}\n")...)
+	gzBody, err := io.ReadAll(compress.GzipTestFile(t, bytes.NewReader(rawJSONL)))
+	require.NoError(t, err)
+	require.Less(t, len(gzBody), 128)
+
+	req := httptest.NewRequest("POST", "/v2/ingest/custom-senzing", bytes.NewReader(gzBody))
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	require.Equal(t, http.StatusRequestEntityTooLarge, w.Code)
+	require.Contains(t, w.Body.String(), "request body exceeds 128 byte limit")
+}
