@@ -153,12 +153,30 @@ type ListInfoResponse struct {
 	Version string `json:"version"`
 }
 
+func responseError(statusCode int, body io.Reader) error {
+	var er struct {
+		Error string `json:"error"`
+	}
+	err := json.NewDecoder(io.LimitReader(body, 64<<10)).Decode(&er)
+	if er.Error != "" {
+		return fmt.Errorf("status %d: %s", statusCode, er.Error)
+	}
+	if err != nil {
+		var syntaxErr *json.SyntaxError
+		var typeErr *json.UnmarshalTypeError
+		if !errors.Is(err, io.EOF) && !errors.As(err, &syntaxErr) && !errors.As(err, &typeErr) {
+			return fmt.Errorf("status %d: %w", statusCode, err)
+		}
+	}
+	return fmt.Errorf("status %d", statusCode)
+}
+
 // ListInfo retrieves the available data lists from a Watchman service.
 func (c *client) ListInfo(ctx context.Context) (ListInfoResponse, error) {
 	addr := c.baseAddress + "/v2/listinfo"
 
 	var out ListInfoResponse
-	req, err := retryablehttp.NewRequest("GET", addr, nil)
+	req, err := retryablehttp.NewRequestWithContext(ctx, "GET", addr, nil)
 	if err != nil {
 		return out, fmt.Errorf("creating listinfo request: %w", err)
 	}
@@ -169,6 +187,10 @@ func (c *client) ListInfo(ctx context.Context) (ListInfoResponse, error) {
 	}
 	if resp != nil && resp.Body != nil {
 		defer resp.Body.Close()
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		return out, fmt.Errorf("listinfo GET failed: %w", responseError(resp.StatusCode, resp.Body))
 	}
 
 	err = json.NewDecoder(resp.Body).Decode(&out)
@@ -195,7 +217,7 @@ func (c *client) RefreshStatus(ctx context.Context) (RefreshStatusResponse, erro
 	addr := c.baseAddress + "/v2/data/refresh"
 
 	var out RefreshStatusResponse
-	req, err := retryablehttp.NewRequest("GET", addr, nil)
+	req, err := retryablehttp.NewRequestWithContext(ctx, "GET", addr, nil)
 	if err != nil {
 		return out, fmt.Errorf("creating refresh status request: %w", err)
 	}
@@ -221,7 +243,7 @@ func (c *client) DataRefresh(ctx context.Context) (RefreshStatusResponse, error)
 	addr := c.baseAddress + "/v2/data/refresh"
 
 	var out RefreshStatusResponse
-	req, err := retryablehttp.NewRequest("POST", addr, nil)
+	req, err := retryablehttp.NewRequestWithContext(ctx, "POST", addr, nil)
 	if err != nil {
 		return out, fmt.Errorf("creating data refresh request: %w", err)
 	}
@@ -307,7 +329,7 @@ func (c *client) SearchByEntity(ctx context.Context, entity Entity[Value], opts 
 	addr.RawQuery = BuildQueryParameters(SetSearchOpts(addr.Query(), opts), entity).Encode()
 
 	// Make the request
-	req, err := retryablehttp.NewRequest("GET", addr.String(), nil)
+	req, err := retryablehttp.NewRequestWithContext(ctx, "GET", addr.String(), nil)
 	if err != nil {
 		return out, fmt.Errorf("creating search request: %w", err)
 	}
@@ -318,6 +340,10 @@ func (c *client) SearchByEntity(ctx context.Context, entity Entity[Value], opts 
 	}
 	if resp != nil && resp.Body != nil {
 		defer resp.Body.Close()
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		return out, fmt.Errorf("search by entity failed: %w", responseError(resp.StatusCode, resp.Body))
 	}
 
 	err = json.NewDecoder(resp.Body).Decode(&out)
@@ -602,13 +628,13 @@ func (c *client) IngestFile(ctx context.Context, fileType string, file io.Reader
 	var out IngestFileResponse
 
 	// Build the URL
-	addr, err := url.Parse(c.baseAddress + fmt.Sprintf("/v2/ingest/%s", fileType))
+	addr, err := url.Parse(c.baseAddress + fmt.Sprintf("/v2/ingest/%s", url.PathEscape(fileType)))
 	if err != nil {
 		return out, fmt.Errorf("problem creating baseAddress: %w", err)
 	}
 
 	// Make the request
-	req, err := retryablehttp.NewRequest("POST", addr.String(), file)
+	req, err := retryablehttp.NewRequestWithContext(ctx, "POST", addr.String(), file)
 	if err != nil {
 		return out, fmt.Errorf("creating ingest file request: %w", err)
 	}
@@ -619,6 +645,10 @@ func (c *client) IngestFile(ctx context.Context, fileType string, file io.Reader
 	}
 	if resp != nil && resp.Body != nil {
 		defer resp.Body.Close()
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		return out, fmt.Errorf("ingest file failed: %w", responseError(resp.StatusCode, resp.Body))
 	}
 
 	err = json.NewDecoder(resp.Body).Decode(&out)
@@ -636,13 +666,13 @@ func (c *client) ExportFile(ctx context.Context, fileType string) ([]Entity[Valu
 	var out []Entity[Value]
 
 	// Build the URL
-	addr, err := url.Parse(c.baseAddress + fmt.Sprintf("/v2/export/%s", fileType))
+	addr, err := url.Parse(c.baseAddress + fmt.Sprintf("/v2/export/%s", url.PathEscape(fileType)))
 	if err != nil {
 		return out, fmt.Errorf("problem creating baseAddress: %w", err)
 	}
 
 	// Make the request
-	req, err := retryablehttp.NewRequest("GET", addr.String(), nil)
+	req, err := retryablehttp.NewRequestWithContext(ctx, "GET", addr.String(), nil)
 	if err != nil {
 		return out, fmt.Errorf("creating export file request: %w", err)
 	}
@@ -653,6 +683,10 @@ func (c *client) ExportFile(ctx context.Context, fileType string) ([]Entity[Valu
 	}
 	if resp != nil && resp.Body != nil {
 		defer resp.Body.Close()
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		return out, fmt.Errorf("export file failed: %w", responseError(resp.StatusCode, resp.Body))
 	}
 
 	err = json.NewDecoder(resp.Body).Decode(&out)
