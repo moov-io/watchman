@@ -159,7 +159,7 @@ The type is the full name of the ID kind: `passport`, `drivers-license`, `nation
 - `fax[]`, `faxNumber[]`, `faxNumbers[]`: Fax numbers
 - `website[]`, `websites[]`: Associated websites (host match after dropping scheme, path, and `www.`)
 - `domain[]`, `domains[]`: DNS names matched against listed websites and email hosts. Every label from the query host down to eTLD+1 (Public Suffix List) is tried, so `mail.suex.io` matches a listed `suex.io`. Public suffixes (`co.uk`, `ru`) are ignored. Consumer mail hosts taken from emails (gmail, yahoo, mail.ru) are not indexed.
-- `cryptoAddress[]`: Cryptocurrency addresses (`currency:address`). `XBT` is treated as `BTC`.
+- `cryptoAddress[]`: Cryptocurrency addresses (`currency:address`). `XBT` is treated as `BTC` and `NANO` as `XNO`; Nano `xrb_` addresses are treated as their `nano_` form.
 - `swift[]`, `bic[]`: ISO 9362 SWIFT/BIC codes. Aliases for the same field. Always read, including when `type` is omitted (OFAC banks are `business`; US CSL banks are `organization`). 8- and 11-character forms match on the first eight characters (`XXX` is the head office). A matching SWIFT/BIC scores **1.0**. Prefix queries (for example `HNRB`) only select candidates; scoring needs a full BIC.
 
 ### Search Response
