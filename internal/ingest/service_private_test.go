@@ -44,7 +44,8 @@ func TestDecompressBody(t *testing.T) {
 	}
 	for idx, tc := range cases {
 		t.Run(fmt.Sprintf("case %d", idx), func(t *testing.T) {
-			got := maybeDecompressBody(tc.input)
+			got := maybeDecompressBody(tc.input, defaultMaxBodyBytes)
+			defer got.Close()
 
 			gotBytes, err := io.ReadAll(got)
 			require.NoError(t, err)
@@ -52,6 +53,16 @@ func TestDecompressBody(t *testing.T) {
 			require.Equal(t, tc.expected, string(gotBytes))
 		})
 	}
+}
+
+func TestDecompressBody_ExceedsMaxBytes(t *testing.T) {
+	body := compress.GzipTestFile(t, strings.NewReader(strings.Repeat("hello world ", 50)))
+
+	got := maybeDecompressBody(body, 100)
+	defer got.Close()
+
+	_, err := io.ReadAll(got)
+	require.ErrorIs(t, err, errDecompressedTooLarge)
 }
 
 func TestService_GetEntitiesBySource_AllPages(t *testing.T) {

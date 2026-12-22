@@ -195,5 +195,5 @@ func errRequestBodyTooLarge(maxBytes int64) error {
 
 func isMaxBytesError(err error) bool {
 	var maxBytesErr *http.MaxBytesError
-	return errors.As(err, &maxBytesErr)
+	return errors.As(err, &maxBytesErr) || errors.Is(err, errDecompressedTooLarge)
 }

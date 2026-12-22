@@ -100,6 +100,9 @@ func readJSONLines(r io.Reader, sourceList search.SourceList) ([]search.Entity[s
 
 		var rec SenzingRecord
 		if err := json.Unmarshal([]byte(line), &rec); err != nil {
+			if scanErr := scanner.Err(); scanErr != nil {
+				return nil, fmt.Errorf("scanning senzing jsonl: %w", scanErr)
+			}
 			return nil, fmt.Errorf("parsing line %d: %w", lineNum, err)
 		}
 
