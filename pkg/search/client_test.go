@@ -209,4 +209,30 @@ func TestClient_NonOKStatusAndContext(t *testing.T) {
 		_, err = c.ListInfo(ctx)
 		require.ErrorIs(t, err, context.Canceled)
 	})
+
+	t.Run("preserves body read error on non-200 response", func(t *testing.T) {
+		httpClient := &http.Client{
+			Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				return &http.Response{
+					StatusCode: http.StatusBadRequest,
+					Header:     make(http.Header),
+					Body:       errReadCloser{err: context.Canceled},
+				}, nil
+			}),
+		}
+
+		c := public.NewClient(httpClient, "http://example.invalid")
+		_, err := c.ListInfo(context.Background())
+		require.ErrorContains(t, err, "status 400")
+		require.ErrorIs(t, err, context.Canceled)
+	})
 }
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+type errReadCloser struct{ err error }
+
+func (e errReadCloser) Read([]byte) (int, error) { return 0, e.err }
+func (e errReadCloser) Close() error             { return nil }

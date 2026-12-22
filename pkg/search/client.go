@@ -157,9 +157,16 @@ func responseError(statusCode int, body io.Reader) error {
 	var er struct {
 		Error string `json:"error"`
 	}
-	_ = json.NewDecoder(io.LimitReader(body, 64<<10)).Decode(&er)
+	err := json.NewDecoder(io.LimitReader(body, 64<<10)).Decode(&er)
 	if er.Error != "" {
 		return fmt.Errorf("status %d: %s", statusCode, er.Error)
+	}
+	if err != nil {
+		var syntaxErr *json.SyntaxError
+		var typeErr *json.UnmarshalTypeError
+		if !errors.Is(err, io.EOF) && !errors.As(err, &syntaxErr) && !errors.As(err, &typeErr) {
+			return fmt.Errorf("status %d: %w", statusCode, err)
+		}
 	}
 	return fmt.Errorf("status %d", statusCode)
 }
