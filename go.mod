@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	fyne.io/fyne/v2 v2.8.5
-	github.com/OpenRouterTeam/go-sdk v0.9.260
+	github.com/OpenRouterTeam/go-sdk v0.9.264
 	github.com/PhonoGrams/beider_morse v0.1.0
 	github.com/PhonoGrams/double_metaphone v0.1.0
 	github.com/PhonoGrams/editex v0.1.0
@@ -26,9 +26,9 @@ require (
 	github.com/hashicorp/golang-lru/v2 v2.0.7
 	github.com/jmoiron/sqlx v1.4.0
 	github.com/modelcontextprotocol/go-sdk v1.9.1
-	github.com/moov-io/base v0.69.2
+	github.com/moov-io/base v0.69.3
 	github.com/moov-io/gopostal v0.1.2
-	github.com/moov-io/iso3166 v0.6.0
+	github.com/moov-io/iso3166 v0.6.1
 	github.com/pariz/gountries v0.1.6
 	github.com/prometheus/client_golang v1.25.0
 	github.com/prometheus/client_model v0.6.3
@@ -88,7 +88,7 @@ require (
 	github.com/go-sql-driver/mysql v1.11.0 // indirect
 	github.com/go-text/render v0.2.1 // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect
-	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
+	github.com/go-viper/mapstructure/v2 v2.6.0 // indirect
 	github.com/gobuffalo/here v0.6.7 // indirect
 	github.com/godbus/dbus/v5 v5.2.4 // indirect
 	github.com/golang-migrate/migrate/v4 v4.20.1 // indirect
@@ -121,7 +121,7 @@ require (
 	github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 // indirect
 	github.com/prometheus/common v0.74.0 // indirect
 	github.com/prometheus/procfs v0.23.0 // indirect
-	github.com/rickar/cal/v2 v2.1.37 // indirect
+	github.com/rickar/cal/v2 v2.1.38 // indirect
 	github.com/rymdport/portal v0.4.2 // indirect
 	github.com/sagikazarmark/locafero v0.12.0 // indirect
 	github.com/segmentio/asm v1.2.1 // indirect
