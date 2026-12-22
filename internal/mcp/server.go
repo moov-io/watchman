@@ -37,6 +37,12 @@ func (s *Server) Handler() http.Handler {
 		Description: "Search for entities in sanctions lists, same as /v2/search endpoint",
 	}, s.HandleSearchEntities)
 
+	// Add the get_list_info tool
+	mcpsdk.AddTool(server, &mcpsdk.Tool{
+		Name:        "get_list_info",
+		Description: "Return loaded sanctions lists, entity counts, list hashes, and refresh timestamps, same as /v2/listinfo endpoint",
+	}, s.HandleListInfo)
+
 	// Create the streamable HTTP handler with stateless mode for simplicity
 	opts := &mcpsdk.StreamableHTTPOptions{
 		Stateless:    true,
