@@ -58,6 +58,12 @@ type ListHistory interface {
 	StoreRefreshAsync(ctx context.Context, stats Stats)
 }
 
+// RefreshMetrics records telemetry for list refresh runs. Optional.
+type RefreshMetrics interface {
+	RecordSuccess(lists map[string]int, at time.Time, dur time.Duration)
+	RecordError(dur time.Duration)
+}
+
 // Refresher coordinates full data refreshes with single-flight semantics and status tracking.
 type Refresher struct {
 	baseCtx context.Context
@@ -69,6 +75,7 @@ type Refresher struct {
 	listHistory   ListHistory
 
 	mu      sync.Mutex
+	metrics RefreshMetrics
 	running bool
 	status  Status
 }
@@ -85,14 +92,21 @@ func NewRefresher(baseCtx context.Context, logger log.Logger, dl Downloader, su 
 	}
 }
 
+// SetMetrics attaches an optional RefreshMetrics recorder.
+func (r *Refresher) SetMetrics(m RefreshMetrics) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.metrics = m
+}
+
 // RefreshNow runs a full refresh synchronously. Returns ErrAlreadyRunning if one is in progress.
 func (r *Refresher) RefreshNow(ctx context.Context, trigger string) error {
 	start, ok := r.start(trigger)
 	if !ok {
 		return ErrAlreadyRunning
 	}
-	err := r.run(ctx)
-	r.finish(start, err)
+	lists, endedAt, err := r.run(ctx)
+	r.finish(start, lists, endedAt, err)
 	return err
 }
 
@@ -103,8 +117,8 @@ func (r *Refresher) TriggerAsync(trigger string) bool {
 		return false
 	}
 	go func() {
-		err := r.run(r.baseCtx)
-		r.finish(start, err)
+		lists, endedAt, err := r.run(r.baseCtx)
+		r.finish(start, lists, endedAt, err)
 		if err != nil {
 			r.logger.Error().LogErrorf("background %s data refresh failed: %v", trigger, err)
 		}
@@ -135,29 +149,43 @@ func (r *Refresher) start(trigger string) (time.Time, bool) {
 	return now, true
 }
 
-func (r *Refresher) finish(start time.Time, err error) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
+func (r *Refresher) finish(start time.Time, lists map[string]int, endedAt time.Time, err error) {
 	end := time.Now().UTC()
+	dur := end.Sub(start)
+
+	r.mu.Lock()
 	r.running = false
 	r.status.FinishedAt = &end
-	r.status.Duration = end.Sub(start).String()
+	r.status.Duration = dur.String()
+	m := r.metrics
 	if err != nil {
 		r.status.State = StateFailed
 		r.status.LastError = err.Error()
+		r.mu.Unlock()
+		if m != nil {
+			m.RecordError(dur)
+		}
 		return
 	}
 	r.status.State = StateSucceeded
 	r.status.LastError = ""
+	r.mu.Unlock()
+
+	if m != nil {
+		if endedAt.IsZero() {
+			endedAt = end
+		}
+		m.RecordSuccess(lists, endedAt, dur)
+	}
 }
 
-func (r *Refresher) run(ctx context.Context) error {
+func (r *Refresher) run(ctx context.Context) (map[string]int, time.Time, error) {
 	ctx, span := telemetry.StartSpan(ctx, "refresh-all-sources")
 	defer span.End()
 
 	stats, err := r.dl.RefreshAll(ctx)
 	if err != nil {
-		return err
+		return nil, time.Time{}, err
 	}
 
 	entityCount := len(stats.Entities)
@@ -183,12 +211,12 @@ func (r *Refresher) run(ctx context.Context) error {
 	if r.searchService != nil {
 		// Rebuild reads entities from the live index (corpus), not stats.Entities.
 		if err := r.searchService.RebuildEmbeddingIndex(ctx); err != nil {
-			return fmt.Errorf("failed to rebuild embedding index: %w", err)
+			return nil, time.Time{}, fmt.Errorf("failed to rebuild embedding index: %w", err)
 		}
 	}
 
 	r.logger.Info().Logf("search index swapped (%d entities, heap %.2fGB)", entityCount, getCurrentMemoryUsed())
-	return nil
+	return stats.Lists, stats.EndedAt, nil
 }
 
 func getCurrentMemoryUsed() float64 {
