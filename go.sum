@@ -130,6 +130,8 @@ github.com/OpenRouterTeam/go-sdk v0.9.272 h1:W0wcqiCGGh0zdzP7DGdiQIM1XbnXyas610C
 github.com/OpenRouterTeam/go-sdk v0.9.272/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
 github.com/OpenRouterTeam/go-sdk v0.9.273 h1:e4n/U0Gg/FX7ids0XfNsq6squ2ZN3y3B0/CPzj5mFfE=
 github.com/OpenRouterTeam/go-sdk v0.9.273/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
+github.com/OpenRouterTeam/go-sdk v0.9.274 h1:V4kA2Ve5RIQWUWSRFdyQYaF96jkeKVCMwa++zAHDKLs=
+github.com/OpenRouterTeam/go-sdk v0.9.274/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
 github.com/PhonoGrams/beider_morse v0.1.0 h1:hpTo1AsJepnBTQtsOrT+uOmzZgjs2XPDoqhMjWx/Hus=
 github.com/PhonoGrams/beider_morse v0.1.0/go.mod h1:BF/40oMl7N6USDv52u+agu2fCCi2WwlzQzStCvnQt1Y=
 github.com/PhonoGrams/double_metaphone v0.1.0 h1:Wcw771laul2qJ1EW/4a+9NHKvkEXsZUEgKINX+YpOP4=
