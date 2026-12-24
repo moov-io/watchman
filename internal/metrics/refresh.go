@@ -1,6 +1,11 @@
+// Copyright The Moov Authors
+// Use of this source code is governed by an Apache License
+// license that can be found in the LICENSE file.
+
 package metrics
 
 import (
+	"sync"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -14,6 +19,8 @@ var RefreshDurationBuckets = []float64{1, 2.5, 5, 10, 20, 30, 60, 120, 300}
 // RefreshMetrics collects Prometheus metrics describing sanctions-list refresh
 // runs and the freshness/size of each loaded list.
 type RefreshMetrics struct {
+	mu              sync.Mutex
+	knownLists      map[string]struct{}
 	lastSuccess     *prometheus.GaugeVec
 	entities        *prometheus.GaugeVec
 	refreshErrors   prometheus.Counter
@@ -25,6 +32,7 @@ type RefreshMetrics struct {
 func NewRefreshMetrics(reg prometheus.Registerer) *RefreshMetrics {
 	factory := promauto.With(reg)
 	return &RefreshMetrics{
+		knownLists: make(map[string]struct{}),
 		lastSuccess: factory.NewGaugeVec(prometheus.GaugeOpts{
 			Namespace: "watchman",
 			Subsystem: "list",
@@ -54,12 +62,24 @@ func NewRefreshMetrics(reg prometheus.Registerer) *RefreshMetrics {
 }
 
 // RecordSuccess updates per-list freshness and entity-count gauges and observes
-// the duration of a successful refresh run.
+// the duration of a successful refresh run. Lists previously recorded but absent
+// from this snapshot have their entity count zeroed while preserving their last
+// successful load timestamp.
 func (m *RefreshMetrics) RecordSuccess(lists map[string]int, at time.Time, dur time.Duration) {
 	ts := float64(at.Unix())
+
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	for list := range m.knownLists {
+		if _, ok := lists[list]; !ok {
+			m.entities.WithLabelValues(list).Set(0)
+		}
+	}
 	for list, count := range lists {
 		m.lastSuccess.WithLabelValues(list).Set(ts)
 		m.entities.WithLabelValues(list).Set(float64(count))
+		m.knownLists[list] = struct{}{}
 	}
 	m.refreshDuration.Observe(dur.Seconds())
 }

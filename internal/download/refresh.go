@@ -154,29 +154,32 @@ func (r *Refresher) finish(start time.Time, lists map[string]int, endedAt time.T
 	dur := end.Sub(start)
 
 	r.mu.Lock()
+	m := r.metrics
+	r.mu.Unlock()
+
+	if m != nil {
+		if err != nil {
+			m.RecordError(dur)
+		} else {
+			if endedAt.IsZero() {
+				endedAt = end
+			}
+			m.RecordSuccess(lists, endedAt, dur)
+		}
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	r.running = false
 	r.status.FinishedAt = &end
 	r.status.Duration = dur.String()
-	m := r.metrics
 	if err != nil {
 		r.status.State = StateFailed
 		r.status.LastError = err.Error()
-		r.mu.Unlock()
-		if m != nil {
-			m.RecordError(dur)
-		}
 		return
 	}
 	r.status.State = StateSucceeded
 	r.status.LastError = ""
-	r.mu.Unlock()
-
-	if m != nil {
-		if endedAt.IsZero() {
-			endedAt = end
-		}
-		m.RecordSuccess(lists, endedAt, dur)
-	}
 }
 
 func (r *Refresher) run(ctx context.Context) (map[string]int, time.Time, error) {

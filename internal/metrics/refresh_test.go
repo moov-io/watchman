@@ -1,3 +1,7 @@
+// Copyright The Moov Authors
+// Use of this source code is governed by an Apache License
+// license that can be found in the LICENSE file.
+
 package metrics
 
 import (
@@ -67,6 +71,16 @@ func TestRefreshMetrics_RecordSuccessAndError(t *testing.T) {
 	// Previous success values remain intact after a failed refresh.
 	require.Equal(t, float64(1700000000), gaugeValue(t, m.lastSuccess, "us_ofac"))
 	require.Equal(t, float64(12000), gaugeValue(t, m.entities, "us_ofac"))
+
+	// A subsequent successful refresh omitting eu_csl zeroes its entity gauge
+	// without advancing its lastSuccess timestamp.
+	ts2 := time.Unix(1700003600, 0).UTC()
+	m.RecordSuccess(map[string]int{"us_ofac": 12500}, ts2, 2*time.Second)
+
+	require.Equal(t, float64(1700003600), gaugeValue(t, m.lastSuccess, "us_ofac"))
+	require.Equal(t, float64(12500), gaugeValue(t, m.entities, "us_ofac"))
+	require.Equal(t, float64(1700000000), gaugeValue(t, m.lastSuccess, "eu_csl"))
+	require.Equal(t, float64(0), gaugeValue(t, m.entities, "eu_csl"))
 }
 
 func TestRefreshMetrics_ExposedOnRegistry(t *testing.T) {
