@@ -132,6 +132,8 @@ github.com/OpenRouterTeam/go-sdk v0.9.273 h1:e4n/U0Gg/FX7ids0XfNsq6squ2ZN3y3B0/C
 github.com/OpenRouterTeam/go-sdk v0.9.273/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
 github.com/OpenRouterTeam/go-sdk v0.9.274 h1:V4kA2Ve5RIQWUWSRFdyQYaF96jkeKVCMwa++zAHDKLs=
 github.com/OpenRouterTeam/go-sdk v0.9.274/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
+github.com/OpenRouterTeam/go-sdk v0.9.276 h1:/0mA/nd/Hw2crqogdNdwnoxWWvLOD2v9pIfmlHoLIjI=
+github.com/OpenRouterTeam/go-sdk v0.9.276/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
 github.com/PhonoGrams/beider_morse v0.1.0 h1:hpTo1AsJepnBTQtsOrT+uOmzZgjs2XPDoqhMjWx/Hus=
 github.com/PhonoGrams/beider_morse v0.1.0/go.mod h1:BF/40oMl7N6USDv52u+agu2fCCi2WwlzQzStCvnQt1Y=
 github.com/PhonoGrams/double_metaphone v0.1.0 h1:Wcw771laul2qJ1EW/4a+9NHKvkEXsZUEgKINX+YpOP4=
@@ -486,6 +488,8 @@ github.com/urfave/cli/v3 v3.16.1 h1:eGvYnvNLrxgVWURQ+0aPvNW1SmOETOjwaHYISJc+f3Y=
 github.com/urfave/cli/v3 v3.16.1/go.mod h1:46u8vEChwARuHoD5yXzYNOFNgcle005IZDuzevnAdvo=
 github.com/urfave/cli/v3 v3.16.2 h1:6jl8Dq8xa05mkEDehkV/PKqWxnI4Gks1kveHVu/7b5E=
 github.com/urfave/cli/v3 v3.16.2/go.mod h1:46u8vEChwARuHoD5yXzYNOFNgcle005IZDuzevnAdvo=
+github.com/urfave/cli/v3 v3.16.3 h1:vuiP53GHd6MihhpRNKZfCIE11Z0E14pfzMuxJorKrKc=
+github.com/urfave/cli/v3 v3.16.3/go.mod h1:46u8vEChwARuHoD5yXzYNOFNgcle005IZDuzevnAdvo=
 github.com/vmihailenco/msgpack/v5 v5.4.1 h1:cQriyiUvjTwOHg8QZaPihLWeRAAVoCpE00IUPn0Bjt8=
 github.com/vmihailenco/msgpack/v5 v5.4.1/go.mod h1:GaZTsDaehaPpQVyxrf5mtQlH+pc21PIudVV/E3rRQok=
 github.com/vmihailenco/tagparser/v2 v2.0.0 h1:y09buUbR+b5aycVFQs/g70pqKVZNBmxwAhO7/IwNM9g=
