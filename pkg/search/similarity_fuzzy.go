@@ -486,11 +486,9 @@ func compareEntityTitlesFuzzy[Q any, I any](w io.Writer, query Entity[Q], index 
 		fieldsCompared++
 		total++
 
-		// Try exact match first
-		if score := findBestTitleMatch(normalizedQuery, normalizedIndexTitles); score > 0 {
-			if score > titleMatchThreshold {
-				matches++
-			}
+		// Try direct match first
+		if score := findBestTitleMatch(normalizedQuery, normalizedIndexTitles); score > titleMatchThreshold {
+			matches++
 			continue
 		}
 
