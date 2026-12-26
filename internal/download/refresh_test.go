@@ -181,3 +181,50 @@ func TestRefresher_TriggerAsync(t *testing.T) {
 
 	require.Equal(t, TriggerManual, r.Status().Trigger)
 }
+
+type recordingRefreshMetrics struct {
+	mu           sync.Mutex
+	successCalls int
+	errorCalls   int
+	lastLists    map[string]int
+	lastAt       time.Time
+	lastDur      time.Duration
+}
+
+func (m *recordingRefreshMetrics) RecordSuccess(lists map[string]int, at time.Time, dur time.Duration) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.successCalls++
+	m.lastLists = lists
+	m.lastAt = at
+	m.lastDur = dur
+}
+
+func (m *recordingRefreshMetrics) RecordError(dur time.Duration) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.errorCalls++
+	m.lastDur = dur
+}
+
+func TestRefresher_RecordsMetrics(t *testing.T) {
+	endedAt := time.Unix(1700000500, 0).UTC()
+	stats := okStats()
+	stats.EndedAt = endedAt
+
+	dl := &fakeDownloader{stats: stats}
+	r, _ := newTestRefresher(t, dl)
+	rec := &recordingRefreshMetrics{}
+	r.SetMetrics(rec)
+
+	require.NoError(t, r.RefreshNow(context.Background(), TriggerStartup))
+	require.Equal(t, 1, rec.successCalls)
+	require.Equal(t, 0, rec.errorCalls)
+	require.Equal(t, map[string]int{"us_ofac": 3}, rec.lastLists)
+	require.Equal(t, endedAt, rec.lastAt)
+
+	dl.err = errors.New("network down")
+	require.Error(t, r.RefreshNow(context.Background(), TriggerManual))
+	require.Equal(t, 1, rec.successCalls)
+	require.Equal(t, 1, rec.errorCalls)
+}
