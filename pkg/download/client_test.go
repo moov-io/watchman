@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
 
 	"github.com/moov-io/base/log"
@@ -183,4 +184,45 @@ func TestFiles_Close_ClosesAll(t *testing.T) {
 	require.Contains(t, err.Error(), "a.csv")
 	require.Equal(t, 1, a.n)
 	require.Equal(t, 1, b.n)
+}
+
+func TestClient_CanceledContextDoesNotRetry(t *testing.T) {
+	var attempts atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		attempts.Add(1)
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	t.Cleanup(server.Close)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	dl := download.New(log.NewTestLogger(), server.Client())
+	files, err := dl.GetFiles(ctx, "", map[string]string{
+		"sdn.csv": server.URL + "/sdn.csv",
+	})
+	require.ErrorIs(t, err, context.Canceled)
+	require.Empty(t, files)
+	require.Equal(t, int32(0), attempts.Load())
+}
+
+func TestClient_CancelsBetweenRetries(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+
+	var attempts atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		attempts.Add(1)
+		cancel()
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	t.Cleanup(server.Close)
+
+	dl := download.New(log.NewTestLogger(), server.Client())
+	files, err := dl.GetFiles(ctx, "", map[string]string{
+		"sdn.csv": server.URL + "/sdn.csv",
+	})
+	require.ErrorIs(t, err, context.Canceled)
+	require.Empty(t, files)
+	require.Equal(t, int32(1), attempts.Load())
 }
