@@ -249,9 +249,25 @@ func TestCompareEntityTitlesFuzzy(t *testing.T) {
 					Titles: []string{"Chief Executive Officer"},
 				},
 			},
-			expectedScore: 0.0, // TODO(adam): needs fixed
-			shouldMatch:   false,
-			exact:         false,
+			expectedScore: 1.0,
+			shouldMatch:   true,
+			exact:         true,
+		},
+		{
+			name: "reverse abbreviated title match",
+			query: Entity[any]{
+				Person: &Person{
+					Titles: []string{"Chief Executive Officer"},
+				},
+			},
+			index: Entity[any]{
+				Person: &Person{
+					Titles: []string{"CEO"},
+				},
+			},
+			expectedScore: 1.0,
+			shouldMatch:   true,
+			exact:         true,
 		},
 		{
 			name: "multiple titles with partial matches",
@@ -265,9 +281,9 @@ func TestCompareEntityTitlesFuzzy(t *testing.T) {
 					Titles: []string{"Chief Executive Officer", "Operations Director"},
 				},
 			},
-			expectedScore: 0.50,
-			shouldMatch:   false,
-			exact:         false,
+			expectedScore: 1.0,
+			shouldMatch:   true,
+			exact:         true,
 		},
 		{
 			name: "similar but not exact titles",
