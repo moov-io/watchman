@@ -8,13 +8,19 @@ import "strings"
 
 const bech32Charset = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 
+// nanoCharset is the base32 alphabet of Nano (XNO) account addresses.
+const nanoCharset = "13456789abcdefghijkmnopqrstuwxyz"
+
 // NormalizeCryptoCurrency canonicalizes a cryptocurrency ticker symbol.
 // OFAC SDN lists Bitcoin addresses under "XBT"; that alias is mapped to "BTC".
+// Nano's former ticker "NANO" is mapped to its current ticker "XNO".
 func NormalizeCryptoCurrency(currency string) string {
 	c := strings.ToUpper(strings.TrimSpace(currency))
 	switch c {
 	case "XBT":
 		return "BTC"
+	case "NANO":
+		return "XNO"
 	default:
 		return c
 	}
@@ -26,6 +32,8 @@ func NormalizeCryptoCurrency(currency string) string {
 //   - Canonicalizes currency aliases (e.g., XBT -> BTC).
 //   - Lowercases case-insensitive address formats: EVM hex (0x + 40 hex chars)
 //     and valid Bech32/Bech32m (bc1..., ltc1...).
+//   - Lowercases Nano (XNO) account addresses and rewrites the legacy "xrb_"
+//     prefix to "nano_"; both prefixes encode the same account.
 //   - Preserves exact casing for case-sensitive formats (Base58 / Base58Check
 //     such as Legacy BTC, TRON, Solana, XRP).
 func NormalizeCryptoAddress(currency, address string) (string, string) {
@@ -37,6 +45,11 @@ func NormalizeCryptoAddress(currency, address string) (string, string) {
 
 	if isEVMAddress(addr) || isBech32Address(normCurrency, addr) {
 		addr = strings.ToLower(addr)
+	} else if isNanoAddress(normCurrency, addr) {
+		addr = strings.ToLower(addr)
+		if strings.HasPrefix(addr, "xrb_") {
+			addr = "nano_" + strings.TrimPrefix(addr, "xrb_")
+		}
 	}
 
 	return normCurrency, addr
@@ -107,6 +120,35 @@ func isBech32Address(normCurrency, addr string) bool {
 	data := strings.ToLower(addr[sep+1:])
 	for i := 0; i < len(data); i++ {
 		if strings.IndexByte(bech32Charset, data[i]) == -1 {
+			return false
+		}
+	}
+	return true
+}
+
+// isNanoAddress reports whether addr is shaped like a Nano (XNO) account
+// address: a "nano_" or legacy "xrb_" prefix followed by 60 base32 characters
+// (52 for the public key, 8 for the checksum), the first being '1' or '3'.
+// Base58 addresses cannot contain '_', so an unspecified currency is safe.
+func isNanoAddress(normCurrency, addr string) bool {
+	if normCurrency != "XNO" && normCurrency != "" {
+		return false
+	}
+	lower := strings.ToLower(addr)
+	var body string
+	switch {
+	case strings.HasPrefix(lower, "nano_"):
+		body = lower[len("nano_"):]
+	case strings.HasPrefix(lower, "xrb_"):
+		body = lower[len("xrb_"):]
+	default:
+		return false
+	}
+	if len(body) != 60 || (body[0] != '1' && body[0] != '3') {
+		return false
+	}
+	for i := 0; i < len(body); i++ {
+		if strings.IndexByte(nanoCharset, body[i]) == -1 {
 			return false
 		}
 	}
