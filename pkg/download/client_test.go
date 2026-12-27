@@ -9,7 +9,10 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/moov-io/base/log"
 	"github.com/moov-io/watchman/pkg/download"
@@ -183,4 +186,76 @@ func TestFiles_Close_ClosesAll(t *testing.T) {
 	require.Contains(t, err.Error(), "a.csv")
 	require.Equal(t, 1, a.n)
 	require.Equal(t, 1, b.n)
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
+	return f(r)
+}
+
+func TestClient_CanceledContextDoesNotRetry(t *testing.T) {
+	var attempts atomic.Int32
+	httpClient := &http.Client{
+		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			attempts.Add(1)
+			return nil, errors.New("unexpected transport call")
+		}),
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	dl := download.New(log.NewTestLogger(), httpClient)
+	files, err := dl.GetFiles(ctx, "", map[string]string{
+		"sdn.csv": "https://example.invalid/sdn.csv",
+	})
+	require.ErrorIs(t, err, context.Canceled)
+	require.Empty(t, files)
+	require.Equal(t, int32(0), attempts.Load())
+}
+
+func TestClient_CancelsBetweenRetries(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		t.Cleanup(cancel)
+
+		firstAttempt := make(chan struct{})
+		var attempts atomic.Int32
+		httpClient := &http.Client{
+			Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				if attempts.Add(1) == 1 {
+					close(firstAttempt)
+				}
+				return nil, errors.New("temporary network error")
+			}),
+		}
+
+		type result struct {
+			files download.Files
+			err   error
+		}
+		done := make(chan result, 1)
+		dl := download.New(log.NewTestLogger(), httpClient)
+		go func() {
+			files, err := dl.GetFiles(ctx, "", map[string]string{
+				"sdn.csv": "https://example.invalid/sdn.csv",
+			})
+			done <- result{files: files, err: err}
+		}()
+
+		<-firstAttempt
+		// Wait until retryDownload is durably blocked inside its 100ms retry wait.
+		synctest.Wait()
+
+		waitStart := time.Now()
+		cancel()
+		res := <-done
+		elapsed := time.Since(waitStart)
+
+		require.ErrorIs(t, res.err, context.Canceled)
+		require.Empty(t, res.files)
+		require.Equal(t, int32(1), attempts.Load())
+		require.Less(t, elapsed, 100*time.Millisecond)
+	})
 }

@@ -155,7 +155,6 @@ findfiles:
 				fd, err := os.Open(fn)
 				if err != nil {
 					dl.Logger.Error().LogErrorf("could not read file from %v initialDir: %v", fn, err)
-					fd.Close()
 					continue
 				}
 				mu.Lock()
@@ -231,7 +230,12 @@ func (dl *Downloader) retryDownload(ctx context.Context, downloadURL string) (io
 
 	// Allow a couple retries for various sources (some are flakey)
 	var lastErr error
-	for i := 0; i < 3; i++ {
+	const maxAttempts = 3
+	for i := 0; i < maxAttempts; i++ {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, downloadURL, nil)
 		if err != nil {
 			return nil, dl.Logger.Error().LogErrorf("error building HTTP request: %v", err).Err()
@@ -251,9 +255,20 @@ func (dl *Downloader) retryDownload(ctx context.Context, downloadURL string) (io
 		resp, err := dl.HTTP.Do(req)
 
 		if err != nil {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				return nil, ctxErr
+			}
 			lastErr = err
 			dl.Logger.Error().LogErrorf("err while doing client request: %v", err)
-			time.Sleep(100 * time.Millisecond)
+			if i < maxAttempts-1 {
+				timer := time.NewTimer(100 * time.Millisecond)
+				select {
+				case <-ctx.Done():
+					timer.Stop()
+					return nil, ctx.Err()
+				case <-timer.C:
+				}
+			}
 			continue
 		}
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
