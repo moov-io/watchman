@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/moov-io/base/log"
@@ -215,36 +216,46 @@ func TestClient_CanceledContextDoesNotRetry(t *testing.T) {
 }
 
 func TestClient_CancelsBetweenRetries(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	t.Cleanup(cancel)
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		t.Cleanup(cancel)
 
-	firstAttempt := make(chan struct{})
-	var attempts atomic.Int32
-	httpClient := &http.Client{
-		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
-			if attempts.Add(1) == 1 {
-				close(firstAttempt)
-			}
-			return nil, errors.New("temporary network error")
-		}),
-	}
+		firstAttempt := make(chan struct{})
+		var attempts atomic.Int32
+		httpClient := &http.Client{
+			Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				if attempts.Add(1) == 1 {
+					close(firstAttempt)
+				}
+				return nil, errors.New("temporary network error")
+			}),
+		}
 
-	go func() {
+		type result struct {
+			files download.Files
+			err   error
+		}
+		done := make(chan result, 1)
+		dl := download.New(log.NewTestLogger(), httpClient)
+		go func() {
+			files, err := dl.GetFiles(ctx, "", map[string]string{
+				"sdn.csv": "https://example.invalid/sdn.csv",
+			})
+			done <- result{files: files, err: err}
+		}()
+
 		<-firstAttempt
-		// Wait briefly so retryDownload has entered its 100ms retry sleep.
-		time.Sleep(15 * time.Millisecond)
+		// Wait until retryDownload is durably blocked inside its 100ms retry wait.
+		synctest.Wait()
+
+		waitStart := time.Now()
 		cancel()
-	}()
+		res := <-done
+		elapsed := time.Since(waitStart)
 
-	start := time.Now()
-	dl := download.New(log.NewTestLogger(), httpClient)
-	files, err := dl.GetFiles(ctx, "", map[string]string{
-		"sdn.csv": "https://example.invalid/sdn.csv",
+		require.ErrorIs(t, res.err, context.Canceled)
+		require.Empty(t, res.files)
+		require.Equal(t, int32(1), attempts.Load())
+		require.Less(t, elapsed, 100*time.Millisecond)
 	})
-	elapsed := time.Since(start)
-
-	require.ErrorIs(t, err, context.Canceled)
-	require.Empty(t, files)
-	require.Equal(t, int32(1), attempts.Load())
-	require.Less(t, elapsed, 100*time.Millisecond)
 }
