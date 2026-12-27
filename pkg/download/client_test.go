@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/moov-io/base/log"
 	"github.com/moov-io/watchman/pkg/download"
@@ -186,20 +187,27 @@ func TestFiles_Close_ClosesAll(t *testing.T) {
 	require.Equal(t, 1, b.n)
 }
 
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
+	return f(r)
+}
+
 func TestClient_CanceledContextDoesNotRetry(t *testing.T) {
 	var attempts atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		attempts.Add(1)
-		w.WriteHeader(http.StatusInternalServerError)
-	}))
-	t.Cleanup(server.Close)
+	httpClient := &http.Client{
+		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			attempts.Add(1)
+			return nil, errors.New("unexpected transport call")
+		}),
+	}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	dl := download.New(log.NewTestLogger(), server.Client())
+	dl := download.New(log.NewTestLogger(), httpClient)
 	files, err := dl.GetFiles(ctx, "", map[string]string{
-		"sdn.csv": server.URL + "/sdn.csv",
+		"sdn.csv": "https://example.invalid/sdn.csv",
 	})
 	require.ErrorIs(t, err, context.Canceled)
 	require.Empty(t, files)
@@ -210,19 +218,33 @@ func TestClient_CancelsBetweenRetries(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 
+	firstAttempt := make(chan struct{})
 	var attempts atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		attempts.Add(1)
-		cancel()
-		w.WriteHeader(http.StatusServiceUnavailable)
-	}))
-	t.Cleanup(server.Close)
+	httpClient := &http.Client{
+		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			if attempts.Add(1) == 1 {
+				close(firstAttempt)
+			}
+			return nil, errors.New("temporary network error")
+		}),
+	}
 
-	dl := download.New(log.NewTestLogger(), server.Client())
+	go func() {
+		<-firstAttempt
+		// Wait briefly so retryDownload has entered its 100ms retry sleep.
+		time.Sleep(15 * time.Millisecond)
+		cancel()
+	}()
+
+	start := time.Now()
+	dl := download.New(log.NewTestLogger(), httpClient)
 	files, err := dl.GetFiles(ctx, "", map[string]string{
-		"sdn.csv": server.URL + "/sdn.csv",
+		"sdn.csv": "https://example.invalid/sdn.csv",
 	})
+	elapsed := time.Since(start)
+
 	require.ErrorIs(t, err, context.Canceled)
 	require.Empty(t, files)
 	require.Equal(t, int32(1), attempts.Load())
+	require.Less(t, elapsed, 100*time.Millisecond)
 }
