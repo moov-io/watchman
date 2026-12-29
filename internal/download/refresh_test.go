@@ -184,11 +184,20 @@ func TestRefresher_TriggerAsync(t *testing.T) {
 
 type recordingRefreshMetrics struct {
 	mu           sync.Mutex
+	listCalls    int
 	successCalls int
 	errorCalls   int
 	lastLists    map[string]int
 	lastAt       time.Time
 	lastDur      time.Duration
+}
+
+func (m *recordingRefreshMetrics) RecordLists(lists map[string]int, at time.Time) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.listCalls++
+	m.lastLists = lists
+	m.lastAt = at
 }
 
 func (m *recordingRefreshMetrics) RecordSuccess(lists map[string]int, at time.Time, dur time.Duration) {
@@ -207,6 +216,12 @@ func (m *recordingRefreshMetrics) RecordError(dur time.Duration) {
 	m.lastDur = dur
 }
 
+type failingEmbeddingRebuilder struct{ err error }
+
+func (f failingEmbeddingRebuilder) RebuildEmbeddingIndex(context.Context) error {
+	return f.err
+}
+
 func TestRefresher_RecordsMetrics(t *testing.T) {
 	endedAt := time.Unix(1700000500, 0).UTC()
 	stats := okStats()
@@ -218,6 +233,7 @@ func TestRefresher_RecordsMetrics(t *testing.T) {
 	r.SetMetrics(rec)
 
 	require.NoError(t, r.RefreshNow(context.Background(), TriggerStartup))
+	require.Equal(t, 0, rec.listCalls)
 	require.Equal(t, 1, rec.successCalls)
 	require.Equal(t, 0, rec.errorCalls)
 	require.Equal(t, map[string]int{"us_ofac": 3}, rec.lastLists)
@@ -225,6 +241,28 @@ func TestRefresher_RecordsMetrics(t *testing.T) {
 
 	dl.err = errors.New("network down")
 	require.Error(t, r.RefreshNow(context.Background(), TriggerManual))
+	require.Equal(t, 0, rec.listCalls)
 	require.Equal(t, 1, rec.successCalls)
 	require.Equal(t, 1, rec.errorCalls)
+}
+
+func TestRefresher_RecordsListsWhenEmbeddingRebuildFails(t *testing.T) {
+	endedAt := time.Unix(1700000900, 0).UTC()
+	stats := okStats()
+	stats.EndedAt = endedAt
+
+	dl := &fakeDownloader{stats: stats}
+	up := &testStatsUpdater{}
+	r := NewRefresher(context.Background(), log.NewTestLogger(), dl, up, failingEmbeddingRebuilder{err: errors.New("ollama down")}, nil)
+	rec := &recordingRefreshMetrics{}
+	r.SetMetrics(rec)
+
+	err := r.RefreshNow(context.Background(), TriggerScheduled)
+	require.ErrorContains(t, err, "failed to rebuild embedding index")
+	require.Equal(t, map[string]int{"us_ofac": 3}, up.last.Lists)
+	require.Equal(t, 1, rec.listCalls)
+	require.Equal(t, 0, rec.successCalls)
+	require.Equal(t, 1, rec.errorCalls)
+	require.Equal(t, map[string]int{"us_ofac": 3}, rec.lastLists)
+	require.Equal(t, endedAt, rec.lastAt)
 }

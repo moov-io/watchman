@@ -61,11 +61,11 @@ func NewRefreshMetrics(reg prometheus.Registerer) *RefreshMetrics {
 	}
 }
 
-// RecordSuccess updates per-list freshness and entity-count gauges and observes
-// the duration of a successful refresh run. Lists previously recorded but absent
+// RecordLists updates per-list freshness and entity-count gauges without
+// recording a refresh completion duration. Lists previously recorded but absent
 // from this snapshot have their entity count zeroed while preserving their last
 // successful load timestamp.
-func (m *RefreshMetrics) RecordSuccess(lists map[string]int, at time.Time, dur time.Duration) {
+func (m *RefreshMetrics) RecordLists(lists map[string]int, at time.Time) {
 	ts := float64(at.Unix())
 
 	m.mu.Lock()
@@ -81,6 +81,14 @@ func (m *RefreshMetrics) RecordSuccess(lists map[string]int, at time.Time, dur t
 		m.entities.WithLabelValues(list).Set(float64(count))
 		m.knownLists[list] = struct{}{}
 	}
+}
+
+// RecordSuccess updates per-list freshness and entity-count gauges and observes
+// the duration of a successful refresh run. Lists previously recorded but absent
+// from this snapshot have their entity count zeroed while preserving their last
+// successful load timestamp.
+func (m *RefreshMetrics) RecordSuccess(lists map[string]int, at time.Time, dur time.Duration) {
+	m.RecordLists(lists, at)
 	m.refreshDuration.Observe(dur.Seconds())
 }
 

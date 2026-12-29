@@ -60,6 +60,7 @@ type ListHistory interface {
 
 // RefreshMetrics records telemetry for list refresh runs. Optional.
 type RefreshMetrics interface {
+	RecordLists(lists map[string]int, at time.Time)
 	RecordSuccess(lists map[string]int, at time.Time, dur time.Duration)
 	RecordError(dur time.Duration)
 }
@@ -159,6 +160,12 @@ func (r *Refresher) finish(start time.Time, lists map[string]int, endedAt time.T
 
 	if m != nil {
 		if err != nil {
+			if lists != nil {
+				if endedAt.IsZero() {
+					endedAt = end
+				}
+				m.RecordLists(lists, endedAt)
+			}
 			m.RecordError(dur)
 		} else {
 			if endedAt.IsZero() {
@@ -214,7 +221,7 @@ func (r *Refresher) run(ctx context.Context) (map[string]int, time.Time, error) 
 	if r.searchService != nil {
 		// Rebuild reads entities from the live index (corpus), not stats.Entities.
 		if err := r.searchService.RebuildEmbeddingIndex(ctx); err != nil {
-			return nil, time.Time{}, fmt.Errorf("failed to rebuild embedding index: %w", err)
+			return stats.Lists, stats.EndedAt, fmt.Errorf("failed to rebuild embedding index: %w", err)
 		}
 	}
 
