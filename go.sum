@@ -138,6 +138,8 @@ github.com/OpenRouterTeam/go-sdk v0.9.277 h1:2WqOjYH+mdxpNI05mvP6t9hsOspRILIABU+
 github.com/OpenRouterTeam/go-sdk v0.9.277/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
 github.com/OpenRouterTeam/go-sdk v0.9.278 h1:EzRFN9tvCyc8j4mdFihivgmIhqswOErmWZQ/6rbr6f0=
 github.com/OpenRouterTeam/go-sdk v0.9.278/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
+github.com/OpenRouterTeam/go-sdk v0.9.279 h1:Aq1O0Rl38odNjPKM+Rq2WPdVEL7S6cwt7SBLTYD1jhI=
+github.com/OpenRouterTeam/go-sdk v0.9.279/go.mod h1:4a0ze9dCIvO81DQGO5ZmCZsHLCmglMwwp8pZfKkEicE=
 github.com/PhonoGrams/beider_morse v0.1.0 h1:hpTo1AsJepnBTQtsOrT+uOmzZgjs2XPDoqhMjWx/Hus=
 github.com/PhonoGrams/beider_morse v0.1.0/go.mod h1:BF/40oMl7N6USDv52u+agu2fCCi2WwlzQzStCvnQt1Y=
 github.com/PhonoGrams/double_metaphone v0.1.0 h1:Wcw771laul2qJ1EW/4a+9NHKvkEXsZUEgKINX+YpOP4=
@@ -341,6 +343,8 @@ github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 h1:iCEnooe7Ulw
 github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761/go.mod h1:5TJZWKEWniPve33vlWYSoGYefn3gLQRzjfDlhSJ9ZKM=
 github.com/jackc/pgx/v5 v5.13.0 h1:Hl08k64maU0nrRyVUEbwCnK6/gT0EhMrtAqBHz9/gA4=
 github.com/jackc/pgx/v5 v5.13.0/go.mod h1:u2Fi6no03HCSBYE+ZVdLxbwdu3xyi2vU+K/YNJioSds=
+github.com/jackc/pgx/v5 v5.14.1 h1:9d8C8r51W0ehTV8b2CcssGzmSZxBMR0lUxgmFpGvVOI=
+github.com/jackc/pgx/v5 v5.14.1/go.mod h1:qiaVQ70oHE0/CapxyxP581O/3zeQQt46TktA7LId0mk=
 github.com/jackc/puddle/v2 v2.2.4 h1:N6Mz6EGB9DL0bz3OEfxJ7eoOpjRHnnjpOh+G8kbLoG8=
 github.com/jackc/puddle/v2 v2.2.4/go.mod h1:vriiEXHvEE654aYKXXjOvZM39qJ0q+azkZFrfEOc3H4=
 github.com/jeandeaual/go-locale v0.0.0-20250612000132-0ef82f21eade h1:FmusiCI1wHw+XQbvL9M+1r/C3SPqKrmBaIOYwVfQoDE=
@@ -393,6 +397,8 @@ github.com/moov-io/base v0.69.2 h1:mObPQHWg9CZMLIZFuyZwfKH879EpdbsCjgF4vLWnVFw=
 github.com/moov-io/base v0.69.2/go.mod h1:ZUyoJ7z+9CTM91d98dR2nWncL17MstbVHjK7vkU7SSs=
 github.com/moov-io/base v0.69.3 h1:KKpT90FBzC05PMsyl/64mOnIiXa251WF3qBYG8BiI5Y=
 github.com/moov-io/base v0.69.3/go.mod h1:fvaOt5ZomhdrSfTTf5eIusXnTfaf6Z2TkVHymxd7uRA=
+github.com/moov-io/base v0.69.4 h1:MesaDWdDJjw+8HME3+B9q04W8TTuj2vQwuEhvm1yBgw=
+github.com/moov-io/base v0.69.4/go.mod h1:OO14MKBbs2DVtJ/2C2w6SPYGFVpBohJUq5/LhBZSRhQ=
 github.com/moov-io/gopostal v0.1.2 h1:7GlXeIKVuW83kSU/Pqpk5xgUQzaC15VUWdJDGchzE6A=
 github.com/moov-io/gopostal v0.1.2/go.mod h1:gP16LiMQUcLYlRjvs0vA70oiZ9TGNbDWadIIbCOia4w=
 github.com/moov-io/iso3166 v0.6.0 h1:BW7b82gNAzGwLSX6zOSY5zJpvSd+wmFif9KC9Ot81t8=
