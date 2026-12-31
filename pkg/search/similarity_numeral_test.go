@@ -78,3 +78,30 @@ func TestTokenNumeral(t *testing.T) {
 	_, ok = tokenNumeral("leader")
 	require.False(t, ok)
 }
+
+func TestSimilarity_DeterministicStopwords(t *testing.T) {
+	cases := []struct {
+		query    string
+		index    string
+		expected float64
+	}{
+		{"Kim Den Rossi", "Kim Rossi", 0.603},
+		{"Wei Den Ito", "Wei Den Itto", 0.812},
+		{"Li Le Li", "Li Le Lin", 0.408},
+	}
+	for _, tc := range cases {
+		t.Run(tc.query, func(t *testing.T) {
+			var first float64
+			for i := 0; i < 200; i++ {
+				q := Entity[Value]{Type: EntityBusiness, Name: tc.query, Business: &Business{Name: tc.query}}.Normalize()
+				x := Entity[Value]{Type: EntityBusiness, Name: tc.index, Business: &Business{Name: tc.index}}.Normalize()
+				got := Similarity(q, x)
+				if i == 0 {
+					first = got
+				}
+				require.Equal(t, first, got, "iteration %d", i)
+				require.InDelta(t, tc.expected, got, 0.0005, "iteration %d", i)
+			}
+		})
+	}
+}

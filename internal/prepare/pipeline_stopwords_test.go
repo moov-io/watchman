@@ -92,3 +92,54 @@ func TestStopwords__apply(t *testing.T) {
 		require.Equal(t, test.expected, got)
 	}
 }
+
+func TestRemoveStopwords_Deterministic(t *testing.T) {
+	cases := []struct {
+		in       string
+		expected string
+	}{
+		{"kim den rossi", "kim den rossi"},
+		{"wei den ito", "wei den ito"},
+		{"li le li", "li le li"},
+		{"11420 CORP.", "11420 corp"},
+		{"(corp)", "corp"},
+		{"חוחית 1", "חוחית 1"},
+		{"Trees and Trucks", "trees trucks"},
+		{"THE", "the"},
+		{"", ""},
+		{"   ", ""},
+	}
+	for _, tc := range cases {
+		for i := 0; i < 200; i++ {
+			require.Equal(t, tc.expected, RemoveStopwords(tc.in), "input %q, iteration %d", tc.in, i)
+		}
+	}
+
+	countryCases := []struct {
+		in       string
+		expected string
+	}{
+		{"kim den rossi", "kim den rossi"},
+		{"wei den ito", "wei den ito"},
+		{"li le li", "li le li"},
+	}
+	for _, tc := range countryCases {
+		for i := 0; i < 200; i++ {
+			require.Equal(t, whatlanggo.Eng, detectLanguage(tc.in, ""))
+			require.Equal(t, tc.expected, RemoveStopwordsCountry(tc.in, ""), "input %q, iteration %d", tc.in, i)
+		}
+	}
+}
+
+func TestRemoveStopwords_KeepNameWhenAllWordsRemoved(t *testing.T) {
+	require.Equal(t, "li le li", removeStopwords("LI LE LI", whatlanggo.Ita))
+	require.Equal(t, "the and", removeStopwords("The and", whatlanggo.Eng))
+	require.Equal(t, "trees trucks", removeStopwords("Trees and Trucks", whatlanggo.Eng))
+	require.Equal(t, "", removeStopwords("", whatlanggo.Eng))
+
+	for _, country := range []string{"", "Italy"} {
+		require.Equal(t, "li le li", RemoveStopwordsCountry("li le li", country))
+		require.Equal(t, whatlanggo.Eng, detectLanguage("li le li", ""))
+	}
+	require.Equal(t, "the and", RemoveStopwordsCountry("The and", ""))
+}

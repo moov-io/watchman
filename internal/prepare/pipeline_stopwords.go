@@ -44,7 +44,9 @@ var (
 // }
 
 var (
-	numberRegex = regexp.MustCompile(`([\d\.\,\-]{1,}[\d]{1,})`)
+	// cleanupSegmenter removes punctuation and keeps numbers when the confidence is zero.
+	cleanupSegmenter = regexp.MustCompile(`[\pL\p{Mc}\p{Mn}\pN_'-]+`)
+	numberRegex      = regexp.MustCompile(`([\d\.\,\-]{1,}[\d]{1,})`)
 )
 
 // wordSegmenter mirrors the default token segmenter used by
@@ -94,6 +96,11 @@ func RemoveStopwords(input string) string {
 	}
 
 	info := whatlanggo.Detect(input)
+	// The confidence is zero when language detection is tied or finds no clear language.
+	// Only remove punctuation and normalize the text in this case.
+	if info.Confidence == 0 {
+		return cleanWords(input, info.Lang, false)
+	}
 
 	return removeStopwords(input, info.Lang)
 }
@@ -105,6 +112,10 @@ func RemoveStopwordsCountry(input string, countryName string) string {
 }
 
 func removeStopwords(input string, lang whatlanggo.Lang) string {
+	return cleanWords(input, lang, true)
+}
+
+func cleanWords(input string, lang whatlanggo.Lang, dropStopwords bool) string {
 	if keepStopwords {
 		return input
 	}
@@ -116,11 +127,19 @@ func removeStopwords(input string, lang whatlanggo.Lang) string {
 
 		// When the word is a number leave it alone
 		if !numberRegex.MatchString(cleaned) {
-			cleaned = strings.TrimSpace(stopwords.CleanString(cleaned, lang.Iso6391(), false))
+			if dropStopwords {
+				cleaned = strings.TrimSpace(stopwords.CleanString(cleaned, lang.Iso6391(), false))
+			} else {
+				cleaned = strings.Join(cleanupSegmenter.FindAllString(norm.NFC.String(cleaned), -1), " ")
+			}
 		}
 		if cleaned != "" {
 			out = append(out, cleaned)
 		}
+	}
+	if len(out) == 0 {
+		// Keep the name if every word is a stopword.
+		return strings.Join(words, " ")
 	}
 	return strings.Join(out, " ")
 }
