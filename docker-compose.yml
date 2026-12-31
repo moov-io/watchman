@@ -19,7 +19,7 @@ services:
   # first.
   deepparse-cache-init:
     profiles: ["deepparse"]
-    image: ghcr.io/graal-research/deepparse:1.0.0
+    image: ghcr.io/graal-research/deepparse:1.0.2
     platform: linux/amd64
     user: "0"
     volumes:
@@ -28,7 +28,7 @@ services:
 
   deepparse:
     profiles: ["deepparse"]
-    image: ghcr.io/graal-research/deepparse:1.0.0
+    image: ghcr.io/graal-research/deepparse:1.0.2
     platform: linux/amd64
     depends_on:
       deepparse-cache-init:
