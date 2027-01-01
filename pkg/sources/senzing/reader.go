@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"time"
 
@@ -154,18 +155,31 @@ func ToWatchmanEntity(rec SenzingRecord, sourceList search.SourceList) (search.E
 
 	// Keep the non-primary names (NAME_TYPE ALIAS, AKA, ...) as alt names
 	altNames := extractAltNames(rec, entity.Name)
+
+	// Extract government IDs, addresses and contact info. These can repeat in FEATURES, so
+	// each entry is read on its own: the normalized record holds one value per field.
+	var governmentIDs []search.GovernmentID
+	for _, part := range splitFeatures(rec) {
+		governmentIDs = appendUnique(governmentIDs, extractGovernmentIDs(part)...)
+		entity.Addresses = appendUnique(entity.Addresses, extractAddresses(part)...)
+
+		contact := extractContactInfo(part)
+		entity.Contact.PhoneNumbers = appendUnique(entity.Contact.PhoneNumbers, contact.PhoneNumbers...)
+		entity.Contact.EmailAddresses = appendUnique(entity.Contact.EmailAddresses, contact.EmailAddresses...)
+		entity.Contact.Websites = appendUnique(entity.Contact.Websites, contact.Websites...)
+	}
+	if rec.URL != "" {
+		entity.Contact.Websites = append(entity.Contact.Websites, rec.URL)
+	}
+
 	switch {
 	case entity.Person != nil:
 		entity.Person.AltNames = altNames
+		entity.Person.GovernmentIDs = governmentIDs
 	case entity.Business != nil:
 		entity.Business.AltNames = altNames
+		entity.Business.GovernmentIDs = governmentIDs
 	}
-
-	// Extract addresses
-	entity.Addresses = extractAddresses(normalized)
-
-	// Extract contact info
-	entity.Contact = extractContactInfo(normalized)
 
 	return entity.Normalize(), nil
 }
@@ -174,11 +188,10 @@ func populatePersonEntity(entity *search.Entity[search.Value], rec SenzingRecord
 	entity.Type = search.EntityPerson
 	entity.Name = buildPersonName(rec)
 	entity.Person = &search.Person{
-		Name:          entity.Name,
-		Gender:        parseGender(rec.Gender),
-		BirthDate:     parseDate(rec.DateOfBirth),
-		DeathDate:     parseDate(rec.DateOfDeath),
-		GovernmentIDs: extractGovernmentIDs(rec),
+		Name:      entity.Name,
+		Gender:    parseGender(rec.Gender),
+		BirthDate: parseDate(rec.DateOfBirth),
+		DeathDate: parseDate(rec.DateOfDeath),
 	}
 }
 
@@ -186,8 +199,7 @@ func populateBusinessEntity(entity *search.Entity[search.Value], rec SenzingReco
 	entity.Type = search.EntityBusiness
 	entity.Name = cmp.Or(rec.NameOrg, rec.NameFull, buildPersonName(rec))
 	entity.Business = &search.Business{
-		Name:          entity.Name,
-		GovernmentIDs: extractGovernmentIDs(rec),
+		Name: entity.Name,
 	}
 }
 
@@ -342,6 +354,29 @@ func normalizeRecord(rec SenzingRecord) SenzingRecord {
 	}
 
 	return out
+}
+
+// splitFeatures returns the flat fields of the record followed by one record per FEATURES
+// entry. An entry is a complete feature, so a number never picks up another entry's country.
+func splitFeatures(rec SenzingRecord) []SenzingRecord {
+	flat := rec
+	flat.Features = nil
+
+	parts := []SenzingRecord{flat}
+	for _, feature := range rec.Features {
+		parts = append(parts, normalizeRecord(SenzingRecord{Features: []map[string]any{feature}}))
+	}
+	return parts
+}
+
+// appendUnique appends the values which are not already in list.
+func appendUnique[T comparable](list []T, values ...T) []T {
+	for _, value := range values {
+		if !slices.Contains(list, value) {
+			list = append(list, value)
+		}
+	}
+	return list
 }
 
 // isAliasFeature reports whether a FEATURES entry is a name whose NAME_TYPE is set to
@@ -588,9 +623,6 @@ func extractContactInfo(rec SenzingRecord) search.ContactInfo {
 	}
 	if rec.Website != "" {
 		info.Websites = []string{rec.Website}
-	}
-	if rec.URL != "" {
-		info.Websites = append(info.Websites, rec.URL)
 	}
 
 	return info
