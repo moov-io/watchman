@@ -1205,3 +1205,74 @@ func TestCorpus_EVMIncompatibleCurrencyDoesNotSuppressNameMatch(t *testing.T) {
 	}
 	require.Contains(t, sourceIDs, "name-match-1")
 }
+
+func TestCorpus_TRONCrossTokenCryptoHits(t *testing.T) {
+	entities := []search.Entity[search.Value]{
+		search.Entity[search.Value]{
+			Name:     "Sanctioned TRON Wallet",
+			Type:     search.EntityBusiness,
+			Source:   search.SourceUSOFAC,
+			SourceID: "tron-1",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "TRX", Address: "TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"},
+			},
+		}.Normalize(),
+	}
+
+	c := buildCorpus(entities, nil)
+
+	queryBase58 := search.Entity[search.Value]{
+		CryptoAddresses: []search.CryptoAddress{
+			{Currency: "USDT", Address: "TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"},
+		},
+	}.Normalize()
+	require.Contains(t, c.cryptoHits(queryBase58, []int{0}), 0)
+
+	queryHex := search.Entity[search.Value]{
+		CryptoAddresses: []search.CryptoAddress{
+			{Currency: "USDT", Address: "418840E6C55B9ADA326D211D818C34A994AECED808"},
+		},
+	}.Normalize()
+	require.Contains(t, c.cryptoHits(queryHex, []int{0}), 0)
+}
+
+func TestCorpus_TRONIncompatibleCurrencyDoesNotSuppressNameMatch(t *testing.T) {
+	sharedAddr := "TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"
+	entities := []search.Entity[search.Value]{
+		search.Entity[search.Value]{
+			Name:     "Unrelated Non-TRON Record",
+			Type:     search.EntityBusiness,
+			Source:   search.SourceUSOFAC,
+			SourceID: "non-tron-1",
+			CryptoAddresses: []search.CryptoAddress{
+				{Currency: "BTC", Address: sharedAddr},
+			},
+		}.Normalize(),
+		search.Entity[search.Value]{
+			Name:     "Target Trading LLC",
+			Type:     search.EntityBusiness,
+			Source:   search.SourceUSOFAC,
+			SourceID: "name-match-1",
+		}.Normalize(),
+	}
+
+	c := buildCorpus(entities, nil)
+
+	query := search.Entity[search.Value]{
+		Name: "Target Trading LLC",
+		CryptoAddresses: []search.CryptoAddress{
+			{Currency: "USDT", Address: sharedAddr},
+		},
+	}.Normalize()
+
+	// Incompatible currency must not produce a crypto hit.
+	require.Empty(t, c.cryptoHits(query, []int{0, 1}))
+
+	// Candidate selection must still surface the valid name match.
+	got := c.selectCandidates(query, CandidateOpts{})
+	sourceIDs := make([]string, 0, got.Len())
+	for i := 0; i < got.Len(); i++ {
+		sourceIDs = append(sourceIDs, got.At(i).SourceID)
+	}
+	require.Contains(t, sourceIDs, "name-match-1")
+}

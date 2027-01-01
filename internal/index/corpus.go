@@ -33,6 +33,7 @@ type corpus struct {
 	cryptoKeys           map[string][]int
 	cryptoAddrKeys       map[string][]int
 	cryptoEVMAddrKeys    map[string][]int
+	cryptoTRONAddrKeys   map[string][]int
 	cryptoNoCurrencyKeys map[string][]int
 
 	// blockKeys maps PII-safe composite blocking keys and their segment
@@ -66,6 +67,7 @@ func buildCorpus(entities []search.Entity[search.Value], tfidfIndex *tfidf.Index
 		cryptoKeys:           make(map[string][]int),
 		cryptoAddrKeys:       make(map[string][]int),
 		cryptoEVMAddrKeys:    make(map[string][]int),
+		cryptoTRONAddrKeys:   make(map[string][]int),
 		cryptoNoCurrencyKeys: make(map[string][]int),
 		blockKeys:            make(map[string][]int),
 		domainKeys:           make(map[string][]int),
@@ -148,6 +150,9 @@ func buildCorpus(entities []search.Entity[search.Value], tfidfIndex *tfidf.Index
 				if search.IsEVMCryptoAddress(addr.Currency, addr.Address) {
 					c.cryptoEVMAddrKeys[addrKey] = append(c.cryptoEVMAddrKeys[addrKey], i)
 				}
+				if search.IsTRONCryptoAddress(addr.Currency, addr.Address) {
+					c.cryptoTRONAddrKeys[addrKey] = append(c.cryptoTRONAddrKeys[addrKey], i)
+				}
 			}
 			if strings.TrimSpace(addr.Currency) == "" {
 				rawAddr := strings.TrimSpace(addr.Address)
@@ -186,6 +191,10 @@ func buildCorpus(entities []search.Entity[search.Value], tfidfIndex *tfidf.Index
 	for key, idxs := range c.cryptoEVMAddrKeys {
 		slices.Sort(idxs)
 		c.cryptoEVMAddrKeys[key] = slices.Compact(idxs)
+	}
+	for key, idxs := range c.cryptoTRONAddrKeys {
+		slices.Sort(idxs)
+		c.cryptoTRONAddrKeys[key] = slices.Compact(idxs)
 	}
 	for key, idxs := range c.cryptoNoCurrencyKeys {
 		slices.Sort(idxs)

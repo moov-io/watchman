@@ -55,6 +55,9 @@ func (c *corpus) cryptoHits(query search.Entity[search.Value], partition []int) 
 			if search.IsEVMCryptoAddress(qCurrency, qAddr) {
 				hits = append(hits, intersectSorted(c.cryptoEVMAddrKeys[qAddr], partition)...)
 			}
+			if search.IsTRONCryptoAddress(qCurrency, qAddr) {
+				hits = append(hits, intersectSorted(c.cryptoTRONAddrKeys[qAddr], partition)...)
+			}
 		}
 	}
 	return hits
