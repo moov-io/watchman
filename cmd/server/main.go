@@ -129,6 +129,8 @@ func main() {
 	}
 	listHistoryService := listhistory.NewService(logger, listhistory.NewRepository(database))
 	refreshManager := download.NewRefresher(ctx, logger, downloader, indexedLists, searchService, listHistoryService)
+	refreshMetrics := metrics.NewRefreshMetrics(prometheus.DefaultRegisterer)
+	refreshManager.SetMetrics(refreshMetrics)
 	err = setupPeriodicRefreshing(ctx, logger, errs, conf.Download, refreshManager)
 	if err != nil {
 		logger.Fatal().LogErrorf("problem during initial download: %v", err)
