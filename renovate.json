@@ -42,6 +42,22 @@
       "enabled": false
     },
     {
+      "description": "Keep pages.yml Ruby on 4.0.x because Ruby 4.1 breaks the docs build (eventmachine 1.2.7)",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchFileNames": [
+        ".github/workflows/pages.yml"
+      ],
+      "matchPackageNames": [
+        "ruby"
+      ],
+      "matchDepTypes": [
+        "uses-with"
+      ],
+      "allowedVersions": "~4.0.0"
+    },
+    {
       "description": "Dependabot updates GitHub Actions",
       "matchManagers": [
         "github-actions"
