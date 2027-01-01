@@ -4,9 +4,17 @@
 
 package search
 
-import "strings"
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"math/big"
+	"strings"
+)
 
-const bech32Charset = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
+const (
+	bech32Charset  = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
+	base58Alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+)
 
 // NormalizeCryptoCurrency canonicalizes a cryptocurrency ticker symbol.
 // OFAC SDN lists Bitcoin addresses under "XBT"; that alias is mapped to "BTC".
@@ -26,6 +34,9 @@ func NormalizeCryptoCurrency(currency string) string {
 //   - Canonicalizes currency aliases (e.g., XBT -> BTC).
 //   - Lowercases case-insensitive address formats: EVM hex (0x + 40 hex chars)
 //     and valid Bech32/Bech32m (bc1..., ltc1...).
+//   - Canonicalizes 42-character TRON hex addresses (41 + 40 hex chars) to
+//     their 34-character Base58Check (T...) form for TRON-compatible or
+//     unspecified currencies.
 //   - Preserves exact casing for case-sensitive formats (Base58 / Base58Check
 //     such as Legacy BTC, TRON, Solana, XRP).
 func NormalizeCryptoAddress(currency, address string) (string, string) {
@@ -37,6 +48,10 @@ func NormalizeCryptoAddress(currency, address string) (string, string) {
 
 	if isEVMAddress(addr) || isBech32Address(normCurrency, addr) {
 		addr = strings.ToLower(addr)
+	} else if (normCurrency == "" || isTRONCurrency(normCurrency)) && isTRONHexAddress(addr) {
+		if b58, ok := tronHexToBase58Check(addr); ok {
+			addr = b58
+		}
 	}
 
 	return normCurrency, addr
@@ -50,15 +65,98 @@ func isEVMAddress(addr string) bool {
 		return false
 	}
 	for i := 2; i < len(addr); i++ {
-		c := addr[i]
-		isDigit := c >= '0' && c <= '9'
-		isLowerHex := c >= 'a' && c <= 'f'
-		isUpperHex := c >= 'A' && c <= 'F'
-		if !isDigit && !isLowerHex && !isUpperHex {
+		if !isHexByte(addr[i]) {
 			return false
 		}
 	}
 	return true
+}
+
+func isHexByte(c byte) bool {
+	return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')
+}
+
+func isTRONHexAddress(addr string) bool {
+	if len(addr) != 42 || addr[0] != '4' || addr[1] != '1' {
+		return false
+	}
+	for i := 2; i < len(addr); i++ {
+		if !isHexByte(addr[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func tronHexToBase58Check(hexAddr string) (string, bool) {
+	payload, err := hex.DecodeString(hexAddr)
+	if err != nil || len(payload) != 21 || payload[0] != 0x41 {
+		return "", false
+	}
+	first := sha256.Sum256(payload)
+	second := sha256.Sum256(first[:])
+
+	full := make([]byte, 25)
+	copy(full[:21], payload)
+	copy(full[21:], second[:4])
+
+	return base58Encode(full), true
+}
+
+func isTRONBase58Address(addr string) bool {
+	if len(addr) != 34 || addr[0] != 'T' {
+		return false
+	}
+	raw, ok := base58Decode(addr)
+	if !ok || len(raw) != 25 || raw[0] != 0x41 {
+		return false
+	}
+	first := sha256.Sum256(raw[:21])
+	second := sha256.Sum256(first[:])
+	return raw[21] == second[0] && raw[22] == second[1] && raw[23] == second[2] && raw[24] == second[3]
+}
+
+func base58Encode(input []byte) string {
+	x := new(big.Int).SetBytes(input)
+	base := big.NewInt(58)
+	mod := new(big.Int)
+
+	var encoded []byte
+	for x.Sign() > 0 {
+		x.QuoRem(x, base, mod)
+		encoded = append(encoded, base58Alphabet[mod.Int64()])
+	}
+	for _, b := range input {
+		if b != 0 {
+			break
+		}
+		encoded = append(encoded, base58Alphabet[0])
+	}
+	for i, j := 0, len(encoded)-1; i < j; i, j = i+1, j-1 {
+		encoded[i], encoded[j] = encoded[j], encoded[i]
+	}
+	return string(encoded)
+}
+
+func base58Decode(input string) ([]byte, bool) {
+	result := big.NewInt(0)
+	base := big.NewInt(58)
+	for i := 0; i < len(input); i++ {
+		idx := strings.IndexByte(base58Alphabet, input[i])
+		if idx < 0 {
+			return nil, false
+		}
+		result.Mul(result, base)
+		result.Add(result, big.NewInt(int64(idx)))
+	}
+	decoded := result.Bytes()
+	leadingZeros := 0
+	for i := 0; i < len(input) && input[i] == base58Alphabet[0]; i++ {
+		leadingZeros++
+	}
+	out := make([]byte, leadingZeros+len(decoded))
+	copy(out[leadingZeros:], decoded)
+	return out, true
 }
 
 func isBech32Address(normCurrency, addr string) bool {
@@ -136,21 +234,48 @@ var evmCurrencies = map[string]struct{}{
 	"PYUSD": {},
 }
 
+var tronCurrencies = map[string]struct{}{
+	// TRON native currency and token standards
+	"TRX":   {},
+	"TRC20": {},
+	"TRC10": {},
+	// Major tokens commonly screened on TRON
+	"USDT": {},
+	"USDC": {},
+	"TUSD": {},
+	"USDD": {},
+	"SUN":  {},
+	"BTT":  {},
+	"JST":  {},
+	"WIN":  {},
+}
+
 func isEVMCurrency(normCurrency string) bool {
 	_, ok := evmCurrencies[normCurrency]
+	return ok
+}
+
+func isTRONCurrency(normCurrency string) bool {
+	_, ok := tronCurrencies[normCurrency]
 	return ok
 }
 
 // cryptoCurrenciesCompatible reports whether two normalized currencies can match
 // for the given normalized addresses. Besides exact or unspecified currencies,
 // two distinct EVM-compatible currencies match when both addresses are valid
-// 42-character 0x EVM hex addresses (e.g., OFAC ETH vs. query USDT/USDC/ARB).
+// 42-character 0x EVM hex addresses, and two distinct TRON-compatible currencies
+// match when both addresses are valid Base58Check TRON addresses (e.g., OFAC TRX
+// vs. query USDT/USDC/TRC20).
 func cryptoCurrenciesCompatible(qCurrency, iCurrency, qAddr, iAddr string) bool {
 	if qCurrency == "" || iCurrency == "" || qCurrency == iCurrency {
 		return true
 	}
-	return isEVMAddress(qAddr) && isEVMAddress(iAddr) &&
-		isEVMCurrency(qCurrency) && isEVMCurrency(iCurrency)
+	if isEVMAddress(qAddr) && isEVMAddress(iAddr) &&
+		isEVMCurrency(qCurrency) && isEVMCurrency(iCurrency) {
+		return true
+	}
+	return isTRONBase58Address(qAddr) && isTRONBase58Address(iAddr) &&
+		isTRONCurrency(qCurrency) && isTRONCurrency(iCurrency)
 }
 
 // IsEVMCryptoAddress reports whether currency is a known EVM-compatible
@@ -158,4 +283,12 @@ func cryptoCurrenciesCompatible(qCurrency, iCurrency, qAddr, iAddr string) bool 
 func IsEVMCryptoAddress(currency, address string) bool {
 	normCurrency, normAddr := NormalizeCryptoAddress(currency, address)
 	return isEVMCurrency(normCurrency) && isEVMAddress(normAddr)
+}
+
+// IsTRONCryptoAddress reports whether currency is a known TRON-compatible
+// currency/token and address is a valid TRON address (Base58Check T... or
+// 42-character 41... hex).
+func IsTRONCryptoAddress(currency, address string) bool {
+	normCurrency, normAddr := NormalizeCryptoAddress(currency, address)
+	return isTRONCurrency(normCurrency) && isTRONBase58Address(normAddr)
 }
