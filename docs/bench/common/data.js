@@ -1,582 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798746673353,
+  "lastUpdate": 1798833030422,
   "repoUrl": "https://github.com/moov-io/watchman",
   "entries": {
     "moov-io/watchman Common Benchmarks": [
-      {
-        "commit": {
-          "author": {
-            "name": "renovate[bot]",
-            "username": "renovate[bot]",
-            "email": "29139614+renovate[bot]@users.noreply.github.com"
-          },
-          "committer": {
-            "name": "GitHub",
-            "username": "web-flow",
-            "email": "noreply@github.com"
-          },
-          "id": "51a61db93db0636afb9af6e2e06369dda8363e32",
-          "message": "fix(deps): update all (#1122)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-          "timestamp": "2026-12-07T23:59:19Z",
-          "url": "https://github.com/moov-io/watchman/commit/51a61db93db0636afb9af6e2e06369dda8363e32"
-        },
-        "date": 1796694868918,
-        "tool": "go",
-        "benches": [
-          {
-            "name": "BenchmarkDebugSimilarity/individuals",
-            "value": 6395,
-            "unit": "ns/op\t2216 B/op\t56 allocs/op",
-            "extra": "184580 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/individuals - ns/op",
-            "value": 6395,
-            "unit": "ns/op",
-            "extra": "184580 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/individuals - B/op",
-            "value": 2216,
-            "unit": "B/op",
-            "extra": "184580 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/individuals - allocs/op",
-            "value": 56,
-            "unit": "allocs/op",
-            "extra": "184580 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/individuals-debug",
-            "value": 20301,
-            "unit": "ns/op\t11402 B/op\t188 allocs/op",
-            "extra": "58802 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/individuals-debug - ns/op",
-            "value": 20301,
-            "unit": "ns/op",
-            "extra": "58802 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/individuals-debug - B/op",
-            "value": 11402,
-            "unit": "B/op",
-            "extra": "58802 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/individuals-debug - allocs/op",
-            "value": 188,
-            "unit": "allocs/op",
-            "extra": "58802 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/businesses",
-            "value": 12375,
-            "unit": "ns/op\t2494 B/op\t82 allocs/op",
-            "extra": "96638 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/businesses - ns/op",
-            "value": 12375,
-            "unit": "ns/op",
-            "extra": "96638 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/businesses - B/op",
-            "value": 2494,
-            "unit": "B/op",
-            "extra": "96638 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/businesses - allocs/op",
-            "value": 82,
-            "unit": "allocs/op",
-            "extra": "96638 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/businesses-debug",
-            "value": 320157.5,
-            "unit": "ns/op\t54300 B/op\t519 allocs/op",
-            "extra": "3546 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/businesses-debug - ns/op",
-            "value": 320157.5,
-            "unit": "ns/op",
-            "extra": "3546 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/businesses-debug - B/op",
-            "value": 54300,
-            "unit": "B/op",
-            "extra": "3546 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/businesses-debug - allocs/op",
-            "value": 519,
-            "unit": "allocs/op",
-            "extra": "3546 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/vessels",
-            "value": 1068,
-            "unit": "ns/op\t320 B/op\t9 allocs/op",
-            "extra": "1000000 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/vessels - ns/op",
-            "value": 1068,
-            "unit": "ns/op",
-            "extra": "1000000 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/vessels - B/op",
-            "value": 320,
-            "unit": "B/op",
-            "extra": "1000000 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/vessels - allocs/op",
-            "value": 9,
-            "unit": "allocs/op",
-            "extra": "1000000 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/vessels-debug",
-            "value": 9225.5,
-            "unit": "ns/op\t6389 B/op\t103 allocs/op",
-            "extra": "124849 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/vessels-debug - ns/op",
-            "value": 9225.5,
-            "unit": "ns/op",
-            "extra": "124849 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/vessels-debug - B/op",
-            "value": 6389,
-            "unit": "B/op",
-            "extra": "124849 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/vessels-debug - allocs/op",
-            "value": 103,
-            "unit": "allocs/op",
-            "extra": "124849 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/aircraft",
-            "value": 45200,
-            "unit": "ns/op\t10008 B/op\t205 allocs/op",
-            "extra": "26695 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/aircraft - ns/op",
-            "value": 45200,
-            "unit": "ns/op",
-            "extra": "26695 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/aircraft - B/op",
-            "value": 10008,
-            "unit": "B/op",
-            "extra": "26695 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/aircraft - allocs/op",
-            "value": 205,
-            "unit": "allocs/op",
-            "extra": "26695 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/aircraft-debug",
-            "value": 338425,
-            "unit": "ns/op\t72624 B/op\t704 allocs/op",
-            "extra": "3498 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/aircraft-debug - ns/op",
-            "value": 338425,
-            "unit": "ns/op",
-            "extra": "3498 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/aircraft-debug - B/op",
-            "value": 72624,
-            "unit": "B/op",
-            "extra": "3498 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkDebugSimilarity/aircraft-debug - allocs/op",
-            "value": 704,
-            "unit": "allocs/op",
-            "extra": "3498 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_Search/dynamic_goroutine_count",
-            "value": 14672249.5,
-            "unit": "ns/op\t6749729 B/op\t152699 allocs/op",
-            "extra": "96 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_Search/dynamic_goroutine_count - ns/op",
-            "value": 14672249.5,
-            "unit": "ns/op",
-            "extra": "96 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_Search/dynamic_goroutine_count - B/op",
-            "value": 6749729,
-            "unit": "B/op",
-            "extra": "96 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_Search/dynamic_goroutine_count - allocs/op",
-            "value": 152699,
-            "unit": "allocs/op",
-            "extra": "96 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_SearchDebug/off",
-            "value": 557378.5,
-            "unit": "ns/op\t261778 B/op\t5000 allocs/op",
-            "extra": "2485 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_SearchDebug/off - ns/op",
-            "value": 557378.5,
-            "unit": "ns/op",
-            "extra": "2485 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_SearchDebug/off - B/op",
-            "value": 261778,
-            "unit": "B/op",
-            "extra": "2485 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_SearchDebug/off - allocs/op",
-            "value": 5000,
-            "unit": "allocs/op",
-            "extra": "2485 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_SearchDebug/debug_all_returned",
-            "value": 817732,
-            "unit": "ns/op\t340505 B/op\t6289 allocs/op",
-            "extra": "1561 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_SearchDebug/debug_all_returned - ns/op",
-            "value": 817732,
-            "unit": "ns/op",
-            "extra": "1561 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_SearchDebug/debug_all_returned - B/op",
-            "value": 340505,
-            "unit": "B/op",
-            "extra": "1561 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_SearchDebug/debug_all_returned - allocs/op",
-            "value": 6289,
-            "unit": "allocs/op",
-            "extra": "1561 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_SearchDebug/debug_threshold_0.80",
-            "value": 553841,
-            "unit": "ns/op\t261778 B/op\t5000 allocs/op",
-            "extra": "2482 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_SearchDebug/debug_threshold_0.80 - ns/op",
-            "value": 553841,
-            "unit": "ns/op",
-            "extra": "2482 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_SearchDebug/debug_threshold_0.80 - B/op",
-            "value": 261778,
-            "unit": "B/op",
-            "extra": "2482 times\n2 procs"
-          },
-          {
-            "name": "Benchmark_SearchDebug/debug_threshold_0.80 - allocs/op",
-            "value": 5000,
-            "unit": "allocs/op",
-            "extra": "2482 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/normal",
-            "value": 628543.5,
-            "unit": "ns/op\t277494 B/op\t5456 allocs/op",
-            "extra": "2179 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/normal - ns/op",
-            "value": 628543.5,
-            "unit": "ns/op",
-            "extra": "2179 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/normal - B/op",
-            "value": 277494,
-            "unit": "B/op",
-            "extra": "2179 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/normal - allocs/op",
-            "value": 5456,
-            "unit": "allocs/op",
-            "extra": "2179 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/debug",
-            "value": 942442.5,
-            "unit": "ns/op\t358732 B/op\t6169 allocs/op",
-            "extra": "1316 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/debug - ns/op",
-            "value": 942442.5,
-            "unit": "ns/op",
-            "extra": "1316 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/debug - B/op",
-            "value": 358732,
-            "unit": "B/op",
-            "extra": "1316 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/debug - allocs/op",
-            "value": 6169,
-            "unit": "allocs/op",
-            "extra": "1316 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/debug-threshold",
-            "value": 636157,
-            "unit": "ns/op\t275964 B/op\t5442 allocs/op",
-            "extra": "1923 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/debug-threshold - ns/op",
-            "value": 636157,
-            "unit": "ns/op",
-            "extra": "1923 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/debug-threshold - B/op",
-            "value": 275964,
-            "unit": "B/op",
-            "extra": "1923 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/debug-threshold - allocs/op",
-            "value": 5442,
-            "unit": "allocs/op",
-            "extra": "1923 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/name_address",
-            "value": 629501,
-            "unit": "ns/op\t276047 B/op\t5442 allocs/op",
-            "extra": "2098 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/name_address - ns/op",
-            "value": 629501,
-            "unit": "ns/op",
-            "extra": "2098 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/name_address - B/op",
-            "value": 276047,
-            "unit": "B/op",
-            "extra": "2098 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/name_address - allocs/op",
-            "value": 5442,
-            "unit": "allocs/op",
-            "extra": "2098 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/name_email",
-            "value": 618336,
-            "unit": "ns/op\t275400 B/op\t5435 allocs/op",
-            "extra": "2166 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/name_email - ns/op",
-            "value": 618336,
-            "unit": "ns/op",
-            "extra": "2166 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/name_email - B/op",
-            "value": 275400,
-            "unit": "B/op",
-            "extra": "2166 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/name_email - allocs/op",
-            "value": 5435,
-            "unit": "allocs/op",
-            "extra": "2166 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/name_address_email",
-            "value": 623612.5,
-            "unit": "ns/op\t275527 B/op\t5437 allocs/op",
-            "extra": "1994 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/name_address_email - ns/op",
-            "value": 623612.5,
-            "unit": "ns/op",
-            "extra": "1994 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/name_address_email - B/op",
-            "value": 275527,
-            "unit": "B/op",
-            "extra": "1994 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkAPI_Search/name_address_email - allocs/op",
-            "value": 5437,
-            "unit": "allocs/op",
-            "extra": "1994 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkJaroWinkler/BestPairsJaroWinkler",
-            "value": 2089.5,
-            "unit": "ns/op\t50 B/op\t1 allocs/op",
-            "extra": "621098 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkJaroWinkler/BestPairsJaroWinkler - ns/op",
-            "value": 2089.5,
-            "unit": "ns/op",
-            "extra": "621098 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkJaroWinkler/BestPairsJaroWinkler - B/op",
-            "value": 50,
-            "unit": "B/op",
-            "extra": "621098 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkJaroWinkler/BestPairsJaroWinkler - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "621098 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkJaroWinkler/BestPairCombinationJaroWinkler",
-            "value": 2843.5,
-            "unit": "ns/op\t351 B/op\t6 allocs/op",
-            "extra": "436248 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkJaroWinkler/BestPairCombinationJaroWinkler - ns/op",
-            "value": 2843.5,
-            "unit": "ns/op",
-            "extra": "436248 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkJaroWinkler/BestPairCombinationJaroWinkler - B/op",
-            "value": 351,
-            "unit": "B/op",
-            "extra": "436248 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkJaroWinkler/BestPairCombinationJaroWinkler - allocs/op",
-            "value": 6,
-            "unit": "allocs/op",
-            "extra": "436248 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkEncodeSoundex",
-            "value": 50.685,
-            "unit": "ns/op\t4 B/op\t1 allocs/op",
-            "extra": "23456982 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkEncodeSoundex - ns/op",
-            "value": 50.685,
-            "unit": "ns/op",
-            "extra": "23456982 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkEncodeSoundex - B/op",
-            "value": 4,
-            "unit": "B/op",
-            "extra": "23456982 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkEncodeSoundex - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "23456982 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkSoundexMatch",
-            "value": 114.1,
-            "unit": "ns/op\t8 B/op\t2 allocs/op",
-            "extra": "10505767 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkSoundexMatch - ns/op",
-            "value": 114.1,
-            "unit": "ns/op",
-            "extra": "10505767 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkSoundexMatch - B/op",
-            "value": 8,
-            "unit": "B/op",
-            "extra": "10505767 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkSoundexMatch - allocs/op",
-            "value": 2,
-            "unit": "allocs/op",
-            "extra": "10505767 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkPhoneNumber",
-            "value": 26446,
-            "unit": "ns/op\t16 B/op\t1 allocs/op",
-            "extra": "45248 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkPhoneNumber - ns/op",
-            "value": 26446,
-            "unit": "ns/op",
-            "extra": "45248 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkPhoneNumber - B/op",
-            "value": 16,
-            "unit": "B/op",
-            "extra": "45248 times\n2 procs"
-          },
-          {
-            "name": "BenchmarkPhoneNumber - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "45248 times\n2 procs"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -14350,6 +13776,580 @@ window.BENCHMARK_DATA = {
             "value": 1,
             "unit": "allocs/op",
             "extra": "44193 times\n2 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Adam Shannon",
+            "username": "adamdecaf",
+            "email": "adamkshannon@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "43fcc32078c9e56e4cc9e47df796eeb82443570a",
+          "message": "ci(pages): pin ruby to 4.0 (#1224)\n\nCo-authored-by: Adam Shannon <120951+adamdecaf@users.noreply.github.com>",
+          "timestamp": "2026-12-31T18:14:45Z",
+          "url": "https://github.com/moov-io/watchman/commit/43fcc32078c9e56e4cc9e47df796eeb82443570a"
+        },
+        "date": 1798833027913,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkDebugSimilarity/individuals",
+            "value": 10292.5,
+            "unit": "ns/op\t2216 B/op\t56 allocs/op",
+            "extra": "116202 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/individuals - ns/op",
+            "value": 10292.5,
+            "unit": "ns/op",
+            "extra": "116202 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/individuals - B/op",
+            "value": 2216,
+            "unit": "B/op",
+            "extra": "116202 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/individuals - allocs/op",
+            "value": 56,
+            "unit": "allocs/op",
+            "extra": "116202 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/individuals-debug",
+            "value": 32347.5,
+            "unit": "ns/op\t11411 B/op\t188 allocs/op",
+            "extra": "37686 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/individuals-debug - ns/op",
+            "value": 32347.5,
+            "unit": "ns/op",
+            "extra": "37686 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/individuals-debug - B/op",
+            "value": 11411,
+            "unit": "B/op",
+            "extra": "37686 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/individuals-debug - allocs/op",
+            "value": 188,
+            "unit": "allocs/op",
+            "extra": "37686 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/businesses",
+            "value": 19526,
+            "unit": "ns/op\t2494 B/op\t82 allocs/op",
+            "extra": "61279 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/businesses - ns/op",
+            "value": 19526,
+            "unit": "ns/op",
+            "extra": "61279 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/businesses - B/op",
+            "value": 2494,
+            "unit": "B/op",
+            "extra": "61279 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/businesses - allocs/op",
+            "value": 82,
+            "unit": "allocs/op",
+            "extra": "61279 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/businesses-debug",
+            "value": 472290.5,
+            "unit": "ns/op\t54260 B/op\t520 allocs/op",
+            "extra": "2456 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/businesses-debug - ns/op",
+            "value": 472290.5,
+            "unit": "ns/op",
+            "extra": "2456 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/businesses-debug - B/op",
+            "value": 54260,
+            "unit": "B/op",
+            "extra": "2456 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/businesses-debug - allocs/op",
+            "value": 520,
+            "unit": "allocs/op",
+            "extra": "2456 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/vessels",
+            "value": 1894.5,
+            "unit": "ns/op\t320 B/op\t9 allocs/op",
+            "extra": "622089 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/vessels - ns/op",
+            "value": 1894.5,
+            "unit": "ns/op",
+            "extra": "622089 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/vessels - B/op",
+            "value": 320,
+            "unit": "B/op",
+            "extra": "622089 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/vessels - allocs/op",
+            "value": 9,
+            "unit": "allocs/op",
+            "extra": "622089 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/vessels-debug",
+            "value": 14751.5,
+            "unit": "ns/op\t6389 B/op\t103 allocs/op",
+            "extra": "80926 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/vessels-debug - ns/op",
+            "value": 14751.5,
+            "unit": "ns/op",
+            "extra": "80926 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/vessels-debug - B/op",
+            "value": 6389,
+            "unit": "B/op",
+            "extra": "80926 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/vessels-debug - allocs/op",
+            "value": 103,
+            "unit": "allocs/op",
+            "extra": "80926 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/aircraft",
+            "value": 66701,
+            "unit": "ns/op\t10009 B/op\t205 allocs/op",
+            "extra": "18009 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/aircraft - ns/op",
+            "value": 66701,
+            "unit": "ns/op",
+            "extra": "18009 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/aircraft - B/op",
+            "value": 10009,
+            "unit": "B/op",
+            "extra": "18009 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/aircraft - allocs/op",
+            "value": 205,
+            "unit": "allocs/op",
+            "extra": "18009 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/aircraft-debug",
+            "value": 495315,
+            "unit": "ns/op\t72686 B/op\t705 allocs/op",
+            "extra": "2325 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/aircraft-debug - ns/op",
+            "value": 495315,
+            "unit": "ns/op",
+            "extra": "2325 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/aircraft-debug - B/op",
+            "value": 72686,
+            "unit": "B/op",
+            "extra": "2325 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkDebugSimilarity/aircraft-debug - allocs/op",
+            "value": 705,
+            "unit": "allocs/op",
+            "extra": "2325 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_Search/dynamic_goroutine_count",
+            "value": 23671457.5,
+            "unit": "ns/op\t6750262 B/op\t152704 allocs/op",
+            "extra": "51 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_Search/dynamic_goroutine_count - ns/op",
+            "value": 23671457.5,
+            "unit": "ns/op",
+            "extra": "51 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_Search/dynamic_goroutine_count - B/op",
+            "value": 6750262,
+            "unit": "B/op",
+            "extra": "51 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_Search/dynamic_goroutine_count - allocs/op",
+            "value": 152704,
+            "unit": "allocs/op",
+            "extra": "51 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_SearchDebug/off",
+            "value": 766857.5,
+            "unit": "ns/op\t261778 B/op\t5000 allocs/op",
+            "extra": "1545 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_SearchDebug/off - ns/op",
+            "value": 766857.5,
+            "unit": "ns/op",
+            "extra": "1545 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_SearchDebug/off - B/op",
+            "value": 261778,
+            "unit": "B/op",
+            "extra": "1545 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_SearchDebug/off - allocs/op",
+            "value": 5000,
+            "unit": "allocs/op",
+            "extra": "1545 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_SearchDebug/debug_all_returned",
+            "value": 1203297.5,
+            "unit": "ns/op\t340682 B/op\t6294 allocs/op",
+            "extra": "1051 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_SearchDebug/debug_all_returned - ns/op",
+            "value": 1203297.5,
+            "unit": "ns/op",
+            "extra": "1051 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_SearchDebug/debug_all_returned - B/op",
+            "value": 340682,
+            "unit": "B/op",
+            "extra": "1051 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_SearchDebug/debug_all_returned - allocs/op",
+            "value": 6294,
+            "unit": "allocs/op",
+            "extra": "1051 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_SearchDebug/debug_threshold_0.80",
+            "value": 771924,
+            "unit": "ns/op\t261778 B/op\t5000 allocs/op",
+            "extra": "1710 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_SearchDebug/debug_threshold_0.80 - ns/op",
+            "value": 771924,
+            "unit": "ns/op",
+            "extra": "1710 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_SearchDebug/debug_threshold_0.80 - B/op",
+            "value": 261778,
+            "unit": "B/op",
+            "extra": "1710 times\n2 procs"
+          },
+          {
+            "name": "Benchmark_SearchDebug/debug_threshold_0.80 - allocs/op",
+            "value": 5000,
+            "unit": "allocs/op",
+            "extra": "1710 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/normal",
+            "value": 940587,
+            "unit": "ns/op\t277523 B/op\t5456 allocs/op",
+            "extra": "1254 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/normal - ns/op",
+            "value": 940587,
+            "unit": "ns/op",
+            "extra": "1254 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/normal - B/op",
+            "value": 277523,
+            "unit": "B/op",
+            "extra": "1254 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/normal - allocs/op",
+            "value": 5456,
+            "unit": "allocs/op",
+            "extra": "1254 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/debug",
+            "value": 1315712.5,
+            "unit": "ns/op\t361470 B/op\t6198 allocs/op",
+            "extra": "1004 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/debug - ns/op",
+            "value": 1315712.5,
+            "unit": "ns/op",
+            "extra": "1004 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/debug - B/op",
+            "value": 361470,
+            "unit": "B/op",
+            "extra": "1004 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/debug - allocs/op",
+            "value": 6198,
+            "unit": "allocs/op",
+            "extra": "1004 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/debug-threshold",
+            "value": 899811,
+            "unit": "ns/op\t279558 B/op\t5478 allocs/op",
+            "extra": "1411 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/debug-threshold - ns/op",
+            "value": 899811,
+            "unit": "ns/op",
+            "extra": "1411 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/debug-threshold - B/op",
+            "value": 279558,
+            "unit": "B/op",
+            "extra": "1411 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/debug-threshold - allocs/op",
+            "value": 5478,
+            "unit": "allocs/op",
+            "extra": "1411 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/name_address",
+            "value": 900232.5,
+            "unit": "ns/op\t279378 B/op\t5476 allocs/op",
+            "extra": "1359 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/name_address - ns/op",
+            "value": 900232.5,
+            "unit": "ns/op",
+            "extra": "1359 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/name_address - B/op",
+            "value": 279378,
+            "unit": "B/op",
+            "extra": "1359 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/name_address - allocs/op",
+            "value": 5476,
+            "unit": "allocs/op",
+            "extra": "1359 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/name_email",
+            "value": 881646.5,
+            "unit": "ns/op\t278620 B/op\t5468 allocs/op",
+            "extra": "1478 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/name_email - ns/op",
+            "value": 881646.5,
+            "unit": "ns/op",
+            "extra": "1478 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/name_email - B/op",
+            "value": 278620,
+            "unit": "B/op",
+            "extra": "1478 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/name_email - allocs/op",
+            "value": 5468,
+            "unit": "allocs/op",
+            "extra": "1478 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/name_address_email",
+            "value": 901901.5,
+            "unit": "ns/op\t279139 B/op\t5474 allocs/op",
+            "extra": "1350 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/name_address_email - ns/op",
+            "value": 901901.5,
+            "unit": "ns/op",
+            "extra": "1350 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/name_address_email - B/op",
+            "value": 279139,
+            "unit": "B/op",
+            "extra": "1350 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkAPI_Search/name_address_email - allocs/op",
+            "value": 5474,
+            "unit": "allocs/op",
+            "extra": "1350 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkJaroWinkler/BestPairsJaroWinkler",
+            "value": 4057,
+            "unit": "ns/op\t50 B/op\t1 allocs/op",
+            "extra": "303528 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkJaroWinkler/BestPairsJaroWinkler - ns/op",
+            "value": 4057,
+            "unit": "ns/op",
+            "extra": "303528 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkJaroWinkler/BestPairsJaroWinkler - B/op",
+            "value": 50,
+            "unit": "B/op",
+            "extra": "303528 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkJaroWinkler/BestPairsJaroWinkler - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "303528 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkJaroWinkler/BestPairCombinationJaroWinkler",
+            "value": 5656.5,
+            "unit": "ns/op\t351 B/op\t6 allocs/op",
+            "extra": "229850 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkJaroWinkler/BestPairCombinationJaroWinkler - ns/op",
+            "value": 5656.5,
+            "unit": "ns/op",
+            "extra": "229850 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkJaroWinkler/BestPairCombinationJaroWinkler - B/op",
+            "value": 351,
+            "unit": "B/op",
+            "extra": "229850 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkJaroWinkler/BestPairCombinationJaroWinkler - allocs/op",
+            "value": 6,
+            "unit": "allocs/op",
+            "extra": "229850 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkEncodeSoundex",
+            "value": 66.71,
+            "unit": "ns/op\t4 B/op\t1 allocs/op",
+            "extra": "17913104 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkEncodeSoundex - ns/op",
+            "value": 66.71,
+            "unit": "ns/op",
+            "extra": "17913104 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkEncodeSoundex - B/op",
+            "value": 4,
+            "unit": "B/op",
+            "extra": "17913104 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkEncodeSoundex - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "17913104 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkSoundexMatch",
+            "value": 141.35,
+            "unit": "ns/op\t8 B/op\t2 allocs/op",
+            "extra": "8510770 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkSoundexMatch - ns/op",
+            "value": 141.35,
+            "unit": "ns/op",
+            "extra": "8510770 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkSoundexMatch - B/op",
+            "value": 8,
+            "unit": "B/op",
+            "extra": "8510770 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkSoundexMatch - allocs/op",
+            "value": 2,
+            "unit": "allocs/op",
+            "extra": "8510770 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkPhoneNumber",
+            "value": 39632.5,
+            "unit": "ns/op\t16 B/op\t1 allocs/op",
+            "extra": "30340 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkPhoneNumber - ns/op",
+            "value": 39632.5,
+            "unit": "ns/op",
+            "extra": "30340 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkPhoneNumber - B/op",
+            "value": 16,
+            "unit": "B/op",
+            "extra": "30340 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkPhoneNumber - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "30340 times\n2 procs"
           }
         ]
       }
