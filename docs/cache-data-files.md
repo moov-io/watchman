@@ -10,7 +10,7 @@ menubar: docs-menu
 
 Watchman downloads sanctions lists on startup and on a refresh interval (default 12 hours). Government sites can be slow, redirect to short-lived S3 URLs, or go down for days. There are two ways to keep Watchman from depending on those origins at every start.
 
-1. **[watchman-cache](https://github.com/moov-io/watchman-cache)** — an nginx reverse proxy that Watchman talks to with the same `*_DOWNLOAD_TEMPLATE` / `*_DOWNLOAD_URL` variables. Images: `moov/watchman-cache`, `ghcr.io/moov-io/watchman-cache`, `quay.io/moov/watchman-cache`.
+1. **[watchman-cache](https://github.com/moov-io/watchman-cache)** — an nginx reverse proxy that Watchman talks to with the same `*_DOWNLOAD_TEMPLATE` / `*_DOWNLOAD_URL` variables. Pull the image `moov/watchman-cache` from Docker Hub. The images on GHCR and Quay are not public, and a pull without credentials gets HTTP 401.
 2. **`INITIAL_DATA_DIRECTORY`** — a local folder of list files Watchman reads at startup. Periodic refresh still hits the network unless those locations are local `file://` paths.
 
 Use watchman-cache in production. Use `INITIAL_DATA_DIRECTORY` for air-gapped starts or when you already vendor the files.

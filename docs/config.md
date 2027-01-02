@@ -491,8 +491,10 @@ No changes are required inside Watchman. Simply override the download template e
 OFAC_DOWNLOAD_TEMPLATE=http://watchman-cache:8080/api/PublicationPreview/exports/%s
 US_CSL_DOWNLOAD_TEMPLATE=http://watchman-cache:8080/downloadable_consolidated_screening_list/v1/%s
 US_NON_SDN_DOWNLOAD_TEMPLATE=http://watchman-cache:8080/api/PublicationPreview/exports/%s
-EU_CSL_DOWNLOAD_URL=http://watchman-cache:8080/...
+EU_CSL_DOWNLOAD_URL=http://watchman-cache:8080/fsd/fsf/public/files/csvFullSanctionsList_1_1/content
 ```
+
+The cache adds the public EU token when it fetches the EU file from the origin. The direct default URL is `https://webgate.ec.europa.eu/fsd/fsf/public/files/csvFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw`. The EU site uses this token for all users.
 
 A working `docker-compose.yml` example and Go integration test are provided in the [watchman-cache repository](https://github.com/moov-io/watchman-cache).
 
