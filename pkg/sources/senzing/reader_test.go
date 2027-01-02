@@ -300,6 +300,81 @@ func TestReadEntities_FullAddress(t *testing.T) {
 	require.Equal(t, "123 Main St, New York, NY 10001", entities[0].Addresses[0].Line1)
 }
 
+func TestReadEntities_RepeatedFeatures(t *testing.T) {
+	// OpenSanctions exports every value as its own FEATURES entry
+	features := `{"ADDR_FULL":"1 Lenin St, Moscow"},{"ADDR_LINE1":"5 Hamra St","ADDR_CITY":"Damascus","ADDR_COUNTRY":"sy"},` +
+		`{"PHONE_NUMBER":"+7 111"},{"PHONE_NUMBER":"+963 222"},` +
+		`{"EMAIL_ADDRESS":"a@example.com"},{"EMAIL_ADDRESS":"b@example.com"},` +
+		`{"WEBSITE_ADDRESS":"https://a.example.com"},{"WEBSITE_ADDRESS":"https://b.example.com"},` +
+		`{"SSN":"111-11-1111"},{"SSN":"222-22-2222"},` +
+		`{"PASSPORT_NUMBER":"RU111111","PASSPORT_COUNTRY":"ru"},{"PASSPORT_NUMBER":"SY222222"},` +
+		`{"TAX_ID_NUMBER":"770000000001","TAX_ID_COUNTRY":"ru"},{"TAX_ID_NUMBER":"990000000002","TAX_ID_COUNTRY":"sy"},` +
+		`{"NATIONAL_ID_NUMBER":"N1","NATIONAL_ID_COUNTRY":"ru"},{"NATIONAL_ID_NUMBER":"N2"},` +
+		`{"DRIVERS_LICENSE_NUMBER":"D1","DRIVERS_LICENSE_STATE":"CA"},{"DRIVERS_LICENSE_NUMBER":"D2"}`
+
+	expectedIDs := []search.GovernmentID{
+		{Type: search.GovernmentIDSSN, Identifier: "111-11-1111"},
+		{Type: search.GovernmentIDSSN, Identifier: "222-22-2222"},
+		{Type: search.GovernmentIDPassport, Country: "ru", Identifier: "RU111111"},
+		{Type: search.GovernmentIDPassport, Identifier: "SY222222"}, // does not inherit "ru"
+		{Type: search.GovernmentIDTax, Country: "ru", Identifier: "770000000001"},
+		{Type: search.GovernmentIDTax, Country: "sy", Identifier: "990000000002"},
+		{Type: search.GovernmentIDNational, Country: "ru", Identifier: "N1"},
+		{Type: search.GovernmentIDNational, Identifier: "N2"},
+		{Type: search.GovernmentIDDriversLicense, Country: "CA", Identifier: "D1"},
+		{Type: search.GovernmentIDDriversLicense, Identifier: "D2"},
+	}
+
+	cases := []struct {
+		name, record  string
+		governmentIDs func(e search.Entity[search.Value]) []search.GovernmentID
+	}{
+		{
+			name:          "person",
+			record:        `{"RECORD_TYPE":"PERSON"},{"NAME_TYPE":"PRIMARY","NAME_FULL":"Ivan Petrov"}`,
+			governmentIDs: func(e search.Entity[search.Value]) []search.GovernmentID { return e.Person.GovernmentIDs },
+		},
+		{
+			name:          "organization",
+			record:        `{"RECORD_TYPE":"ORGANIZATION"},{"NAME_TYPE":"PRIMARY","NAME_ORG":"Petrov Trading"}`,
+			governmentIDs: func(e search.Entity[search.Value]) []search.GovernmentID { return e.Business.GovernmentIDs },
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			input := `{"DATA_SOURCE":"T","RECORD_ID":"1","URL":"https://example.com/1","FEATURES":[` + tc.record + `,` + features + `]}`
+
+			entities, err := ReadEntities(strings.NewReader(input), "test")
+			require.NoError(t, err)
+			require.Len(t, entities, 1)
+
+			require.ElementsMatch(t, expectedIDs, tc.governmentIDs(entities[0]))
+			require.Equal(t, []search.Address{
+				{Line1: "1 Lenin St, Moscow"},
+				{Line1: "5 Hamra St", City: "Damascus", Country: "sy"},
+			}, entities[0].Addresses)
+			require.Equal(t, []string{"+7 111", "+963 222"}, entities[0].Contact.PhoneNumbers)
+			require.Equal(t, []string{"a@example.com", "b@example.com"}, entities[0].Contact.EmailAddresses)
+			require.Equal(t, []string{"https://a.example.com", "https://b.example.com", "https://example.com/1"}, entities[0].Contact.Websites)
+		})
+	}
+}
+
+func TestReadEntities_FlatFieldsWithFeatures(t *testing.T) {
+	// The flat passport and phone are also in FEATURES and must be kept once
+	input := `{"DATA_SOURCE":"T","RECORD_ID":"1","RECORD_TYPE":"PERSON","NAME_FULL":"Ivan Petrov","PASSPORT_NUMBER":"RU111111","PASSPORT_COUNTRY":"ru","PHONE_NUMBER":"+7 111","FEATURES":[{"PASSPORT_NUMBER":"RU111111","PASSPORT_COUNTRY":"ru"},{"PASSPORT_NUMBER":"SY222222","PASSPORT_COUNTRY":"sy"},{"PHONE_NUMBER":"+7 111"}]}`
+
+	entities, err := ReadEntities(strings.NewReader(input), "test")
+	require.NoError(t, err)
+	require.Len(t, entities, 1)
+	require.Equal(t, []search.GovernmentID{
+		{Type: search.GovernmentIDPassport, Country: "ru", Identifier: "RU111111"},
+		{Type: search.GovernmentIDPassport, Country: "sy", Identifier: "SY222222"},
+	}, entities[0].Person.GovernmentIDs)
+	require.Equal(t, []string{"+7 111"}, entities[0].Contact.PhoneNumbers)
+	require.Empty(t, entities[0].Addresses)
+}
+
 func TestReadEntities_InvalidJSON(t *testing.T) {
 	_, err := ReadEntities(strings.NewReader("not json"), "test")
 	require.Error(t, err)
