@@ -29,10 +29,11 @@ func TestNameDebug_FromJSON(t *testing.T) {
 
 	got := search.DebugSimilarityWithOpts(nil, query, index, search.SimilarityOpts{})
 	require.InDelta(t, search.Similarity(query, index), got.FinalScore, 0.0001)
-	require.InDelta(t, 0.690, got.FinalScore, 0.001)
+	// Exact alternate "Mohamed SALEM" — same name-only score as an exact primary.
+	require.InDelta(t, 0.812, got.FinalScore, 0.001)
 
 	require.NotNil(t, got.Name)
-	require.False(t, got.Name.Exact)
+	require.True(t, got.Name.Exact)
 	require.Equal(t, "primary", got.Name.QueryName)
 	require.Equal(t, "alt", got.Name.IndexName)
 	require.Equal(t, "Mohamed Salem", got.Name.Query.Original)

@@ -195,7 +195,16 @@ func compareNameWithTFIDF[Q any, I any](_ io.Writer, query Entity[Q], index Enti
 	afterHist := bestMatch.score
 	afterQuality := adjustScoreBasedOnQuality(bestMatch, termCount)
 	bestMatch.score = afterQuality
+	// Compare the query to the primary name, and also to the winning alternate
+	// name. An exact AKA can share no terms with the primary; judging only the
+	// primary applied the 0.85 penalty to a name the list actually contains.
 	closeEnough := bestMatch.isHistorical || isNameCloseEnough(query.PreparedFields, index.PreparedFields)
+	if !closeEnough && bestMatch.indexSide == nameAgainstAlt {
+		closeEnough = isNameCloseEnough(query.PreparedFields, PreparedFields{
+			Name:       bestMatch.indexPrepared,
+			NameFields: bestMatch.indexTerms,
+		})
+	}
 	if !closeEnough {
 		bestMatch.score *= 0.85
 	}

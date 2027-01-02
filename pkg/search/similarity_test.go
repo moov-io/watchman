@@ -55,10 +55,42 @@ func TestSimilarityDebug_FromJSON(t *testing.T) {
 	text := buf.String()
 	fmt.Println(text)
 
-	require.InDelta(t, got, 0.690, 0.001)
+	// "Mohamed Salem" is an exact alternate of the indexed primary. It scores
+	// like any other exact name-only match; the old 0.690 figure was that
+	// score times the mistaken 0.85 close-enough penalty.
+	require.InDelta(t, got, 0.812, 0.001)
 	require.Contains(t, text, "match")
 	require.Contains(t, text, "token-pairs")
 	require.NotContains(t, text, "search.ScorePiece")
+}
+
+func TestSimilarity_ExactAltNameEqualsExactPrimary(t *testing.T) {
+	// Issue 1227: an exact query on an alternate name must score the same as
+	// an exact query on the primary. These names share no terms, so the
+	// close-enough check used to penalize only the alternate.
+	index := search.Entity[search.Value]{
+		Type: search.EntityBusiness,
+		Name: "Blue Mountain Trading Company",
+		Business: &search.Business{
+			Name:     "Blue Mountain Trading Company",
+			AltNames: []string{"Red Harbor Shipping"},
+		},
+	}.Normalize()
+
+	score := func(name string) float64 {
+		t.Helper()
+		query := search.Entity[search.Value]{
+			Type:     search.EntityBusiness,
+			Name:     name,
+			Business: &search.Business{Name: name},
+		}.Normalize()
+		return search.Similarity(query, index)
+	}
+
+	primaryScore := score("Blue Mountain Trading Company")
+	altScore := score("Red Harbor Shipping")
+	require.InDelta(t, 0.812, primaryScore, 0.001)
+	require.Equal(t, primaryScore, altScore)
 }
 
 func TestSimilarity_SourceID(t *testing.T) {
