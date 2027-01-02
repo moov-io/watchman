@@ -8,13 +8,20 @@ import "strings"
 
 const bech32Charset = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 
+// nanoCharset is the base32 alphabet of Nano (XNO) account addresses.
+const nanoCharset = "13456789abcdefghijkmnopqrstuwxyz"
+
 // NormalizeCryptoCurrency canonicalizes a cryptocurrency ticker symbol.
 // OFAC SDN lists Bitcoin addresses under "XBT"; that alias is mapped to "BTC".
+// Nano's former tickers "NANO" and "XRB" (from its RaiBlocks days) are mapped
+// to its current ticker "XNO".
 func NormalizeCryptoCurrency(currency string) string {
 	c := strings.ToUpper(strings.TrimSpace(currency))
 	switch c {
 	case "XBT":
 		return "BTC"
+	case "NANO", "XRB":
+		return "XNO"
 	default:
 		return c
 	}
@@ -26,6 +33,9 @@ func NormalizeCryptoCurrency(currency string) string {
 //   - Canonicalizes currency aliases (e.g., XBT -> BTC).
 //   - Lowercases case-insensitive address formats: EVM hex (0x + 40 hex chars)
 //     and valid Bech32/Bech32m (bc1..., ltc1...).
+//   - Lowercases Nano (XNO) account addresses and rewrites the legacy "xrb_"
+//     prefix, and the "-" separator nano-node also accepts, to "nano_"; all
+//     of them encode the same account.
 //   - Preserves exact casing for case-sensitive formats (Base58 / Base58Check
 //     such as Legacy BTC, TRON, Solana, XRP).
 func NormalizeCryptoAddress(currency, address string) (string, string) {
@@ -37,6 +47,8 @@ func NormalizeCryptoAddress(currency, address string) (string, string) {
 
 	if isEVMAddress(addr) || isBech32Address(normCurrency, addr) {
 		addr = strings.ToLower(addr)
+	} else if body, ok := nanoAddressBody(normCurrency, addr); ok {
+		addr = "nano_" + body
 	}
 
 	return normCurrency, addr
@@ -111,6 +123,39 @@ func isBech32Address(normCurrency, addr string) bool {
 		}
 	}
 	return true
+}
+
+// nanoPrefixes are the account prefixes nano-node accepts: "nano" or the legacy
+// "xrb", followed by '_' or '-' (see public_key::decode_account in nano-node).
+var nanoPrefixes = []string{"nano_", "nano-", "xrb_", "xrb-"}
+
+// nanoAddressBody reports whether addr is shaped like a Nano (XNO) account
+// address and returns its lowercased body: one of nanoPrefixes followed by 60
+// base32 characters (52 for the public key, 8 for the checksum), the first
+// being '1' or '3'. Base58 addresses cannot contain '_' or '-', so an
+// unspecified currency is safe.
+func nanoAddressBody(normCurrency, addr string) (string, bool) {
+	if normCurrency != "XNO" && normCurrency != "" {
+		return "", false
+	}
+	lower := strings.ToLower(addr)
+	var body string
+	found := false
+	for _, prefix := range nanoPrefixes {
+		if strings.HasPrefix(lower, prefix) {
+			body, found = lower[len(prefix):], true
+			break
+		}
+	}
+	if !found || len(body) != 60 || (body[0] != '1' && body[0] != '3') {
+		return "", false
+	}
+	for i := 0; i < len(body); i++ {
+		if strings.IndexByte(nanoCharset, body[i]) == -1 {
+			return "", false
+		}
+	}
+	return body, true
 }
 
 var evmCurrencies = map[string]struct{}{
